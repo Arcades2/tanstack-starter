@@ -52,6 +52,9 @@ _Avoid_: container component
 **Role**: a named set of permissions given to a user. The Starter ships two, user and admin; a role's content can change without touching the code that checks permissions.
 _Avoid_: group, profile
 
+**Impersonation**: an admin acting as another user through a temporary session, to see and do what that user does. Whatever is done is attributed to that user.
+_Avoid_: log in as, sudo
+
 ## Blog
 
 **Post**: an article written by an author, either a draft or published. Only published posts are visible to the public.

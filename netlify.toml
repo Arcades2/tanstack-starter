@@ -1,0 +1,7 @@
+[build]
+  command = "pnpm build"
+  publish = "dist/client"
+
+[build.environment]
+  # Same version as the Dockerfile image.
+  NODE_VERSION = "24.22.3"

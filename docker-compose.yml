@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    # node_modules lives in the bind-mounted repo: installed here, read by the
+    # editor on the host.
+    volumes:
+      - .:/app
+    ports:
+      - "3000:3000"
+    command: pnpm dev
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Same major as Netlify Database (Neon) in production.
+  db:
+    image: postgres:18.7-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  db-data:

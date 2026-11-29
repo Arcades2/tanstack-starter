@@ -1,0 +1,11 @@
+# Versions are pinned exactly, and a release must be ~3 days old (in minutes)
+# before pnpm installs it.
+savePrefix: ""
+minimumReleaseAge: 4320
+allowBuilds:
+  esbuild: true
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/react-start":
+    skills: false

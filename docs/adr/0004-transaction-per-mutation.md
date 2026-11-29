@@ -18,8 +18,7 @@ export const publishPostFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware, transactionMiddleware])
   .validator(publishPostSchema)
   .handler(({ context: { tx, afterCommit, user }, data }) =>
-    publishPost(tx, afterCommit, user, data),
-  );
+    publishPost(tx, afterCommit, user, data));
 ```
 
 ## Signatures

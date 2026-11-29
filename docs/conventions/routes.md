@@ -30,5 +30,3 @@ The router plugin rewrites `src/routeTree.gen.ts` on `make dev` and
 `make build`. Commit it with the route change, never edit it by hand.
 
 Why: the typecheck reads it, so a fresh clone must typecheck before any build.
-
-Check: excluded from Biome in `biome.json` (`files.includes`).

@@ -4,6 +4,7 @@ savePrefix: ""
 minimumReleaseAge: 4320
 allowBuilds:
   esbuild: true
+# Agent skills come from the agent setup, never from dependencies.
 permissions:
   "@tanstack/react-router":
     skills: false

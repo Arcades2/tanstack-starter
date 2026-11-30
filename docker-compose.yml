@@ -1,6 +1,8 @@
 services:
   app:
     build: .
+    # The image is <project>-app; CI builds `ci-app` from its layer cache
+    # (COMPOSE_PROJECT_NAME in .github/workflows/ci.yml) so compose reuses it.
     # node_modules lives in the bind-mounted repo: installed here, read by the
     # editor on the host.
     volumes:

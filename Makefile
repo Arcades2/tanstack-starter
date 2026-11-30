@@ -3,7 +3,8 @@
 # one package.json script; install, dev, down and shell drive pnpm or compose.
 # rulesets is the exception: it runs on the host and needs gh, logged in.
 COMPOSE = docker compose
-RUN = $(COMPOSE) run --rm --no-deps app
+# CI passes through when set, so tools see they run on GitHub Actions.
+RUN = $(COMPOSE) run --rm --no-deps -e CI app
 
 .PHONY: install dev down shell build lint format typecheck test test-e2e rulesets
 

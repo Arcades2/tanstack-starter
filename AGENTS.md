@@ -25,7 +25,8 @@ Add a dependency inside the container (`make shell`, then `pnpm add <pkg>`):
 versions are pinned exactly and must be ~3 days old (`pnpm-workspace.yaml`).
 
 Invariant: Node's version in the `Dockerfile` equals `netlify.toml`'s, and the
-Playwright image equals `@playwright/test`. `make lint` checks both.
+Playwright image equals `@playwright/test` (`docs/conventions/tests.md`).
+`make lint` checks both.
 
 ## Conventions
 

@@ -1,6 +1,8 @@
 services:
   app:
     build: .
+    # The image is <project>-app; CI builds `ci-app` from its layer cache
+    # (COMPOSE_PROJECT_NAME in .github/workflows/ci.yml) so compose reuses it.
     # node_modules lives in the bind-mounted repo: installed here, read by the
     # editor on the host.
     volumes:
@@ -28,6 +30,25 @@ services:
       interval: 2s
       timeout: 5s
       retries: 15
+
+  # Browsers for the e2e tests. The test runner stays in `app` and connects
+  # to this server (playwright.config.ts). Same version as @playwright/test.
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+    profiles: [e2e]
+    # Same uid as `node` in the app image, so files it writes stay the host user's.
+    user: "1000"
+    init: true
+    ipc: host
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: node node_modules/@playwright/test/cli.js run-server --port 3000 --host 0.0.0.0
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/3000'"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
 
 volumes:
   db-data:

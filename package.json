@@ -7,9 +7,11 @@
   "scripts": {
     "dev": "vite dev --host 0.0.0.0 --port 3000",
     "build": "vite build",
-    "lint": "biome ci",
+    "lint": "biome ci && node scripts/checks/versions.ts",
     "format": "biome check --write",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "CONTEXT=dev vite build && playwright test"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.46",
@@ -20,11 +22,13 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@netlify/vite-plugin-tanstack-start": "1.3.19",
+    "@playwright/test": "1.65.1",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "typescript": "7.0.2",
-    "vite": "8.4.0"
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
   }
 }

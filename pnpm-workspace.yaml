@@ -1,0 +1,12 @@
+# Versions are pinned exactly, and a release must be ~3 days old (in minutes)
+# before pnpm installs it.
+savePrefix: ""
+minimumReleaseAge: 4320
+allowBuilds:
+  esbuild: true
+# Agent skills come from the agent setup, never from dependencies.
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/react-start":
+    skills: false

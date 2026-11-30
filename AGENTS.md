@@ -8,20 +8,31 @@ command runs in the `app` container through `make`.
 - `make dev`: install dependencies, then start the app on http://localhost:3000 with Postgres
 - `make down`: stop the containers
 - `make install`: install dependencies from the lockfile
-- `make lint`: Biome (lint and format check), as CI runs it
+- `make lint`: Biome (lint and format check) and the versions check, as CI runs them
 - `make format`: apply Biome's fixes
 - `make typecheck`: TypeScript
+- `make test`: Vitest
+- `make test-e2e`: Playwright on a local production build
 - `make build`: production build for Netlify
 - `make shell`: a shell in the `app` container
+- `make rulesets`: apply `.github/rulesets/*.json` to the GitHub repo (runs on
+  the host, needs `gh` logged in as admin)
+
+CI (`.github/workflows/ci.yml`) runs the same targets; its `ci` job is the
+check every ruleset requires.
 
 Add a dependency inside the container (`make shell`, then `pnpm add <pkg>`):
 versions are pinned exactly and must be ~3 days old (`pnpm-workspace.yaml`).
+
+Invariant: Node's version in the `Dockerfile` equals `netlify.toml`'s, and the
+Playwright image equals `@playwright/test`. `make lint` checks both.
 
 ## Conventions
 
 Read the file of each zone you touch, before writing code there.
 
 - `docs/conventions/routes.md`: when adding or moving a file in `src/routes/`
+- `docs/conventions/tests.md`: when adding or changing a test
 
 ## Agent skills
 

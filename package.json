@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.1",
+    "@netlify/database": "2.0.4",
     "@netlify/functions": "6.1.2",
     "@t3-oss/env-core": "0.13.11",
     "@tanstack/react-router": "1.170.46",

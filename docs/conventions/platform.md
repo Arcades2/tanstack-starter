@@ -41,9 +41,12 @@ if (!isProduction) {
 
 `db` (`@/platform/db/client.server`) is built on `drizzle-orm/netlify-db`
 everywhere: Neon in production, node-postgres against the compose Postgres
-when `NETLIFY_DB_DRIVER=server` (local, tests). Type executors as `Db` or `Tx`
-from `@/platform/db/database.server`, never as a driver's own type. The pool
-lives at module level and is never closed.
+when `NETLIFY_DB_DRIVER=server` (local, tests). `@netlify/database` stays a
+dependency even though no code imports it: Netlify provisions the database
+only when it finds that package, and sets `NETLIFY_DB_URL` (never
+`NETLIFY_DB_DRIVER`). Type executors as `Db` or `Tx` from
+`@/platform/db/database.server`, never as a driver's own type. The pool lives
+at module level and is never closed.
 
 Why: one type whatever the driver, so code checked locally compiles the same
 for production; closing the pool would break every later request of a warm

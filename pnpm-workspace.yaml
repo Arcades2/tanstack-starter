@@ -10,3 +10,5 @@ permissions:
     skills: false
   "@tanstack/react-start":
     skills: false
+  drizzle-kit:
+    skills: false

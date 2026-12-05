@@ -34,3 +34,74 @@ if (!isProduction) {
   setResponseHeader("X-Robots-Tag", "noindex");
 }
 ```
+
+## One database client, one `Db` and one `Tx`
+
+`db` (`@/platform/db/client.server`) is built on `drizzle-orm/netlify-db`
+everywhere: Neon in production, node-postgres against the compose Postgres
+when `NETLIFY_DB_DRIVER=server` (local, tests). Type executors as `Db` or `Tx`
+from `@/platform/db/database.server`, never as a driver's own type. The pool
+lives at module level and is never closed.
+
+Why: one type whatever the driver, so code checked locally compiles the same
+for production; closing the pool would break every later request of a warm
+function instance.
+
+```ts
+import type { Db, Tx } from "@/platform/db/database.server";
+
+export function getPost(executor: Db | Tx, id: string) { … }
+```
+
+## Tables are snake_case, with ids from `generateId`
+
+Declare a table with `snakeCase.table` (Drizzle 1.0 has no global `casing`),
+in one file per group of tables under `src/platform/db/schema/`. Its primary
+key is a `uuid` filled by `generateId` (UUID v7), never by `uuidv7()` in SQL.
+better-auth's tables (`schema/auth.ts`) are the exception: its CLI generates
+them, and better-auth fills their ids with UUID v4 (`generateId: "uuid"`).
+
+Why: v7 ids sort by creation time and stay at the end of the index. A custom
+id function in better-auth would make its ids `text` and drop the
+deterministic ids that keep its verification rows single use.
+
+```ts
+export const post = snakeCase.table("post", {
+  id: uuid().primaryKey().$defaultFn(generateId),
+  authorId: uuid().notNull().references(() => user.id),
+});
+```
+
+## Schema changes ship as committed migrations
+
+Change the schema, then `make db-generate`: it regenerates better-auth's
+tables and writes a SQL migration under `netlify/database/migrations/`. Commit
+it. `make db-migrate` applies it locally; Netlify applies it before
+publishing a deploy, and a failed migration blocks the publish. `make reset`
+drops the local database and replays every migration. Never
+`drizzle-kit push`, and never `migrate` against the hosted database.
+
+The Starter keeps two migrations: the Core's, then the Example's, always
+last. To change the Core, delete the Example's migration, generate the
+Core's, then generate the Example's again.
+
+Why: production and every deploy preview run exactly the SQL that was
+reviewed, and integration tests migrate with the same files.
+
+```sh
+make db-generate
+make db-migrate
+```
+
+## Work after the response goes through `runInBackground`
+
+`runInBackground(task)` (`@/platform/background.server`) hands a promise to
+Netlify's `waitUntil`, which keeps the function alive until it settles; under
+`vite dev` and in tests the task just runs. The task handles its own errors.
+
+Why: an email or an `afterCommit` effect must not delay the response, and a
+bare floating promise may be cut off when the function returns.
+
+```ts
+runInBackground(sendEmail(message).catch((error) => log.error(…)));
+```

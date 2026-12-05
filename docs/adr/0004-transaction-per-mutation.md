@@ -4,7 +4,7 @@ A mutation either writes everything or nothing. Each request that writes runs in
 
 ## The middleware
 
-`platform/db/transaction.ts` exports `runInTransaction(fn)`, which calls `db.transaction`, collects after-commit effects, and runs them through `waitUntil` only once the commit succeeded. On rollback they are dropped.
+`platform/db/transaction.ts` exports `runInTransaction(fn)`, which calls `db.transaction`, collects after-commit effects, and runs them through `runInBackground` (Netlify's `waitUntil`) only once the commit succeeded. On rollback they are dropped.
 
 `src/middleware/transaction.ts` exports `transactionMiddleware`, a **request** middleware built on `runInTransaction`. It puts `tx` and `afterCommit` in the context. Being a request middleware, the same one fits server functions and server route methods (`POST: { middleware: [transactionMiddleware], handler }`).
 
@@ -31,7 +31,7 @@ export const publishPostFn = createServerFn({ method: "POST" })
 
 ## Side effects and external calls
 
-- Effects outside the database (emails, later cache invalidation) go through `afterCommit(fn)`, used by use cases and handlers only. A failed effect does not undo the mutation.
+- Effects outside the database (emails, later cache invalidation) go through `afterCommit(fn)`, which services, use cases and handlers receive as a parameter. `runInTransaction` runs the effects through `runInBackground` (Netlify's `waitUntil`) once the commit succeeded, and logs a failed effect as an error. A failed effect does not undo the mutation.
 - No external call while `tx` is open: no `fetch`, no email, no `auth.api`. A mutation that needs an external call before writing uses a server function without `transactionMiddleware` and calls `runInTransaction` after that call.
 - The transaction connection sets short `statement_timeout` and `idle_in_transaction_session_timeout` (about 10 s), so a forgotten slow call fails fast instead of hitting the 60 s Netlify Functions limit.
 - One user action is one request: a form never fires two mutations in a row. An action touching several features is one use case behind one server function (Conduct rule).
@@ -44,6 +44,10 @@ Postgres default, `READ COMMITTED`. Lost updates are prevented case by case with
 
 better-auth writes through its own adapter and transactions, never in our `tx`. App reactions to auth events (`databaseHooks`) are not atomic with them and must be safe to replay.
 
+## Amendments
+
+- **Services may receive `afterCommit`** (decided while building the Starter). Restricting it to use cases and handlers forced a use case around any single-feature write with an effect; a service that sends an email registers it itself.
+
 ## Considered Options
 
 - **A global function middleware on every `POST`.** Rejected: it opens a transaction (and a WebSocket handshake) for posts that write nothing, leaves no way to make an external call before the transaction, and needs the HTTP method inside a function middleware.
@@ -52,6 +56,6 @@ better-auth writes through its own adapter and transactions, never in our `tx`. 
 
 ## Consequences
 
-- To check while building: the run order between `authMiddleware` (function middleware) and `transactionMiddleware` (request middleware) in one server function's list.
+- Checked while building (TanStack Start 1.169): a server function runs `authMiddleware` (function middleware) and `transactionMiddleware` (request middleware) in the order of its list.
 - Integration tests pass their own `tx` to the domain layer, which fits the rollback-per-test strategy.
 - The blog example must show a mutation using `afterCommit` and one making an external call before `runInTransaction`.

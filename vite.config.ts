@@ -10,5 +10,11 @@ export default defineConfig({
   define: {
     "process.env.NETLIFY_CONTEXT": JSON.stringify(process.env.CONTEXT ?? ""),
   },
-  plugins: [tanstackStart(), netlify(), viteReact()],
+  plugins: [
+    tanstackStart(),
+    // Locally the app uses the compose Postgres (NETLIFY_DB_URL), not the
+    // plugin's PGlite emulator.
+    netlify({ dev: { database: { enabled: false } } }),
+    viteReact(),
+  ],
 });

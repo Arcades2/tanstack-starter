@@ -35,3 +35,23 @@ export function getPost(executor: Db | Tx, id: string) { … }
 
 Check: the `@/platform/db/client` pattern (import name `db`) in the reader,
 service, use case and `middleware/` overrides of `biome.jsonc`.
+
+## Effects outside the database wait for the commit
+
+A service, a use case or a handler that sends an email, purges a cache or
+calls any outside system takes `afterCommit` and registers the effect there.
+Nothing outside the database runs while `tx` is open: no `fetch`, no email,
+no `auth.api`.
+
+Why: an effect run before the commit cannot be undone when the transaction
+rolls back, and a slow call holds the connection (statements and idle time
+are capped at 10 s). A failed effect is logged (`db.after_commit_failed`) and
+does not undo the mutation.
+
+```ts
+export async function publishPost(tx: Tx, afterCommit: AfterCommit, …) {
+  const post = await updatePost(tx, …);
+  afterCommit(() => notifyFollowers(post.id));
+  return post;
+}
+```

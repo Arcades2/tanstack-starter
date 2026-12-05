@@ -1,0 +1,13 @@
+// Checks that a relative import reaches a sibling file only (./name). Any other
+// path goes through the @/ alias, so the import-direction rules of biome.jsonc
+// see which layer it reaches.
+or {
+  JsModuleSource() as $source,
+  `import($source)`
+} where {
+  $source <: or {
+    r"[\"']\.\./.*",
+    r"[\"']\./[^\"']*/.*"
+  },
+  register_diagnostic(span=$source, message="Import a file outside this folder through @/, never a relative path.", severity="error")
+}

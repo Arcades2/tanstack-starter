@@ -1,0 +1,23 @@
+// Checks that code never tests a role name: it tests a permission
+// (requirePermission, userHasPermission). Comparing or switching on a role
+// breaks as soon as a role is added or changes its permissions.
+or {
+  `$left === $right`,
+  `$left !== $right`,
+  `$left == $right`,
+  `$left != $right`,
+  JsSwitchStatement(discriminant=$left),
+  `$_.includes($left)`
+} as $check where {
+  or {
+    $left <: or {
+      `$_.role`,
+      `role`
+    },
+    $right <: or {
+      `$_.role`,
+      `role`
+    }
+  },
+  register_diagnostic(span=$check, message="Check a permission, never a role name.", severity="error")
+}

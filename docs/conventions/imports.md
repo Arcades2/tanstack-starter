@@ -1,0 +1,73 @@
+# Imports
+
+## Each layer imports only the layers below it
+
+| A file in                     | may import from                                                               |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `routes/`                     | `components/`, `hooks/`, `ui/`, `domain/`, `lib/`                             |
+| `components/`                 | `hooks/`, `ui/`, `domain/`, `lib/`                                            |
+| `hooks/`                      | `ui/`, `domain/`, `lib/`                                                      |
+| `domain/`                     | `middleware/`, `emails/`, `platform/`, `lib/`                                 |
+| `middleware/`                 | `domain/auth/instance.server`, `domain/auth/permissions`, `platform/`, `lib/` |
+| `emails/`, `ui/`, `platform/` | `lib/`                                                                        |
+| `lib/`                        | no other layer of `src/`                                                      |
+| `mocks/`                      | `platform/`, `lib/`                                                           |
+| `start.ts`, `router.tsx`      | `middleware/`, `platform/`, `lib/`, `ui/`, the components Start mounts        |
+| `server.ts`                   | the same, plus `mocks/`                                                       |
+| `src/test/`, `*.test.ts`      | anything                                                                      |
+
+Only tests import `src/test/`; only `server.ts` and tests import `mocks/`.
+Paraglide's generated messages are importable from every layer.
+
+Why: a dependency that points up (a `ui/` primitive reaching the domain) ties
+generic code to one screen and opens import cycles.
+
+```ts
+// src/components/post-card.tsx
+import { postQueryOptions } from "@/domain/posts/api";
+```
+
+Check: `noRestrictedImports` overrides in `biome.jsonc`, one per layer. An
+override replaces the rule's options instead of merging them, so each one lists
+every pattern its files need.
+
+## Relative imports reach siblings only
+
+Import a file of the same folder as `./name`; anything else goes through `@/`.
+
+Why: the layer rules match `@/` paths, so `../` would walk past them.
+
+```ts
+import { getPost } from "./reader.server";
+import { cn } from "@/lib/cn";
+```
+
+Check: `tooling/biome/sibling-relative-imports.grit`.
+
+## The Core never imports the Example
+
+A Core file never imports a file named after `post` or `comment`, by `@/` or
+by `./`.
+
+Why: `setup-derived-app` deletes the Example, and the Core must still build.
+
+```ts
+// src/components/app-nav.tsx: links to the Example by URL, never by import
+<Link to="/posts">{m.posts_nav_link()}</Link>
+```
+
+Check: `tooling/biome/core-imports-no-example.grit`, run on every `src/` file
+whose path has no `post`/`comment` part.
+
+## Validation uses Valibot
+
+Never import `zod`.
+
+Why: one schema library; better-auth pulls zod in, so nothing else would stop
+the import.
+
+```ts
+import * as v from "valibot";
+```
+
+Check: `tooling/biome/no-zod.grit`.

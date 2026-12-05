@@ -148,6 +148,16 @@
         }
       }
     },
+    // platform/env is the only reader of process.env.
+    {
+      "includes": ["src/platform/env.ts"],
+      "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
+    },
+    // The logger is the only writer to the console.
+    {
+      "includes": ["src/platform/logger.server.ts"],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+    },
     // Route files follow TanStack Router file names, not kebab-case.
     {
       "includes": ["src/routes/**"],

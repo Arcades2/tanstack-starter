@@ -1,0 +1,57 @@
+# Logging
+
+## Log through `log`, with an event name
+
+Server code logs with `log` from `@/platform/logger.server`: one event,
+`<feature>.<what happened, past tense>`, and its fields. Never `console.*`.
+
+Why: every line comes out as one JSON object with its level, request id and
+user, which is what makes it findable in the Netlify function log.
+
+```ts
+log.info("comments.comment_added", { postId, commentId });
+log.warn("comments.spam_check_failed", { postId });
+log.error("emails.send_failed", error, { template: "auth-verify-email" });
+log.debug("http.app_error", { code });
+```
+
+Check: the `LogEvent` type (`${string}.${string}`), and `noConsole`, off only
+for `src/platform/logger.server.ts`.
+
+## Log ids, never what a user typed
+
+Fields carry ids and codes: never an email, a name, free text or a request
+body.
+
+Why: logs leave the database's access control and outlive its deletions.
+
+```ts
+// ❌
+log.info("auth.user_signed_up", { email: user.email });
+// ✅
+log.info("auth.user_signed_up", { userId: user.id });
+```
+
+Check: none, it is an Invariant held by review. `redact` in the logger blanks
+`password`, `token`, `secret`, `authorization`, `cookie`, `email` and
+`headers.*` as a safety net only.
+
+## The request carries the request id and the user
+
+`requestLoggingMiddleware` opens the request context: every line logged during
+the request gets `requestId` (Netlify's `x-nf-request-id`), and `userId` and
+`impersonatorId` once `setRequestUser` has run. It also logs one
+`http.request` line (method, path without query string, status, `durationMs`).
+
+Why: one id ties every line of a request together, and to the request in the
+Netlify UI.
+
+```ts
+setRequestUser({ userId: session.user.id, impersonatorId });
+```
+
+## Levels
+
+`LOG_LEVEL` sets the level: `info` by default in production, `debug` in
+development, `silent` under Vitest unless set. An expected `AppError` logs at
+`debug` at most.

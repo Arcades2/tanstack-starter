@@ -31,7 +31,8 @@ leaves no `tx` to pass to a service, so it does not compile.
 export const publishPostFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware, transactionMiddleware])
   .handler(({ context: { tx, afterCommit, session }, data }) =>
-    publishPost(tx, afterCommit, session.user, data));
+    publishPost(tx, afterCommit, session.user, data),
+  );
 ```
 
 A mutation that must call an external service before writing skips the

@@ -70,7 +70,9 @@ deterministic ids that keep its verification rows single use.
 ```ts
 export const post = snakeCase.table("post", {
   id: uuid().primaryKey().$defaultFn(generateId),
-  authorId: uuid().notNull().references(() => user.id),
+  authorId: uuid()
+    .notNull()
+    .references(() => user.id),
 });
 ```
 

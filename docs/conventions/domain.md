@@ -33,7 +33,7 @@ Why: the caller decides whether the operation runs in a transaction.
 export function getPost(executor: Db | Tx, id: string) { … }
 ```
 
-Check: the `@/platform/db/client` pattern (import name `db`) in the reader,
+Check: the `@/platform/db/client.server` pattern (import name `db`) in the reader,
 service, use case and `middleware/` overrides of `biome.jsonc`.
 
 ## Effects outside the database wait for the commit

@@ -15,7 +15,9 @@ const level = env.LOG_LEVEL;
 ```
 
 Check: `noProcessEnv` in `biome.jsonc`, off only for
-`src/platform/env.server.ts` and the root `*.config.ts` files. The `.server`
+`src/platform/env.server.ts`, the root `*.config.ts` files and `scripts/`,
+which run outside the app; the test fixture reads Vitest's `VITEST_POOL_ID`
+under a `biome-ignore`. The `.server`
 suffix makes Start refuse the module in a client bundle.
 
 ## The deploy context is frozen at build time

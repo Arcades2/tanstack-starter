@@ -4,7 +4,7 @@ A mutation either writes everything or nothing. Each request that writes runs in
 
 ## The middleware
 
-`platform/db/transaction.ts` exports `runInTransaction(fn)`, which calls `db.transaction`, collects after-commit effects, and runs them through `runInBackground` (Netlify's `waitUntil`) only once the commit succeeded. On rollback they are dropped.
+`platform/db/transaction.server.ts` exports `runInTransaction(fn)`, which calls `db.transaction`, collects after-commit effects, and runs them through `runInBackground` (Netlify's `waitUntil`) only once the commit succeeded. On rollback they are dropped.
 
 `src/middleware/transaction.ts` exports `transactionMiddleware`, a **request** middleware built on `runInTransaction`. It puts `tx` and `afterCommit` in the context. Being a request middleware, the same one fits server functions and server route methods (`POST: { middleware: [transactionMiddleware], handler }`).
 

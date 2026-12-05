@@ -1,8 +1,8 @@
 import { v7 } from "uuid";
 
-// The only source of ids: every table's $defaultFn and better-auth's
-// generateId. UUID v7 sort by creation time, so inserts stay at the end of
-// the primary key index.
+// The source of ids for our tables, through their $defaultFn (better-auth
+// fills its own tables' ids). UUID v7 sorts by creation time, so inserts
+// stay at the end of the primary key index.
 export function generateId() {
   return v7();
 }

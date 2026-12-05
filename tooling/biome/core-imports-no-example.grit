@@ -6,8 +6,8 @@ or {
   `import($source)`
 } where {
   $source <: or {
-    r"[\"']@.*[/-]posts?[-./\"'].*",
-    r"[\"']@.*[/-]comments?[-./\"'].*"
+    r"[\"'][@.].*[/-]posts?[-./\"'].*",
+    r"[\"'][@.].*[/-]comments?[-./\"'].*"
   },
   register_diagnostic(span=$source, message="The Core never imports the Example: setup-derived-app deletes it.", severity="error")
 }

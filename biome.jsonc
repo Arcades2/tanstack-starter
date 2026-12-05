@@ -136,6 +136,7 @@
   // zod: better-auth pulls it in, so nothing else stops an import of it.
   "plugins": ["./tooling/biome/no-zod.grit"],
   "overrides": [
+    // Root config files export their config by default and read the environment.
     {
       "includes": ["*.config.ts"],
       "linter": {
@@ -147,6 +148,7 @@
         }
       }
     },
+    // Route files follow TanStack Router file names, not kebab-case.
     {
       "includes": ["src/routes/**"],
       "linter": {
@@ -178,7 +180,7 @@
                     "message": "routes/ imports only components/, hooks/, ui/, domain/ and lib/."
                   },
                   {
-                    "group": ["@/domain/auth/client"],
+                    "group": ["@/domain/auth/client", "./client"],
                     "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
                   },
                   {
@@ -214,7 +216,7 @@
                     "message": "components/ imports only hooks/, ui/, domain/ and lib/."
                   },
                   {
-                    "group": ["@/domain/auth/client"],
+                    "group": ["@/domain/auth/client", "./client"],
                     "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
                   },
                   {
@@ -251,7 +253,7 @@
                     "message": "hooks/ imports only ui/, domain/ and lib/."
                   },
                   {
-                    "group": ["@/domain/auth/client"],
+                    "group": ["@/domain/auth/client", "./client"],
                     "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
                   }
                 ]
@@ -314,7 +316,7 @@
                     "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
                   },
                   {
-                    "group": ["@/domain/auth/client"],
+                    "group": ["@/domain/auth/client", "./client"],
                     "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
                   }
                 ]
@@ -346,13 +348,13 @@
                     "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
                   },
                   {
-                    "group": ["@/domain/**"],
+                    "group": ["@/domain/**", "./*"],
                     "message": "A reader imports no domain/ file."
                   },
                   {
                     "group": ["@/platform/db/client"],
                     "importNamePattern": "db",
-                    "message": "A domain operation receives its executor (db or tx); only api.ts and platform/db/transaction.ts import the global db."
+                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
                   }
                 ]
               }
@@ -383,7 +385,7 @@
                     "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
                   },
                   {
-                    "group": ["@/domain/auth/client"],
+                    "group": ["@/domain/auth/client", "./client"],
                     "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
                   },
                   {
@@ -391,13 +393,17 @@
                     "message": "A service never imports another service: compose them in a use case."
                   },
                   {
-                    "group": ["@/domain/use-cases/**", "@/domain/*/api"],
+                    "group": [
+                      "@/domain/use-cases/**",
+                      "@/domain/*/api",
+                      "./api"
+                    ],
                     "message": "A service imports only readers from domain/."
                   },
                   {
                     "group": ["@/platform/db/client"],
                     "importNamePattern": "db",
-                    "message": "A domain operation receives its executor (db or tx); only api.ts and platform/db/transaction.ts import the global db."
+                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
                   }
                 ]
               }
@@ -464,11 +470,11 @@
                     "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
                   },
                   {
-                    "group": ["@/domain/auth/client"],
+                    "group": ["@/domain/auth/client", "./client"],
                     "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
                   },
                   {
-                    "group": ["@/domain/use-cases/**"],
+                    "group": ["@/domain/use-cases/**", "./*"],
                     "message": "A use case never imports another use case."
                   },
                   {
@@ -478,7 +484,7 @@
                   {
                     "group": ["@/platform/db/client"],
                     "importNamePattern": "db",
-                    "message": "A domain operation receives its executor (db or tx); only api.ts and platform/db/transaction.ts import the global db."
+                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
                   }
                 ]
               }
@@ -516,6 +522,11 @@
                       "!@/domain/auth/permissions"
                     ],
                     "message": "middleware/ imports only domain/auth/instance.server and domain/auth/permissions from domain/."
+                  },
+                  {
+                    "group": ["@/platform/db/client"],
+                    "importNamePattern": "db",
+                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
                   }
                 ]
               }
@@ -648,7 +659,7 @@
         }
       }
     },
-    // Entry points (start.ts, server.ts, router.tsx) import middleware/, platform/, mocks/, lib/, ui/ and what Start mounts.
+    // Entry points (start.ts, router.tsx) import middleware/, platform/, lib/, ui/ and what Start mounts.
     {
       "includes": ["src/*.ts", "src/*.tsx"],
       "linter": {
@@ -666,7 +677,42 @@
                       "@/emails/**",
                       "@/test/**"
                     ],
-                    "message": "An entry point imports only middleware/, platform/, mocks/, lib/, ui/ and the components Start mounts."
+                    "message": "An entry point imports only middleware/, platform/, lib/, ui/ and the components Start mounts."
+                  },
+                  {
+                    "group": ["@/mocks/**"],
+                    "message": "Only server.ts starts MSW: import mocks/ there."
+                  },
+                  {
+                    "group": ["@/components/*/*"],
+                    "message": "Import a component folder through its index.ts: @/components/<name>."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // server.ts also starts MSW from mocks/.
+    {
+      "includes": ["src/server.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/hooks/**",
+                      "@/domain/**",
+                      "@/emails/**",
+                      "@/test/**"
+                    ],
+                    "message": "server.ts imports only middleware/, platform/, mocks/, lib/ and ui/."
                   },
                   {
                     "group": ["@/components/*/*"],
@@ -723,7 +769,7 @@
     },
     // Tests inject (Mailer, MSW server.use) instead of mocking modules.
     {
-      "includes": ["**/*.test.ts", "**/*.test.tsx", "e2e/**"],
+      "includes": ["**/*.test.ts", "**/*.test.tsx", "src/test/**", "e2e/**"],
       "plugins": ["./tooling/biome/no-vi-mock.grit"]
     },
     // Code checks permissions, never role names.

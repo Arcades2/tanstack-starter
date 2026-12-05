@@ -32,6 +32,8 @@ Each one fails `make lint`.
   Playwright image equals `@playwright/test` (`docs/conventions/tests.md`).
 - Imports follow the layer direction, relative imports reach siblings only,
   and the Core never imports the Example (`docs/conventions/imports.md`).
+- Each `domain/` file imports only what its kind allows, and operations
+  receive their executor (`docs/conventions/domain.md`).
 - Nothing imports zod: use Valibot (`docs/conventions/imports.md`).
 - Code checks permissions, never role names (`docs/conventions/permissions.md`).
 - Tests never mock a module (`docs/conventions/tests.md`).
@@ -40,6 +42,8 @@ Each one fails `make lint`.
 
 Read the file of each zone you touch, before writing code there.
 
+- `docs/conventions/components.md`: when adding or splitting a file in `src/components/`
+- `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`
 - `docs/conventions/imports.md`: when adding a file to `src/` or an import from another folder of `src/`
 - `docs/conventions/permissions.md`: when gating an action or a UI element on who the user is
 - `docs/conventions/routes.md`: when adding or moving a file in `src/routes/`

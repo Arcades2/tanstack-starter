@@ -43,6 +43,7 @@ Each one fails `make lint`, unless marked otherwise.
 
 Read the file of each zone you touch, before writing code there.
 
+- `docs/conventions/code.md`: when writing TypeScript anywhere
 - `docs/conventions/components.md`: when adding or splitting a file in `src/components/`
 - `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`
 - `docs/conventions/imports.md`: when adding a file to `src/` or an import from another folder of `src/`

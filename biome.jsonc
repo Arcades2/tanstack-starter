@@ -134,7 +134,10 @@
   },
   // Every check in tooling/biome/ starts with a comment saying what it checks.
   // zod: better-auth pulls it in, so nothing else stops an import of it.
-  "plugins": ["./tooling/biome/no-zod.grit"],
+  "plugins": [
+    "./tooling/biome/no-zod.grit",
+    "./tooling/biome/no-destructuring-assignment.grit"
+  ],
   "overrides": [
     // Root config files export their config by default and read the environment.
     {

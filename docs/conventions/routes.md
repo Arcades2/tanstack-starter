@@ -22,7 +22,7 @@ Files in `src/routes/` use the router's file naming (`__root.tsx`, `_public.tsx`
 Why: the router derives the URL tree from file names, so they cannot be
 kebab-case.
 
-Check: `useFilenamingConvention` in `biome.json`, turned off for `src/routes/**`.
+Check: `useFilenamingConvention` in `biome.jsonc`, turned off for `src/routes/**`.
 
 ## `routeTree.gen.ts` is generated and committed
 

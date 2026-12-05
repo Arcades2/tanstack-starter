@@ -1,0 +1,12 @@
+// Checks that nothing imports zod: validation uses valibot. better-auth pulls
+// zod in, so no missing-dependency error would stop the import.
+or {
+  JsModuleSource() as $source,
+  `import($source)`
+} where {
+  $source <: or {
+    r"[\"']zod[\"']",
+    r"[\"']zod/.*"
+  },
+  register_diagnostic(span=$source, message="Use valibot instead.", severity="error")
+}

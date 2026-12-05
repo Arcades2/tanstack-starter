@@ -1,0 +1,8 @@
+// Checks that no test mocks a module. Inject the dependency instead (a fake
+// Mailer, MSW server.use); the database is never mocked.
+or {
+  `vi.mock($...)`,
+  `vi.doMock($...)`
+} as $call where {
+  register_diagnostic(span=$call, message="Never mock a module: inject the dependency (fake Mailer, MSW server.use).", severity="error")
+}

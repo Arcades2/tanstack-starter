@@ -40,3 +40,16 @@ image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:…
 ```
 
 Check: `scripts/checks/versions.ts`, run by `make lint`.
+
+## Never mock a module
+
+Inject the dependency instead: a fake `Mailer`, MSW `server.use(...)` for an
+HTTP API. The database is never mocked; integration tests run on Postgres.
+
+Why: a module mock tests the wiring the test wrote, not the code that ships.
+
+```ts
+server.use(http.post(spamCheckUrl, () => HttpResponse.json({ spam: true })));
+```
+
+Check: `tooling/biome/no-vi-mock.grit` (`vi.mock`, `vi.doMock`).

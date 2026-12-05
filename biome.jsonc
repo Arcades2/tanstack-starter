@@ -1,0 +1,781 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": false,
+    "includes": ["**", "!src/routeTree.gen.ts", "!docs/adr"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on",
+        "useSortedAttributes": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "domains": {
+      "react": "recommended"
+    },
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noUselessCatchBinding": "error",
+        "noUselessUndefined": "error",
+        "useSimplifiedLogicExpression": "error",
+        "useArrayFind": "error"
+      },
+      "correctness": {
+        "noChildrenProp": "error",
+        "noNestedComponentDefinitions": "error",
+        "noReactPropAssignments": "error",
+        "noUndeclaredDependencies": "error",
+        "noUndeclaredVariables": "error",
+        "useUniqueElementIds": "off"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "useAwaitThenable": "error",
+        "useExhaustiveSwitchCases": "error",
+        "useTailwindSortedClasses": {
+          "level": "error",
+          "fix": "safe"
+        }
+      },
+      "performance": {
+        "noAwaitInLoops": "error",
+        "noBarrelFile": "error",
+        "noJsxPropsBind": "off"
+      },
+      "style": {
+        "noDefaultExport": "error",
+        "noEnum": "error",
+        "noInferrableTypes": "error",
+        "noNegationElse": "error",
+        "noNestedTernary": "error",
+        "noParameterAssign": "error",
+        "noProcessEnv": "error",
+        "noShoutyConstants": "error",
+        "noUnusedTemplateLiteral": "error",
+        "noUselessElse": "error",
+        "noYodaExpression": "error",
+        "useAsConstAssertion": "error",
+        "useAtIndex": "error",
+        "useCollapsedElseIf": "error",
+        "useCollapsedIf": "error",
+        "useConsistentArrayType": {
+          "level": "error",
+          "options": {
+            "syntax": "generic"
+          }
+        },
+        "useConsistentArrowReturn": "error",
+        "useConsistentCurlyBraces": "error",
+        "useDefaultSwitchClause": "error",
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "filenameCases": ["kebab-case"]
+          }
+        },
+        "useNumberNamespace": "error",
+        "useNumericSeparators": "error",
+        "useObjectSpread": "error",
+        "useReactFunctionComponents": "error",
+        "useSelfClosingElements": "error",
+        "useShorthandFunctionType": "error",
+        "useTrimStartEnd": "error",
+        "noMultiAssign": "error",
+        "useDestructuring": "error"
+      },
+      "suspicious": {
+        "noAlert": "error",
+        "noConsole": "error",
+        "noEvolvingTypes": "error",
+        "noImportCycles": "error",
+        "noReactForwardRef": "error",
+        "noUnassignedVariables": "error",
+        "noUnusedExpressions": "error",
+        "noVar": "error",
+        "useAwait": "error",
+        "noDuplicatedSpreadProps": "error",
+        "noForIn": "error",
+        "noLeakedRender": "error",
+        "noReturnAssign": "error",
+        "noShadow": "error",
+        "noUnnecessaryConditions": "error"
+      }
+    }
+  },
+  "tailwind": {
+    "mergeFunctions": ["cn"],
+    "variantFunctions": ["cva"]
+  },
+  // Every check in tooling/biome/ starts with a comment saying what it checks.
+  // zod: better-auth pulls it in, so nothing else stops an import of it.
+  "plugins": ["./tooling/biome/no-zod.grit"],
+  "overrides": [
+    // Root config files export their config by default and read the environment.
+    {
+      "includes": ["*.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off",
+            "noProcessEnv": "off"
+          }
+        }
+      }
+    },
+    // Route files follow TanStack Router file names, not kebab-case.
+    {
+      "includes": ["src/routes/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": "off"
+          }
+        }
+      }
+    },
+    // routes/ imports components/, hooks/, ui/, domain/ and lib/.
+    {
+      "includes": ["src/routes/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/middleware/**",
+                      "@/emails/**",
+                      "@/platform/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "routes/ imports only components/, hooks/, ui/, domain/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/auth/client", "./client"],
+                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                  },
+                  {
+                    "group": ["@/components/*/*"],
+                    "message": "Import a component folder through its index.ts: @/components/<name>."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // components/ imports hooks/, ui/, domain/ and lib/.
+    {
+      "includes": ["src/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/middleware/**",
+                      "@/emails/**",
+                      "@/platform/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "components/ imports only hooks/, ui/, domain/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/auth/client", "./client"],
+                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                  },
+                  {
+                    "group": ["@/components/*/*"],
+                    "message": "Import a component folder through its index.ts: @/components/<name>."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // hooks/ imports ui/, domain/ and lib/.
+    {
+      "includes": ["src/hooks/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/middleware/**",
+                      "@/emails/**",
+                      "@/platform/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "hooks/ imports only ui/, domain/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/auth/client", "./client"],
+                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // ui/ imports lib/ only: no business code.
+    {
+      "includes": ["src/ui/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/domain/**",
+                      "@/middleware/**",
+                      "@/emails/**",
+                      "@/platform/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "ui/ imports only lib/: it holds no business code."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // domain/ imports middleware/, emails/, platform/ and lib/.
+    {
+      "includes": ["src/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/auth/client", "./client"],
+                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // A reader imports no domain/ file and receives its executor.
+    {
+      "includes": ["src/domain/*/reader.server.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/**", "./*"],
+                    "message": "A reader imports no domain/ file."
+                  },
+                  {
+                    "group": ["@/platform/db/client"],
+                    "importNamePattern": "db",
+                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // A service imports readers only, never another service, and receives its tx.
+    {
+      "includes": ["src/domain/*/service.server.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/auth/client", "./client"],
+                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                  },
+                  {
+                    "group": ["@/domain/*/service.server"],
+                    "message": "A service never imports another service: compose them in a use case."
+                  },
+                  {
+                    "group": [
+                      "@/domain/use-cases/**",
+                      "@/domain/*/api",
+                      "./api"
+                    ],
+                    "message": "A service imports only readers from domain/."
+                  },
+                  {
+                    "group": ["@/platform/db/client"],
+                    "importNamePattern": "db",
+                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // api.ts imports its own feature's service, never another feature's.
+    {
+      "includes": ["src/domain/*/api.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/auth/client"],
+                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                  },
+                  {
+                    "group": ["@/domain/*/service.server"],
+                    "message": "api.ts imports only its own feature's service, as ./service.server; another feature's writes go through a use case."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // A use case imports services and readers, never another use case, and receives its tx.
+    {
+      "includes": ["src/domain/use-cases/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/auth/client", "./client"],
+                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                  },
+                  {
+                    "group": ["@/domain/use-cases/**", "./*"],
+                    "message": "A use case never imports another use case."
+                  },
+                  {
+                    "group": ["@/domain/*/api"],
+                    "message": "A use case imports only services and readers from domain/."
+                  },
+                  {
+                    "group": ["@/platform/db/client"],
+                    "importNamePattern": "db",
+                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // middleware/ imports domain/auth/{instance.server,permissions}, platform/ and lib/.
+    {
+      "includes": ["src/middleware/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/emails/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "middleware/ imports only domain/auth/instance.server, domain/auth/permissions, platform/ and lib/."
+                  },
+                  {
+                    "group": [
+                      "@/domain/**",
+                      "!@/domain/auth/instance.server",
+                      "!@/domain/auth/permissions"
+                    ],
+                    "message": "middleware/ imports only domain/auth/instance.server and domain/auth/permissions from domain/."
+                  },
+                  {
+                    "group": ["@/platform/db/client"],
+                    "importNamePattern": "db",
+                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // emails/ imports lib/ only.
+    {
+      "includes": ["src/emails/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/domain/**",
+                      "@/middleware/**",
+                      "@/platform/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "emails/ imports only lib/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // platform/ imports lib/ only.
+    {
+      "includes": ["src/platform/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/domain/**",
+                      "@/middleware/**",
+                      "@/emails/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "platform/ imports only lib/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // lib/ imports no other layer of src/: it would make sense in any app.
+    {
+      "includes": ["src/lib/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/domain/**",
+                      "@/middleware/**",
+                      "@/emails/**",
+                      "@/platform/**",
+                      "@/mocks/**",
+                      "@/test/**"
+                    ],
+                    "message": "lib/ imports no other layer of src/: it holds code that would make sense in any app."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // mocks/ imports platform/ and lib/.
+    {
+      "includes": ["src/mocks/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/components/**",
+                      "@/hooks/**",
+                      "@/ui/**",
+                      "@/domain/**",
+                      "@/middleware/**",
+                      "@/emails/**",
+                      "@/test/**"
+                    ],
+                    "message": "mocks/ imports only platform/ and lib/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // Entry points (start.ts, router.tsx) import middleware/, platform/, lib/, ui/ and what Start mounts.
+    {
+      "includes": ["src/*.ts", "src/*.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/hooks/**",
+                      "@/domain/**",
+                      "@/emails/**",
+                      "@/test/**"
+                    ],
+                    "message": "An entry point imports only middleware/, platform/, lib/, ui/ and the components Start mounts."
+                  },
+                  {
+                    "group": ["@/mocks/**"],
+                    "message": "Only server.ts starts MSW: import mocks/ there."
+                  },
+                  {
+                    "group": ["@/components/*/*"],
+                    "message": "Import a component folder through its index.ts: @/components/<name>."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // server.ts also starts MSW from mocks/.
+    {
+      "includes": ["src/server.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/routes/**",
+                      "@/hooks/**",
+                      "@/domain/**",
+                      "@/emails/**",
+                      "@/test/**"
+                    ],
+                    "message": "server.ts imports only middleware/, platform/, mocks/, lib/ and ui/."
+                  },
+                  {
+                    "group": ["@/components/*/*"],
+                    "message": "Import a component folder through its index.ts: @/components/<name>."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // Tests and src/test/ may import any layer; only they import src/test/ and mocks/.
+    {
+      "includes": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    },
+    // A component folder exposes its index.ts, the one barrel allowed.
+    {
+      "includes": ["src/components/*/index.ts"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off"
+          }
+        }
+      }
+    },
+    // The Core never imports the Example (the blog: post, comment).
+    {
+      "includes": [
+        "src/**",
+        "!src/**/posts/**",
+        "!src/**/comments/**",
+        "!src/**/posts.*",
+        "!src/**/comments.*",
+        "!src/**/post-*",
+        "!src/**/comment-*",
+        "!src/**/*-post.*",
+        "!src/**/*-comment.*"
+      ],
+      "plugins": ["./tooling/biome/core-imports-no-example.grit"]
+    },
+    // Relative imports reach siblings only; anything else goes through @/.
+    {
+      "includes": ["src/**"],
+      "plugins": ["./tooling/biome/sibling-relative-imports.grit"]
+    },
+    // Tests inject (Mailer, MSW server.use) instead of mocking modules.
+    {
+      "includes": ["**/*.test.ts", "**/*.test.tsx", "src/test/**", "e2e/**"],
+      "plugins": ["./tooling/biome/no-vi-mock.grit"]
+    },
+    // Code checks permissions, never role names.
+    {
+      "includes": ["src/**", "!src/domain/auth/permissions.ts"],
+      "plugins": ["./tooling/biome/permissions-not-roles.grit"]
+    }
+  ]
+}

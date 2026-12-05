@@ -1,5 +1,5 @@
 import { type DestinationStream, type LevelWithSilent, pino } from "pino";
-import { env } from "./env";
+import { env } from "./env.server";
 import { getRequestContext } from "./request-context.server";
 
 // "<feature>.<what happened, past tense>": "comments.comment_added".

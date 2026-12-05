@@ -148,9 +148,9 @@
         }
       }
     },
-    // platform/env is the only reader of process.env.
+    // platform/env.server is the only reader of process.env.
     {
-      "includes": ["src/platform/env.ts"],
+      "includes": ["src/platform/env.server.ts"],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
     // The logger is the only writer to the console.

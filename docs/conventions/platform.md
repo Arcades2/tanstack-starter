@@ -1,6 +1,6 @@
 # Platform
 
-## `platform/env.ts` is the only reader of `process.env`
+## `platform/env.server.ts` is the only reader of `process.env`
 
 Read configuration from `env`; add a variable to its schema and to
 `runtimeEnvStrict`.
@@ -9,13 +9,14 @@ Why: a missing or malformed variable fails at startup, with a typed value
 everywhere else.
 
 ```ts
-import { env } from "@/platform/env";
+import { env } from "@/platform/env.server";
 
 const level = env.LOG_LEVEL;
 ```
 
-Check: `noProcessEnv`, off only for `src/platform/env.ts` and the root
-`*.config.ts` files.
+Check: `noProcessEnv` in `biome.jsonc`, off only for
+`src/platform/env.server.ts` and the root `*.config.ts` files. The `.server`
+suffix makes Start refuse the module in a client bundle.
 
 ## The deploy context is frozen at build time
 

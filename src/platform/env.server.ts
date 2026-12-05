@@ -1,4 +1,5 @@
 import { createEnv } from "@t3-oss/env-core";
+import type { LevelWithSilent } from "pino";
 import * as v from "valibot";
 
 const logLevels = [
@@ -9,7 +10,7 @@ const logLevels = [
   "debug",
   "trace",
   "silent",
-] as const;
+] as const satisfies ReadonlyArray<LevelWithSilent>;
 
 function defaultLogLevel() {
   if (process.env.VITEST) {

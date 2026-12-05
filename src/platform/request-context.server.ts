@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 // What every log line of a request carries: ids only, never user input.
-type RequestContext = {
-  requestId: string;
-  userId?: string;
+type RequestUser = {
+  userId: string;
   impersonatorId?: string;
 };
+type RequestContext = { requestId: string } & Partial<RequestUser>;
 
 const storage = new AsyncLocalStorage<RequestContext>();
 
@@ -18,10 +18,7 @@ export function runWithRequestContext<T>(
 
 // Called once the session is known (authMiddleware), for the rest of the
 // request.
-export function setRequestUser(user: {
-  userId: string;
-  impersonatorId?: string;
-}) {
+export function setRequestUser(user: RequestUser) {
   const context = storage.getStore();
   if (context) {
     Object.assign(context, user);

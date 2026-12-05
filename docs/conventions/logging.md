@@ -15,8 +15,9 @@ log.error("emails.send_failed", error, { template: "auth-verify-email" });
 log.debug("http.app_error", { code });
 ```
 
-Check: the `LogEvent` type (`${string}.${string}`), and `noConsole`, off only
-for `src/platform/logger.server.ts`.
+Check: the `LogEvent` type (`${string}.${string}`) in
+`src/platform/logger.server.ts`, and `noConsole` in `biome.jsonc`, off only for
+that file.
 
 ## Log ids, never what a user typed
 
@@ -50,8 +51,16 @@ Netlify UI.
 setRequestUser({ userId: session.user.id, impersonatorId });
 ```
 
-## Levels
+## Pick the level by who must act
 
-`LOG_LEVEL` sets the level: `info` by default in production, `debug` in
-development, `silent` under Vitest unless set. An expected `AppError` logs at
-`debug` at most.
+`error` for a failure someone must fix, `warn` for a degraded but handled
+case, `info` for a business fact, `debug` for detail useful only while
+investigating. `LOG_LEVEL` filters them: `info` by default in production,
+`debug` in development, `silent` under Vitest unless set.
+
+Why: production keeps `info` and above, so a line logged too high wakes
+someone up, and one logged too low is gone.
+
+```ts
+log.warn("comments.spam_check_failed", { postId }); // the comment still posts
+```

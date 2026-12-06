@@ -17,7 +17,8 @@
 | `src/test/`, `*.test.ts`      | anything                                                                      |
 
 Only tests import `src/test/`; only `server.ts` and tests import `mocks/`.
-Paraglide's generated messages are importable from every layer.
+Paraglide's generated modules (`@/paraglide/messages`, `@/paraglide/runtime`)
+are importable from every layer.
 
 Why: a dependency that points up (a `ui/` primitive reaching the domain) ties
 generic code to one screen and opens import cycles.

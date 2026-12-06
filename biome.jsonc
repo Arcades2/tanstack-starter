@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!src/routeTree.gen.ts", "!docs/adr"]
+    "includes": ["**", "!src/routeTree.gen.ts", "!src/paraglide", "!docs/adr"]
   },
   "formatter": {
     "enabled": true,
@@ -164,6 +164,11 @@
     {
       "includes": ["src/platform/logger.server.ts"],
       "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+    },
+    // Start's server entry and Paraglide's config are default exports.
+    {
+      "includes": ["src/server.ts", "project.inlang/paraglide.config.ts"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     },
     // Route files follow TanStack Router file names, not kebab-case.
     {

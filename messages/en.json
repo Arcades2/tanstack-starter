@@ -1,0 +1,8 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "ui_theme_label": "Theme",
+  "ui_theme_light": "Light",
+  "ui_theme_dark": "Dark",
+  "ui_theme_system": "System",
+  "ui_locale_label": "Language"
+}

@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { siteConfig } from "@/lib/site-config";
 import { themeScript } from "@/lib/theme";
+import { getLocale } from "@/paraglide/runtime";
 import styles from "@/styles.css?url";
 import { Toaster } from "@/ui/sonner";
 
@@ -22,7 +23,7 @@ export const Route = createRootRoute({
 function RootDocument({ children }: { children: ReactNode }) {
   return (
     // The theme script changes <html>'s class and style before hydration.
-    <html lang="en" suppressHydrationWarning>
+    <html lang={getLocale()} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

@@ -7,3 +7,5 @@ dist/
 !.env.example
 test-results/
 playwright-report/
+# Paraglide: the Vite plugin's compile cache.
+project.inlang/cache/

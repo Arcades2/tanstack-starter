@@ -39,6 +39,8 @@ Each one fails `make lint`, unless marked otherwise.
 - Each `domain/` file imports only what its kind allows, and operations
   receive their executor (`docs/conventions/domain.md`).
 - Nothing imports zod: use Valibot (`docs/conventions/imports.md`).
+- Message keys are prefixed snake_case and every locale has every key
+  (`docs/conventions/i18n.md`).
 - Code checks permissions, never role names (`docs/conventions/permissions.md`).
 - Tests never mock a module (`docs/conventions/tests.md`).
 - Logs carry ids, never what a user typed; not tooled (`docs/conventions/logging.md`).
@@ -50,6 +52,7 @@ Read the file of each zone you touch, before writing code there.
 - `docs/conventions/code.md`: when writing TypeScript anywhere
 - `docs/conventions/components.md`: when adding or splitting a file in `src/components/` or `src/ui/`, or styling one
 - `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`
+- `docs/conventions/i18n.md`: when writing text a user reads, formatting a date or number, or sending an email
 - `docs/conventions/imports.md`: when adding a file to `src/` or an import from another folder of `src/`
 - `docs/conventions/logging.md`: when logging from server code
 - `docs/conventions/middleware.md`: when adding or changing a file in `src/middleware/`, or writing a mutation

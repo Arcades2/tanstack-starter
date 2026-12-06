@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { siteConfig } from "@/lib/site-config";
+import { LocaleSwitcher } from "./locale-switcher";
 import { ThemeSwitcher } from "./theme-switcher";
 
 export function PublicHeader() {
@@ -9,7 +10,10 @@ export function PublicHeader() {
         <Link className="font-semibold" to="/">
           {siteConfig.name}
         </Link>
-        <ThemeSwitcher />
+        <div className="flex items-center gap-1">
+          <LocaleSwitcher />
+          <ThemeSwitcher />
+        </div>
       </div>
     </header>
   );

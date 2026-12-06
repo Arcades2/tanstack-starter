@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import netlify from "@netlify/vite-plugin-tanstack-start";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -12,6 +13,9 @@ export default defineConfig({
     "process.env.NETLIFY_CONTEXT": JSON.stringify(process.env.CONTEXT ?? ""),
   },
   plugins: [
+    // Compiles messages/*.json into src/paraglide, options in
+    // project.inlang/paraglide.config.ts.
+    paraglideVitePlugin({ project: "./project.inlang" }),
     tailwindcss(),
     tanstackStart(),
     // Locally the app uses the compose Postgres (NETLIFY_DB_URL), not the

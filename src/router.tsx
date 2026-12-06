@@ -1,7 +1,9 @@
 import { createRouter } from "@tanstack/react-router";
+import { setBrowserValidationLocale } from "@/lib/validation-messages";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
+  setBrowserValidationLocale();
   return createRouter({ routeTree, scrollRestoration: true });
 }
 

@@ -39,7 +39,7 @@ Why: the layer rules match `@/` paths, so `../` would walk past them.
 
 ```ts
 import { getPost } from "./reader.server";
-import { cn } from "@/lib/cn";
+import { useTheme } from "@/lib/theme";
 ```
 
 Check: `tooling/biome/sibling-relative-imports.grit`.

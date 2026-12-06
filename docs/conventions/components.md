@@ -14,3 +14,65 @@ import { PostEditor } from "@/components/post-editor";
 
 Check: `noRestrictedImports` (`@/components/*/*`) and `noBarrelFile`, off only
 for `src/components/*/index.ts`, in `biome.jsonc`.
+
+## shadcn components go to `src/ui/` through the CLI
+
+Add a primitive with the shadcn CLI, then format it. `components.json` puts it
+in `src/ui/`, on Base UI (`base-nova`). Add only what a screen uses.
+
+Why: the file stays as upstream writes it, so a later `add --overwrite` shows
+a readable diff.
+
+One exception: `src/ui/sonner.tsx` reads the theme from `@/lib/theme`, not
+from `next-themes`. After `add --overwrite sonner`, put that import back and
+remove `next-themes`.
+
+```sh
+make shell
+pnpm dlx shadcn@<version> add dialog
+exit
+make format
+```
+
+## Colors change through the CSS variables only
+
+A Derived app restyles the app by editing the variables of `:root` and `.dark`
+in `src/styles.css`, never the classes of `src/ui/`.
+
+Why: the components keep reading the same tokens (`bg-primary`,
+`text-muted-foreground`), so a re-added component takes the new colors.
+
+```css
+:root {
+  --primary: oklch(0.55 0.2 260);
+}
+```
+
+## Classes merge with `cn` from the `cn` package
+
+Import `cn` from `cn`, as the shadcn components do. There is no
+`@/lib/utils` or `@/lib/cn`: a file that only re-exports would be a barrel.
+`components.json` still names `@/lib/cn` because the CLI requires a `utils`
+alias; if an added file imports from it, change the import to `cn`.
+
+Why: one import for the code we write and the code shadcn writes.
+
+```ts
+import { cn } from "cn";
+```
+
+Class order is not checked: Biome's `useTailwindSortedClasses` does not know
+the colors of `@theme` and moves them to the front, so it is off.
+
+## The theme comes from `@/lib/theme`
+
+Read it with `useTheme()` and change it with `setTheme()`. Never read
+`localStorage` or add `next-themes`.
+
+Why: the inline script that sets the theme before the first paint and the hook
+share one storage key and one parser.
+
+```tsx
+const theme = useTheme();
+setTheme("dark");
+```

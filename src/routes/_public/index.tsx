@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { siteConfig } from "@/lib/site-config";
 
 export const Route = createFileRoute("/_public/")({
   component: Home,
@@ -6,8 +7,8 @@ export const Route = createFileRoute("/_public/")({
 
 function Home() {
   return (
-    <main>
-      <h1>tanstack-starter</h1>
+    <main className="mx-auto max-w-5xl px-4 py-12">
+      <h1 className="text-3xl font-semibold">{siteConfig.name}</h1>
     </main>
   );
 }

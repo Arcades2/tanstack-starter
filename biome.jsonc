@@ -58,10 +58,9 @@
         "noMisusedPromises": "error",
         "useAwaitThenable": "error",
         "useExhaustiveSwitchCases": "error",
-        "useTailwindSortedClasses": {
-          "level": "error",
-          "fix": "safe"
-        }
+        // Off: it does not know the colors of @theme (bg-border,
+        // text-muted-foreground) and moves them to the front of the list.
+        "useTailwindSortedClasses": "off"
       },
       "performance": {
         "noAwaitInLoops": "error",

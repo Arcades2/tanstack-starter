@@ -57,6 +57,8 @@ export function createLog({
   };
 }
 
+export type Log = ReturnType<typeof createLog>;
+
 async function stdout(): Promise<DestinationStream> {
   if (import.meta.env.DEV) {
     const { default: pretty } = await import("pino-pretty");

@@ -11,10 +11,14 @@ command runs in the `app` container through `make`.
 - `make lint`: Biome (lint and format check) and the versions check, as CI runs them
 - `make format`: apply Biome's fixes
 - `make typecheck`: TypeScript
-- `make test`: Vitest
+- `make test`: Vitest, unit and integration (on the compose Postgres)
+- `make test-unit`: Vitest, unit tests only, without the database
 - `make test-e2e`: Playwright on a local production build
 - `make build`: production build for Netlify
 - `make shell`: a shell in the `app` container
+- `make db-generate`: regenerate better-auth's tables and write a migration for the schema's changes
+- `make db-migrate`: apply the migrations to the local database
+- `make reset`: drop the local database and replay every migration
 - `make rulesets`: apply `.github/rulesets/*.json` to the GitHub repo (runs on
   the host, needs `gh` logged in as admin)
 
@@ -48,9 +52,9 @@ Read the file of each zone you touch, before writing code there.
 - `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`
 - `docs/conventions/imports.md`: when adding a file to `src/` or an import from another folder of `src/`
 - `docs/conventions/logging.md`: when logging from server code
-- `docs/conventions/middleware.md`: when adding or changing a file in `src/middleware/`
+- `docs/conventions/middleware.md`: when adding or changing a file in `src/middleware/`, or writing a mutation
 - `docs/conventions/permissions.md`: when gating an action or a UI element on who the user is
-- `docs/conventions/platform.md`: when reading configuration or adding a file in `src/platform/`
+- `docs/conventions/platform.md`: when reading configuration, changing the database schema or adding a file in `src/platform/`
 - `docs/conventions/routes.md`: when adding or moving a file in `src/routes/`
 - `docs/conventions/tests.md`: when adding or changing a test
 

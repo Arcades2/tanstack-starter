@@ -151,6 +151,11 @@
         }
       }
     },
+    // Scripts run outside the app, from package.json, and read the environment.
+    {
+      "includes": ["scripts/**"],
+      "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
+    },
     // platform/env.server is the only reader of process.env.
     {
       "includes": ["src/platform/env.server.ts"],
@@ -365,7 +370,7 @@
                     "message": "A reader imports no domain/ file."
                   },
                   {
-                    "group": ["@/platform/db/client"],
+                    "group": ["@/platform/db/client.server"],
                     "importNamePattern": "db",
                     "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
                   }
@@ -414,7 +419,7 @@
                     "message": "A service imports only readers from domain/."
                   },
                   {
-                    "group": ["@/platform/db/client"],
+                    "group": ["@/platform/db/client.server"],
                     "importNamePattern": "db",
                     "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
                   }
@@ -495,7 +500,7 @@
                     "message": "A use case imports only services and readers from domain/."
                   },
                   {
-                    "group": ["@/platform/db/client"],
+                    "group": ["@/platform/db/client.server"],
                     "importNamePattern": "db",
                     "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
                   }
@@ -537,7 +542,7 @@
                     "message": "middleware/ imports only domain/auth/instance.server and domain/auth/permissions from domain/."
                   },
                   {
-                    "group": ["@/platform/db/client"],
+                    "group": ["@/platform/db/client.server"],
                     "importNamePattern": "db",
                     "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
                   }

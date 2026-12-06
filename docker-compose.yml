@@ -10,6 +10,10 @@ services:
     ports:
       - "3000:3000"
     command: pnpm dev
+    environment:
+      # The adapter's node-postgres driver, against the db service.
+      NETLIFY_DB_URL: postgres://app:app@db:5432/app
+      NETLIFY_DB_DRIVER: server
     depends_on:
       db:
         condition: service_healthy

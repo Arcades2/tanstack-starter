@@ -5,8 +5,10 @@
 COMPOSE = docker compose
 # CI passes through when set, so tools see they run on GitHub Actions.
 RUN = $(COMPOSE) run --rm --no-deps -e CI app
+# The same, with the db service started and healthy first.
+RUN_DB = $(COMPOSE) run --rm -e CI app
 
-.PHONY: install dev down shell build lint format typecheck test test-e2e rulesets
+.PHONY: install dev down shell build lint format typecheck test test-unit test-e2e db-generate db-migrate reset rulesets
 
 install:
 	$(RUN) pnpm install --frozen-lockfile
@@ -32,14 +34,30 @@ format:
 typecheck:
 	$(RUN) pnpm typecheck
 
+# Unit and integration tests; integration tests run on the db service.
 test:
-	$(RUN) pnpm test
+	$(RUN_DB) pnpm test
+
+test-unit:
+	$(RUN) pnpm test:unit
 
 # Builds for production, serves the build and drives the browsers of the
 # playwright service.
 test-e2e:
 	$(COMPOSE) up --detach --wait playwright
 	$(RUN) pnpm test:e2e
+
+# Regenerates better-auth's tables, then writes a migration for whatever the
+# schema changed. Never `drizzle-kit push`.
+db-generate:
+	$(RUN) pnpm db:generate
+
+db-migrate:
+	$(RUN_DB) pnpm db:migrate
+
+# Drops the local database and replays every migration.
+reset:
+	$(RUN_DB) pnpm db:reset
 
 rulesets:
 	./scripts/rulesets.sh

@@ -53,3 +53,27 @@ server.use(http.post(spamCheckUrl, () => HttpResponse.json({ spam: true })));
 ```
 
 Check: `tooling/biome/no-vi-mock.grit` (`vi.mock`, `vi.doMock`).
+
+## Integration tests run in a transaction that rolls back
+
+Tests of `src/domain/` and `src/platform/db/` form the `integration` Vitest
+project; every other test is `unit` (no database, `make test-unit`). An
+integration test takes `tx` from the `test` of `@/test/database`, passes it to
+the operations it tests, and creates its rows with the factories of
+`src/test/` (`createUser(tx)`). Everything is rolled back after the test.
+
+Why: tests stay independent without cleanup, on the real Postgres and the
+real migrations: `src/test/global-setup.ts` migrates a template database with
+`netlify/database/migrations` and clones it once per worker.
+
+```ts
+import { test } from "@/test/database";
+import { createUser } from "@/test/user-factory";
+
+test("publishes the post", async ({ tx }) => {
+  const author = await createUser(tx);
+  …
+});
+```
+
+A transaction the tested code opens becomes a savepoint of the test's.

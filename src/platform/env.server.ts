@@ -29,10 +29,20 @@ export const env = createEnv({
     // counts as "not production".
     NETLIFY_CONTEXT: v.optional(v.string()),
     LOG_LEVEL: v.picklist(logLevels),
+    // Set by Netlify Database in production; the compose Postgres locally.
+    NETLIFY_DB_URL: v.pipe(v.string(), v.url()),
+    // "server" switches the adapter to node-postgres, required against a
+    // plain Postgres. Netlify leaves it unset: Neon's serverless driver.
+    NETLIFY_DB_DRIVER: v.optional(
+      v.picklist(["server", "serverless"]),
+      "serverless",
+    ),
   },
   runtimeEnvStrict: {
     NETLIFY_CONTEXT: process.env.NETLIFY_CONTEXT,
     LOG_LEVEL: process.env.LOG_LEVEL ?? defaultLogLevel(),
+    NETLIFY_DB_URL: process.env.NETLIFY_DB_URL,
+    NETLIFY_DB_DRIVER: process.env.NETLIFY_DB_DRIVER,
   },
   emptyStringAsUndefined: true,
 });

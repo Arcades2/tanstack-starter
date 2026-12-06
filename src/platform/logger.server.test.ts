@@ -1,21 +1,9 @@
-import { Writable } from "node:stream";
 import { describe, expect, test } from "vitest";
-import { createLog } from "./logger.server";
+import { captureLog } from "@/test/capture-log";
 import {
   runWithRequestContext,
   setRequestUser,
 } from "./request-context.server";
-
-function captureLog() {
-  const lines: Array<Record<string, unknown>> = [];
-  const destination = new Writable({
-    write(chunk: Buffer, _encoding, callback) {
-      lines.push(JSON.parse(chunk.toString()));
-      callback();
-    },
-  });
-  return { log: createLog({ destination, level: "debug" }), lines };
-}
 
 describe("log", () => {
   test("writes one JSON line with the event, its fields and the level name", () => {

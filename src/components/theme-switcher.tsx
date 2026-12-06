@@ -1,5 +1,6 @@
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { parseTheme, setTheme, useTheme } from "@/lib/theme";
+import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import {
   DropdownMenu,
@@ -15,7 +16,9 @@ export function ThemeSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button aria-label="Theme" size="icon" variant="ghost" />}
+        render={
+          <Button aria-label={m.ui_theme_label()} size="icon" variant="ghost" />
+        }
       >
         <SunIcon className="dark:hidden" />
         <MoonIcon className="hidden dark:block" />
@@ -27,15 +30,15 @@ export function ThemeSwitcher() {
         >
           <DropdownMenuRadioItem value="light">
             <SunIcon />
-            Light
+            {m.ui_theme_light()}
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="dark">
             <MoonIcon />
-            Dark
+            {m.ui_theme_dark()}
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="system">
             <MonitorIcon />
-            System
+            {m.ui_theme_system()}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>

@@ -4,5 +4,18 @@
   "ui_theme_light": "Clair",
   "ui_theme_dark": "Sombre",
   "ui_theme_system": "Système",
-  "ui_locale_label": "Langue"
+  "ui_locale_label": "Langue",
+  "ui_error_unauthenticated": "Connectez-vous pour continuer.",
+  "ui_error_forbidden": "Vous n'avez pas accès à ceci.",
+  "ui_error_not_found": "Cette page n'existe pas.",
+  "ui_error_validation": "Certains champs ne sont pas valides.",
+  "ui_error_internal": "Une erreur est survenue.",
+  "ui_error_title": "Une erreur est survenue",
+  "ui_error_not_found_title": "Page introuvable",
+  "ui_error_forbidden_title": "Accès refusé",
+  "ui_error_retry_hint": "Réessayez dans un instant.",
+  "ui_error_reference": "Référence : {requestId}",
+  "ui_error_retry": "Réessayer",
+  "ui_error_back_home": "Retour à l'accueil",
+  "ui_meta_description": "Une app web construite sur tanstack-starter."
 }

@@ -4,5 +4,18 @@
   "ui_theme_light": "Light",
   "ui_theme_dark": "Dark",
   "ui_theme_system": "System",
-  "ui_locale_label": "Language"
+  "ui_locale_label": "Language",
+  "ui_error_unauthenticated": "Sign in to continue.",
+  "ui_error_forbidden": "You do not have access to this.",
+  "ui_error_not_found": "This page does not exist.",
+  "ui_error_validation": "Some fields are not valid.",
+  "ui_error_internal": "Something went wrong.",
+  "ui_error_title": "Something went wrong",
+  "ui_error_not_found_title": "Page not found",
+  "ui_error_forbidden_title": "Access denied",
+  "ui_error_retry_hint": "Try again in a moment.",
+  "ui_error_reference": "Reference: {requestId}",
+  "ui_error_retry": "Retry",
+  "ui_error_back_home": "Back home",
+  "ui_meta_description": "A web app built on tanstack-starter."
 }

@@ -2,18 +2,49 @@
 
 ## Global request middlewares are declared in `src/start.ts`
 
-A middleware that runs on every request (logging, headers) lives in
+A middleware that runs on every request (logging, CSRF, headers) lives in
 `src/middleware/`, one per file, and is listed in `requestMiddleware` of
-`src/start.ts`. Order matters: `requestLoggingMiddleware` comes first, so
-everything after it logs with the request id.
+`src/start.ts`; one that runs around every server function goes in
+`functionMiddleware`. Order matters: `requestLoggingMiddleware` comes first,
+so everything after it, a CSRF rejection included, logs with the request id.
 
 Why: one list shows everything a request goes through.
 
 ```ts
 export const startInstance = createStart(() => ({
-  requestMiddleware: [requestLoggingMiddleware, noindexMiddleware],
+  requestMiddleware: [
+    requestLoggingMiddleware,
+    csrfMiddleware,
+    noindexMiddleware,
+  ],
+  functionMiddleware: [errorMiddleware],
+  serializationAdapters: [appErrorAdapter],
 }));
 ```
+
+## A middleware's server code lives in a `.server.ts` file
+
+`src/start.ts` is bundled for the browser too, so a middleware file keeps
+only its `createMiddleware(...).server(...)`: Start strips the callback from
+the client bundle, not the rest of the file. Logic worth a test goes in a
+sibling `*.server.ts` (`hide-unexpected-errors.server.ts`), which the
+callback calls.
+
+Why: a server-only import used outside the callback fails the build (Start's
+import protection).
+
+## Writes are protected against CSRF
+
+`csrfMiddleware` (`src/middleware/csrf.ts`) rejects with 403 a request that
+is not `GET`, `HEAD` or `OPTIONS` unless it comes from the app's own origin
+(`Sec-Fetch-Site: same-origin`, else `Origin`, else `Referer`). A request
+with none of these headers is rejected too: a server route called by
+another server (a webhook) needs its own `filter` exception. Reads stay
+open, so a link from another site still loads the page; a server function
+that writes is therefore `method: "POST"`.
+
+Why: a mutating server function is a plain HTTP endpoint that the browser
+calls with the user's cookies.
 
 ## A mutation lists `transactionMiddleware`
 

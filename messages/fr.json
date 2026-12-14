@@ -65,5 +65,22 @@
   "auth_sessions_title": "Sessions",
   "auth_sessions_description": "Se déconnecter sur tous les appareils, celui-ci compris.",
   "auth_sessions_revoke_button": "Se déconnecter partout",
-  "auth_error_wrong_current_password": "Votre mot de passe actuel est incorrect."
+  "auth_error_wrong_current_password": "Votre mot de passe actuel est incorrect.",
+  "auth_error_own_role": "Vous ne pouvez pas changer votre propre rôle.",
+  "auth_admin_link": "Administration",
+  "auth_admin_title": "Utilisateurs",
+  "auth_admin_description": "Changez le rôle d'un utilisateur : il est déconnecté partout, et se reconnecte avec son nouveau rôle.",
+  "auth_admin_search_label": "Rechercher par email",
+  "auth_admin_search_submit": "Rechercher",
+  "auth_admin_column_name": "Nom",
+  "auth_admin_column_email": "Email",
+  "auth_admin_column_role": "Rôle",
+  "auth_admin_role_label": "Rôle de {name}",
+  "auth_admin_no_users": "Aucun utilisateur ne correspond.",
+  "auth_admin_role_changed": "Le rôle de {name} est changé.",
+  "auth_admin_page_previous": "Précédente",
+  "auth_admin_page_next": "Suivante",
+  "auth_admin_page_status": "Page {page} sur {pages}",
+  "auth_role_user": "Utilisateur",
+  "auth_role_admin": "Administrateur"
 }

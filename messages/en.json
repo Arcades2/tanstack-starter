@@ -65,5 +65,22 @@
   "auth_sessions_title": "Sessions",
   "auth_sessions_description": "Sign out on every device, this one included.",
   "auth_sessions_revoke_button": "Sign out everywhere",
-  "auth_error_wrong_current_password": "Your current password is wrong."
+  "auth_error_wrong_current_password": "Your current password is wrong.",
+  "auth_error_own_role": "You cannot change your own role.",
+  "auth_admin_link": "Administration",
+  "auth_admin_title": "Users",
+  "auth_admin_description": "Change a user's role: they are signed out everywhere, and sign in again with it.",
+  "auth_admin_search_label": "Search by email",
+  "auth_admin_search_submit": "Search",
+  "auth_admin_column_name": "Name",
+  "auth_admin_column_email": "Email",
+  "auth_admin_column_role": "Role",
+  "auth_admin_role_label": "Role of {name}",
+  "auth_admin_no_users": "No user matches.",
+  "auth_admin_role_changed": "The role of {name} is changed.",
+  "auth_admin_page_previous": "Previous",
+  "auth_admin_page_next": "Next",
+  "auth_admin_page_status": "Page {page} of {pages}",
+  "auth_role_user": "User",
+  "auth_role_admin": "Admin"
 }

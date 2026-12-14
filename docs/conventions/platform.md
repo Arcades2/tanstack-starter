@@ -111,6 +111,24 @@ make db-generate
 make db-migrate
 ```
 
+## The dev seed fills an empty local database
+
+`make db-seed` creates an admin to sign in with (`admin@example.com`,
+`admin password`) through better-auth's API, which hashes the password, and
+made-up users from `drizzle-seed`, the same on every run. It needs an empty
+database (`make reset` first), and refuses any database outside compose.
+`scripts/db/seed.ts` loads `scripts/db/dev-data.ts` with Vite's module
+runner, so it runs the app's own `auth`. Tests never use it: they write their
+rows with the factories of `src/test/`.
+
+Why: a fresh clone gets an admin and a list to page through in one command,
+and production never runs it.
+
+```sh
+make reset
+make db-seed
+```
+
 ## Work after the response goes through `runInBackground`
 
 `runInBackground(task)` (`@/platform/background.server`) hands a promise to

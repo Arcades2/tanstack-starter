@@ -12,7 +12,7 @@ export function FormTextField({
 }: {
   field: AnyFieldApi;
   label: string;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "search";
   autoComplete?: string;
 }) {
   const showErrors = field.state.meta.errors.length > 0;

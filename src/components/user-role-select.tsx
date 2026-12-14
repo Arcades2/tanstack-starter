@@ -1,0 +1,70 @@
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import {
+  type AdminUser,
+  roleNames,
+  setRoleMutationOptions,
+} from "@/domain/auth/api";
+import { defaultRole, isRole, type Role } from "@/domain/auth/permissions";
+import { m } from "@/paraglide/messages";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/select";
+
+const roleLabels = {
+  user: m.auth_role_user,
+  admin: m.auth_role_admin,
+} satisfies Record<Role, () => string>;
+
+// The role of a user in the administration's list, and the control that
+// changes it. The change signs them out everywhere.
+export function UserRoleSelect({
+  user,
+  disabled,
+}: {
+  user: AdminUser;
+  disabled: boolean;
+}) {
+  const setRole = useMutation(setRoleMutationOptions);
+  const items = roleNames.map((role) => ({
+    value: role,
+    label: roleLabels[role](),
+  }));
+  return (
+    <Select
+      disabled={disabled || setRole.isPending}
+      items={items}
+      onValueChange={(role) => {
+        if (!isRole(role)) {
+          return;
+        }
+        setRole.mutate(
+          { userId: user.id, role },
+          {
+            onSuccess: () =>
+              toast.success(m.auth_admin_role_changed({ name: user.name })),
+          },
+        );
+      }}
+      value={isRole(user.role) ? user.role : defaultRole}
+    >
+      <SelectTrigger
+        aria-label={m.auth_admin_role_label({ name: user.name })}
+        size="sm"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {items.map(({ value, label }) => (
+          <SelectItem key={value} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}

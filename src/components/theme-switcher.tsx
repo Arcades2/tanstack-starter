@@ -11,8 +11,6 @@ import {
 } from "@/ui/dropdown-menu";
 
 export function ThemeSwitcher() {
-  const theme = useTheme();
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -24,24 +22,33 @@ export function ThemeSwitcher() {
         <MoonIcon className="hidden dark:block" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuRadioGroup
-          onValueChange={(value: string) => setTheme(parseTheme(value))}
-          value={theme}
-        >
-          <DropdownMenuRadioItem value="light">
-            <SunIcon />
-            {m.ui_theme_light()}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="dark">
-            <MoonIcon />
-            {m.ui_theme_dark()}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="system">
-            <MonitorIcon />
-            {m.ui_theme_system()}
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
+        <ThemeRadioGroup />
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+// The choice of theme, in any dropdown menu: the switcher's, and the user
+// menu's.
+export function ThemeRadioGroup() {
+  const theme = useTheme();
+  return (
+    <DropdownMenuRadioGroup
+      onValueChange={(value: string) => setTheme(parseTheme(value))}
+      value={theme}
+    >
+      <DropdownMenuRadioItem value="light">
+        <SunIcon />
+        {m.ui_theme_light()}
+      </DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="dark">
+        <MoonIcon />
+        {m.ui_theme_dark()}
+      </DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="system">
+        <MonitorIcon />
+        {m.ui_theme_system()}
+      </DropdownMenuRadioItem>
+    </DropdownMenuRadioGroup>
   );
 }

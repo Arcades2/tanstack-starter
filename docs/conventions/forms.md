@@ -65,3 +65,24 @@ Why: the form validates before sending what the server function expects,
 so a server `VALIDATION` only comes from a client that bypassed it; putting it back on
 the fields is not worth an `issues` channel in `AppError`. The browser's
 bubbles are in its own language and look different on every browser.
+
+## A form that keeps the user on its page confirms in a toast
+
+When the mutation succeeds and the page stays, say so with
+`toast.success(m.<feature>_<what>())` in the `onSuccess` of `mutate`,
+and empty with `formApi.reset` the fields that must not stay filled
+(passwords). A form that navigates away on success says nothing.
+
+Why: the button gives no other sign that the save worked, and a password
+left in a field can be submitted again by mistake.
+
+```tsx
+onSubmit: ({ value, formApi }) => {
+  changePassword.mutate(v.parse(passwordChangeSchema, value), {
+    onSuccess: () => {
+      formApi.reset(emptyPasswords);
+      toast.success(m.auth_password_changed());
+    },
+  });
+},
+```

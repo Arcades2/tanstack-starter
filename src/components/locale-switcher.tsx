@@ -11,8 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
 
-// Hidden while the app has a single locale. setLocale writes the cookie and
-// reloads the page, which the server renders in the new locale.
+// Hidden while the app has a single locale.
 export function LocaleSwitcher() {
   if (locales.length < 2) {
     return null;
@@ -32,21 +31,29 @@ export function LocaleSwitcher() {
         <LanguagesIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuRadioGroup
-          onValueChange={(value: string) => {
-            if (isLocale(value)) {
-              void setLocale(value);
-            }
-          }}
-          value={getLocale()}
-        >
-          {locales.map((locale) => (
-            <DropdownMenuRadioItem key={locale} lang={locale} value={locale}>
-              {formatLanguageName(locale)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <LocaleRadioGroup />
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+// The choice of locale, in any dropdown menu: the switcher's, and the user
+// menu's. setLocale writes the cookie and reloads the page.
+export function LocaleRadioGroup() {
+  return (
+    <DropdownMenuRadioGroup
+      onValueChange={(value: string) => {
+        if (isLocale(value)) {
+          void setLocale(value);
+        }
+      }}
+      value={getLocale()}
+    >
+      {locales.map((locale) => (
+        <DropdownMenuRadioItem key={locale} lang={locale} value={locale}>
+          {formatLanguageName(locale)}
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
   );
 }

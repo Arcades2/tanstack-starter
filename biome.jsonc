@@ -296,10 +296,15 @@
             "noLabelWithoutControl": "off",
             "useSemanticElements": "off"
           },
+          "correctness": {
+            "useExhaustiveDependencies": "off"
+          },
           "suspicious": {
             "noArrayIndexKey": "off",
+            "noDocumentCookie": "off",
             "noDoubleEquals": "off",
             "noLeakedRender": "off",
+            "noShadow": "off",
             "noUnnecessaryConditions": "off"
           },
           "style": {

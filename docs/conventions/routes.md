@@ -34,6 +34,26 @@ function Home() {
 }
 ```
 
+## Signed-in pages render in the AppShell; the sidebar lists them
+
+`_protected` renders its pages in the `AppShell`
+(`src/components/app-shell.tsx`): a sidebar with the app's pages and the
+user's menu. A page the sidebar lists gets an entry in `navItems` of
+`src/components/app-nav.tsx`, with its message and a lucide icon. The
+sidebar starts as the user left it: the loader of `_protected` reads the
+`sidebar_state` cookie (`@/lib/sidebar-cookie`), so the server renders it
+collapsed or open.
+
+Why: one list orders the pages, and the shell never flashes open then
+collapses on reload.
+
+```ts
+const navItems: Array<NavItem> = [
+  { to: "/home", label: m.ui_nav_home, icon: HouseIcon },
+  { to: "/posts", label: m.posts_nav, icon: NewspaperIcon },
+];
+```
+
 ## Route files follow TanStack Router names
 
 Files in `src/routes/` use the router's file naming (`__root.tsx`, `_public.tsx`,

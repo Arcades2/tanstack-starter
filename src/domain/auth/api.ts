@@ -22,6 +22,11 @@ export const getSessionFn = createServerFn().handler(() =>
   auth.api.getSession({ headers: getRequestHeaders() }),
 );
 
+// The signed-in user, as the session carries it.
+export type SessionUser = NonNullable<
+  Awaited<ReturnType<typeof getSessionFn>>
+>["user"];
+
 export const sessionQueryOptions = queryOptions({
   queryKey: [...authQueryKey, "session"],
   queryFn: () => getSessionFn(),
@@ -31,6 +36,8 @@ export const sessionQueryOptions = queryOptions({
 // better-auth validates it again on the server, with its own rules.
 type SignUpInput = { name: string; email: string; password: string };
 type SignInInput = { email: string; password: string };
+type UpdateNameInput = { name: string };
+type ChangePasswordInput = { currentPassword: string; newPassword: string };
 
 export const signUpMutationOptions = mutationOptions({
   mutationKey: [...authQueryKey, "sign-up"],
@@ -56,6 +63,42 @@ export const signOutMutationOptions = mutationOptions({
   onSettled: forgetSession,
   mutationFn: async () => unwrap(await authClient.signOut()),
 });
+
+export const updateNameMutationOptions = mutationOptions({
+  mutationKey: [...authQueryKey, "update-name"],
+  onSettled: refreshSession,
+  mutationFn: async (input: UpdateNameInput) =>
+    unwrap(await authClient.updateUser(input)),
+});
+
+export const changePasswordMutationOptions = mutationOptions({
+  mutationKey: [...authQueryKey, "change-password"],
+  onSettled: refreshSession,
+  // Whoever knew the old password is signed out of every other device. This
+  // device gets a new session.
+  mutationFn: async (input: ChangePasswordInput) =>
+    unwrap(
+      await authClient.changePassword({ ...input, revokeOtherSessions: true }),
+    ),
+});
+
+// Signs the user out of every device, this one included.
+export const revokeSessionsMutationOptions = mutationOptions({
+  mutationKey: [...authQueryKey, "revoke-sessions"],
+  onSettled: forgetSession,
+  mutationFn: async () => unwrap(await authClient.revokeSessions()),
+});
+
+// The session's user changed: the pages that show it read it again.
+function refreshSession(
+  _data: unknown,
+  _error: unknown,
+  _variables: unknown,
+  _onMutateResult: unknown,
+  { client }: MutationFunctionContext,
+) {
+  return client.invalidateQueries({ queryKey: authQueryKey });
+}
 
 // The next beforeLoad asks the server who is signed in.
 function forgetSession(

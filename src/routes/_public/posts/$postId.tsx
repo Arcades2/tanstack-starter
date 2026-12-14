@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PostArticle } from "@/components/post-article";
-import { postQueryOptions } from "@/domain/posts/api";
+import { postQueries } from "@/domain/posts/queries";
 import { excerpt } from "@/lib/excerpt";
 import { pageTitle } from "@/lib/site-config";
 
-// One post: a published one for anyone, a draft for its author only. Any
-// other post is the 404.
 export const Route = createFileRoute("/_public/posts/$postId")({
   loader: async ({ context, params }) => {
-    const post = await context.queryClient.ensureQueryData(
-      postQueryOptions(params.postId),
-    );
+    const post = await context.queryClient.query({
+      ...postQueries.get(params.postId),
+      staleTime: "static",
+    });
     return { title: post.title, description: excerpt(post.body) };
   },
   head: ({ loaderData }) =>

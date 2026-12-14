@@ -83,6 +83,27 @@ export const post = snakeCase.table("post", {
 });
 ```
 
+## A column's limit is a constant of its schema file
+
+A limit the database enforces (a `varchar` length) is an exported constant
+of the table's file, `postTitleMaxLength` next to
+`varchar({ length: postTitleMaxLength })`. The Feature's `schemas.ts`
+imports it for the server functions' schemas and re-exports it for the
+forms, since components never import `platform/`.
+
+Why: the database, the server functions and the form refuse the same title
+from one number. In a hexagonal layout the domain would own the constant and
+the infrastructure import it; here `platform/` imports only `lib/`, so the
+constant lives with the column and the domain reads it from there.
+
+```ts
+// src/platform/db/schema/posts.ts
+export const postTitleMaxLength = 120;
+export const post = snakeCase.table("post", {
+  title: varchar({ length: postTitleMaxLength }).notNull(),
+});
+```
+
 ## Schema changes ship as committed migrations
 
 Change the schema, then `make db-generate`: it regenerates better-auth's

@@ -1,9 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  type AuthoredPost,
-  deletePostMutationOptions,
-} from "@/domain/posts/api";
+import { postMutations } from "@/domain/posts/mutations";
+import type { AuthoredPost } from "@/domain/posts/server-fns";
 import { m } from "@/paraglide/messages";
 import {
   AlertDialog,
@@ -18,14 +16,12 @@ import {
 } from "@/ui/alert-dialog";
 import { Button } from "@/ui/button";
 
-// Deletes one of the author's posts, once they confirm: nothing brings it
-// back.
-export function PostDeleteButton({
-  post,
-}: {
+export type PostDeleteButtonProps = {
   post: Pick<AuthoredPost, "id" | "title">;
-}) {
-  const deletePost = useMutation(deletePostMutationOptions);
+};
+
+export function PostDeleteButton({ post }: PostDeleteButtonProps) {
+  const deletePost = useMutation(postMutations.delete());
   return (
     <AlertDialog>
       <AlertDialogTrigger render={<Button size="sm" variant="outline" />}>

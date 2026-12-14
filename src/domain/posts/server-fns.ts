@@ -1,11 +1,5 @@
-import {
-  type MutationFunctionContext,
-  mutationOptions,
-  queryOptions,
-} from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import * as v from "valibot";
 import { validate } from "@/lib/validate";
 import {
   authMiddleware,
@@ -20,27 +14,17 @@ import {
   listAuthoredPosts,
   listPublishedPosts,
 } from "./reader.server";
+import {
+  editPostSchema,
+  postContentSchema,
+  postTargetSchema,
+  readPostSchema,
+} from "./schemas";
 import { deletePost, draftPost, editPost, publishPost } from "./service.server";
 
-// Every query of the feature starts with it: a mutation refreshes them all.
-export const postsQueryKey = ["posts"] as const;
-
-// A rule the post editor's schema and the server functions' share.
-export const postTitleMaxLength = 120;
-
-// Public: anyone reads the published posts.
 export const listPublishedPostsFn = createServerFn().handler(() =>
   listPublishedPosts(db),
 );
-
-export const publishedPostsQueryOptions = queryOptions({
-  queryKey: [...postsQueryKey, "published"],
-  queryFn: () => listPublishedPostsFn(),
-});
-
-// The reader may be a visitor; an author also reads their own drafts. A
-// post they may not read is missing: the 404.
-const readPostSchema = v.object({ postId: v.string() });
 
 export const getPostFn = createServerFn()
   .middleware([optionalAuthMiddleware])
@@ -55,23 +39,11 @@ export const getPostFn = createServerFn()
 
 export type ReadablePost = Awaited<ReturnType<typeof getPostFn>>;
 
-export const postQueryOptions = (postId: string) =>
-  queryOptions({
-    queryKey: [...postsQueryKey, "post", postId],
-    queryFn: () => getPostFn({ data: { postId } }),
-  });
-
-// The signed-in author's own posts, drafts included.
 export const listMyPostsFn = createServerFn()
   .middleware([authMiddleware, requirePermission({ post: ["create"] })])
   .handler(({ context: { session } }) =>
     listAuthoredPosts(db, session.user.id),
   );
-
-export const myPostsQueryOptions = queryOptions({
-  queryKey: [...postsQueryKey, "mine"],
-  queryFn: () => listMyPostsFn(),
-});
 
 export type AuthoredPost = Awaited<ReturnType<typeof listMyPostsFn>>[number];
 
@@ -85,30 +57,6 @@ export const getMyPostFn = createServerFn()
     }
     return post;
   });
-
-export const myPostQueryOptions = (postId: string) =>
-  queryOptions({
-    queryKey: [...postsQueryKey, "mine", postId],
-    queryFn: () => getMyPostFn({ data: { postId } }),
-  });
-
-const postIdSchema = v.pipe(v.string(), v.uuid());
-
-const postContentSchema = v.object({
-  title: v.pipe(v.string(), v.nonEmpty(), v.maxLength(postTitleMaxLength)),
-  body: v.pipe(v.string(), v.nonEmpty()),
-});
-
-const postTargetSchema = v.object({ postId: postIdSchema });
-
-const editPostSchema = v.object({
-  ...postContentSchema.entries,
-  ...postTargetSchema.entries,
-});
-
-export type PostContentInput = v.InferOutput<typeof postContentSchema>;
-type PostTargetInput = v.InferOutput<typeof postTargetSchema>;
-type EditPostInput = v.InferOutput<typeof editPostSchema>;
 
 export const draftPostFn = createServerFn({ method: "POST" })
   .middleware([
@@ -153,38 +101,3 @@ export const deletePostFn = createServerFn({ method: "POST" })
   .handler(({ context: { tx, session }, data }) =>
     deletePost(tx, session.user.id, data),
   );
-
-export const draftPostMutationOptions = mutationOptions({
-  mutationKey: [...postsQueryKey, "draft"],
-  onSettled: refreshPosts,
-  mutationFn: (input: PostContentInput) => draftPostFn({ data: input }),
-});
-
-export const editPostMutationOptions = mutationOptions({
-  mutationKey: [...postsQueryKey, "edit"],
-  onSettled: refreshPosts,
-  mutationFn: (input: EditPostInput) => editPostFn({ data: input }),
-});
-
-export const publishPostMutationOptions = mutationOptions({
-  mutationKey: [...postsQueryKey, "publish"],
-  onSettled: refreshPosts,
-  mutationFn: (input: PostTargetInput) => publishPostFn({ data: input }),
-});
-
-export const deletePostMutationOptions = mutationOptions({
-  mutationKey: [...postsQueryKey, "delete"],
-  onSettled: refreshPosts,
-  mutationFn: (input: PostTargetInput) => deletePostFn({ data: input }),
-});
-
-// Every page that shows posts reads them again.
-function refreshPosts(
-  _data: unknown,
-  _error: unknown,
-  _variables: unknown,
-  _onMutateResult: unknown,
-  { client }: MutationFunctionContext,
-) {
-  return client.invalidateQueries({ queryKey: postsQueryKey });
-}

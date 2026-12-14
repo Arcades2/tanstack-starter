@@ -5,9 +5,6 @@ import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 
-// The reset password email leads here through better-auth, which adds the
-// token to a valid link. A link unknown, used or expired comes without one
-// (better-auth adds `error=INVALID_TOKEN`, which the page has no use for).
 const resetPasswordSearchSchema = v.object({
   token: v.fallback(v.optional(v.pipe(v.string(), v.nonEmpty())), undefined),
 });

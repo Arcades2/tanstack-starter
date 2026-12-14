@@ -1,18 +1,21 @@
-import type { AnyFieldApi } from "@tanstack/react-form";
-import { m } from "@/paraglide/messages";
 import { Field, FieldError, FieldLabel } from "@/ui/field";
 import { Textarea } from "@/ui/textarea";
+import { useFieldContext } from "./form-context";
 
-// The text of the post: a textarea that grows with it, with its validation
-// errors under it.
-export function PostBodyField({ field }: { field: AnyFieldApi }) {
+export type TextareaFieldProps = {
+  label: string;
+  className?: string;
+};
+
+export function TextareaField({ label, className }: TextareaFieldProps) {
+  const field = useFieldContext<string>();
   const showErrors = field.state.meta.errors.length > 0;
   return (
     <Field data-invalid={showErrors || undefined}>
-      <FieldLabel htmlFor={field.name}>{m.posts_body_label()}</FieldLabel>
+      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
       <Textarea
         aria-invalid={showErrors || undefined}
-        className="min-h-64"
+        className={className}
         id={field.name}
         name={field.name}
         onBlur={field.handleBlur}

@@ -1,0 +1,10 @@
+or {
+  `$_.ensureQueryData($...)`,
+  `$_.ensureInfiniteQueryData($...)`,
+  `$_.fetchQuery($...)`,
+  `$_.prefetchQuery($...)`,
+  `$_.fetchInfiniteQuery($...)`,
+  `$_.prefetchInfiniteQuery($...)`
+} as $call where {
+  register_diagnostic(span=$call, message="Deprecated: use queryClient.query() or infiniteQuery(), with staleTime static to take cached data (docs/conventions/queries.md).", severity="error")
+}

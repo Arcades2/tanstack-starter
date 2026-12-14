@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "20c313c2-b3a8-4a7c-8094-5ce6c60a51bc",
+  "id": "b0c4b195-f968-4f6f-9660-33eaf1dbddbb",
   "prevIds": ["918e6cbf-1405-4ff2-8b32-2dd8e01b6593"],
   "footprints": [
     {
@@ -116,7 +116,7 @@
         "schema": "public",
         "table": "post",
         "name": "title",
-        "type": "text",
+        "type": "varchar(120)",
         "typeSchema": null,
         "notNull": true,
         "dimensions": 0,

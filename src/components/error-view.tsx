@@ -4,14 +4,11 @@ import { AppError, errorCode, errorMessage } from "@/lib/app-error";
 import { m } from "@/paraglide/messages";
 import { Button, buttonVariants } from "@/ui/button";
 
-// The one page shown when a page cannot render: the router's
-// defaultErrorComponent and defaultNotFoundComponent, in the current layout.
-// UNAUTHENTICATED sends the user to sign in; NOT_FOUND and FORBIDDEN send
-// them home; anything else offers a retry and the request id to quote.
-export function ErrorView({ error }: { error: unknown }) {
+export type ErrorViewProps = { error: unknown };
+
+export function ErrorView({ error }: ErrorViewProps) {
   const router = useRouter();
   const code = errorCode(error);
-  // The session ended: sign in, then come back to this page.
   if (code === "UNAUTHENTICATED") {
     return (
       <Navigate
@@ -55,14 +52,12 @@ export function ErrorView({ error }: { error: unknown }) {
 export function NotFoundView() {
   return <ErrorView error={new AppError("NOT_FOUND")} />;
 }
-
-function ErrorLayout({
-  title,
-  children,
-}: {
+type ErrorLayoutProps = {
   title: string;
   children: React.ReactNode;
-}) {
+};
+
+function ErrorLayout({ title, children }: ErrorLayoutProps) {
   return (
     <main className="mx-auto flex max-w-md flex-col items-start gap-4 px-4 py-16">
       <h1 className="text-2xl font-semibold">{title}</h1>
@@ -71,7 +66,6 @@ function ErrorLayout({
   );
 }
 
-// Clears the failed queries, then reloads the page's data.
 function RetryButton() {
   const router = useRouter();
   const queryErrorResetBoundary = useQueryErrorResetBoundary();

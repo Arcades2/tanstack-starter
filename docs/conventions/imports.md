@@ -25,7 +25,7 @@ generic code to one screen and opens import cycles.
 
 ```ts
 // src/components/post-card.tsx
-import { postQueryOptions } from "@/domain/posts/api";
+import { postQueries } from "@/domain/posts/queries";
 ```
 
 Check: `noRestrictedImports` overrides in `biome.jsonc`, one per layer. An

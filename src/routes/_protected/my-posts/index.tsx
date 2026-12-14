@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostTable } from "@/components/post-table";
-import { myPostsQueryOptions } from "@/domain/posts/api";
+import { postQueries } from "@/domain/posts/queries";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import { buttonVariants } from "@/ui/button";
 
-// The author's posts, drafts included, to edit, publish or delete.
 export const Route = createFileRoute("/_protected/my-posts/")({
   loader: ({ context }) =>
-    context.queryClient.ensureQueryData(myPostsQueryOptions),
+    context.queryClient.query({
+      ...postQueries.listMine(),
+      staleTime: "static",
+    }),
   head: () => ({ meta: [{ title: pageTitle(m.posts_mine_title()) }] }),
   component: MyPosts,
 });

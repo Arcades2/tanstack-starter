@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronsUpDownIcon,
@@ -8,12 +8,10 @@ import {
   SunMoonIcon,
   UserIcon,
 } from "lucide-react";
-import {
-  type SessionUser,
-  sessionQueryOptions,
-  signOutMutationOptions,
-} from "@/domain/auth/api";
+import { authMutations } from "@/domain/auth/mutations";
 import { hasPermission } from "@/domain/auth/permissions";
+import { authQueries } from "@/domain/auth/queries";
+import type { SessionUser } from "@/domain/auth/server-fns";
 import { m } from "@/paraglide/messages";
 import { locales } from "@/paraglide/runtime";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
@@ -38,14 +36,11 @@ import {
 import { LocaleRadioGroup } from "./locale-switcher";
 import { ThemeRadioGroup } from "./theme-switcher";
 
-// The signed-in user at the foot of the sidebar, and their menu: profile,
-// administration if they may list users, theme, language, sign out. It
-// reads the session itself, so a new name shows as soon as it is saved.
 export function AppUserMenu() {
-  const { data: session } = useQuery(sessionQueryOptions);
+  const { data: session } = useSuspenseQuery(authQueries.session());
   const { isMobile, setOpenMobile } = useSidebar();
   const navigate = useNavigate();
-  const signOut = useMutation(signOutMutationOptions);
+  const signOut = useMutation(authMutations.signOut());
   if (!session) {
     return null;
   }
@@ -132,8 +127,9 @@ export function AppUserMenu() {
     </SidebarMenu>
   );
 }
+type UserAvatarProps = { user: SessionUser };
 
-function UserAvatar({ user: { name, image } }: { user: SessionUser }) {
+function UserAvatar({ user: { name, image } }: UserAvatarProps) {
   return (
     <Avatar className="size-8 rounded-md">
       {image ? <AvatarImage alt="" src={image} /> : null}
@@ -141,8 +137,9 @@ function UserAvatar({ user: { name, image } }: { user: SessionUser }) {
     </Avatar>
   );
 }
+type UserIdentityProps = { user: SessionUser };
 
-function UserIdentity({ user: { name, email } }: { user: SessionUser }) {
+function UserIdentity({ user: { name, email } }: UserIdentityProps) {
   return (
     <span className="grid flex-1 text-left text-sm leading-tight">
       <span className="truncate font-medium">{name}</span>
@@ -151,7 +148,6 @@ function UserIdentity({ user: { name, email } }: { user: SessionUser }) {
   );
 }
 
-// "Ada Lovelace" → "AL": the first letter of the first two words.
 function initials(name: string): string {
   return name
     .split(/\s+/)

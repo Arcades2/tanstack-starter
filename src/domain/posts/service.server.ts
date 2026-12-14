@@ -2,11 +2,8 @@ import { and, eq, sql } from "drizzle-orm";
 import { AppError } from "@/lib/app-error";
 import type { Tx } from "@/platform/db/database.server";
 import { post } from "@/platform/db/schema/posts";
+import type { EditPost, PostContent, PostTarget } from "./schemas";
 
-type PostContent = { title: string; body: string };
-type PostTarget = { postId: string };
-
-// Writes a new post by the author, as a draft.
 export async function draftPost(
   tx: Tx,
   authorId: string,
@@ -22,12 +19,10 @@ export async function draftPost(
   return created;
 }
 
-// Rewrites the title and the body of a post the author wrote, draft or
-// published.
 export async function editPost(
   tx: Tx,
   authorId: string,
-  { postId, ...content }: PostTarget & PostContent,
+  { postId, ...content }: EditPost,
 ) {
   const [edited] = await tx
     .update(post)
@@ -37,8 +32,6 @@ export async function editPost(
   return orNotFound(edited);
 }
 
-// Makes a post the author wrote readable by anyone. A published post keeps
-// its first publication date.
 export async function publishPost(
   tx: Tx,
   authorId: string,
@@ -52,7 +45,6 @@ export async function publishPost(
   return orNotFound(published);
 }
 
-// Deletes a post the author wrote.
 export async function deletePost(
   tx: Tx,
   authorId: string,
@@ -65,14 +57,10 @@ export async function deletePost(
   return orNotFound(deleted);
 }
 
-// A post the author wrote: someone else's post is as missing as a deleted
-// one.
 function authored(postId: string, authorId: string) {
   return and(eq(post.id, postId), eq(post.authorId, authorId));
 }
 
-// The row a write touched; none means the target is gone, or never was the
-// author's.
 function orNotFound<T>(row: T | undefined): T {
   if (row === undefined) {
     throw new AppError("NOT_FOUND");

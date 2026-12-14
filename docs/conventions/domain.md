@@ -4,15 +4,17 @@
 
 - A reader (`reader.server.ts`) imports no `domain/` file.
 - A service (`service.server.ts`) imports readers, never another service.
-- A use case (`use-cases/<action>.server.ts`) imports services and readers,
-  never another use case.
-- `api.ts` imports its own feature's reader and service (as `./reader.server`,
-  `./service.server`), any reader, use cases and `middleware/`, never another
-  feature's service.
-- Only `domain/auth/api.ts` imports `domain/auth/client.ts`, as `./client`.
-  It also imports `./instance.server` and `./errors`: auth's files beyond
-  the fixed names (ADR 0003), with `rules.ts` and `permissions.ts`, which
-  any layer that may import `domain/` reads too.
+- A use case (`use-cases/<action>.server.ts`) imports services, readers and
+  schemas, never another use case.
+- `server-fns.ts` imports its own feature's reader and service (as
+  `./reader.server`, `./service.server`), any reader, use cases and
+  `middleware/`, never another feature's service.
+- `schemas.ts` is imported by any file of its feature but the reader, and
+  by use cases; `queries.ts` and `mutations.ts` import `server-fns.ts`.
+- Only `domain/auth/mutations.ts` imports `domain/auth/client.ts`, as
+  `./client`. Auth's files beyond the fixed names (ADR 0003, ADR 0005) are
+  `instance.server.ts`, `errors.ts`, `constants.ts` and `permissions.ts`,
+  the last two read by any layer that may import `domain/`.
 
 Why: writes on two features go through one use case, so they run in one
 transaction and the composition has one home.
@@ -28,7 +30,7 @@ sibling (`./`) forms.
 ## An operation receives its executor
 
 Readers, services and use cases take `db` or `tx` as a parameter, and so do
-middlewares; they never import the global `db`. `api.ts` passes it in.
+middlewares; they never import the global `db`. `server-fns.ts` passes it in.
 
 Why: the caller decides whether the operation runs in a transaction.
 
@@ -59,20 +61,31 @@ export async function publishPost(tx: Tx, afterCommit: AfterCommit, …) {
 }
 ```
 
-## A Feature is a folder of three files
+## A Feature is a folder of six files
 
-`domain/<feature>/` holds `reader.server.ts` (reads), `service.server.ts`
-(writes on the Feature) and `api.ts` (what components import: query keys,
-server functions, `queryOptions`, `mutationOptions`). A query that crosses
-Features lives with its main entity (`getPostWithComments` in
-`domain/posts/`).
+`domain/<feature>/` holds:
 
-Why: each file has one reach (above), so where a line goes follows from
-what it does.
+- `reader.server.ts`: the reads;
+- `service.server.ts`: the writes on the Feature;
+- `schemas.ts`: the Valibot schemas of what the server functions take, and
+  the constants they share with the forms;
+- `server-fns.ts`: the server functions, and the types of what they return;
+- `queries.ts`: `<feature>Queries`, the key prefix and every `queryOptions`;
+- `mutations.ts`: `<feature>Mutations`, every `mutationOptions`.
+
+Components import `queries.ts`, `mutations.ts`, and types or constants from
+the others. A query that crosses Features lives with its main entity
+(`getPostWithComments` in `domain/posts/`).
+
+Why: each file has one reach (above) and one reason to change, so where a
+line goes follows from what it does.
 
 ```
-src/domain/posts/api.ts
+src/domain/posts/mutations.ts
+src/domain/posts/queries.ts
 src/domain/posts/reader.server.ts
+src/domain/posts/schemas.ts
+src/domain/posts/server-fns.ts
 src/domain/posts/service.server.ts
 ```
 
@@ -100,23 +113,36 @@ export async function getReadablePost(
 }
 ```
 
-## A service takes `tx`, the acting user's id, then its input
+## A service takes `tx`, the acting user's id, then its validated input
 
 A service's parameters are `tx`, then `afterCommit` if it registers an
-effect, then the id of the user acting, then one input object (what the
-server function validated). It writes with a condition that holds the rule
-(`where id = … and author_id = …`) and throws `AppError("NOT_FOUND")` when no
-row matched: the target is gone, or is not the user's.
+effect, then the id of the user acting, then one input object: the output of
+a schema of `schemas.ts`, branded (`v.brand`), so only what went through
+`validate` or `v.parse` type-checks. The service does not validate again;
+its input type is `v.InferOutput` of that schema, never written by hand. It
+writes with a condition that holds the rule (`where id = … and author_id =
+…`) and throws `AppError("NOT_FOUND")` when no row matched: the target is
+gone, or is not the user's.
 
-Why: the condition and the write are one statement, so no other request can
-slip between a check and the write; and the input object is the server
-function's `data`, passed as is.
+Why: validation happens once, at each way in (a server function, an API
+route, the seed), and the brand makes the compiler check that it happened.
+The condition and the write are one statement, so no other request can slip
+between a check and the write; and the input object is the server function's
+`data`, passed as is.
 
 ```ts
+// src/domain/posts/schemas.ts
+export const postTargetSchema = v.pipe(
+  v.object({ postId: v.pipe(v.string(), v.uuid()) }),
+  v.brand("PostTarget"),
+);
+export type PostTarget = v.InferOutput<typeof postTargetSchema>;
+
+// src/domain/posts/service.server.ts
 export async function publishPost(
   tx: Tx,
   authorId: string,
-  { postId }: { postId: string },
+  { postId }: PostTarget,
 ) {
   const [published] = await tx
     .update(post)
@@ -128,6 +154,9 @@ export async function publishPost(
   }
   return published;
 }
+
+// a test, the seed
+await publishPost(tx, author.id, v.parse(postTargetSchema, { postId }));
 ```
 
 `now()` is the transaction's start: two writes of one transaction get the

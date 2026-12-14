@@ -128,11 +128,13 @@ src/routes/_protected/my-posts/$postId.tsx
 ## A route preloads; its components read
 
 A route declares itself, reads its params and mounts Smart components. Its
-loader fills the cache with the options of `api.ts` those components read:
-`ensureQueryData` for what the page cannot render without (a missing post
-must be the 404 before anything renders), `prefetchQuery` for what can
-arrive later. The component reads the data itself with `useQuery`, never
-from the route.
+loader fills the cache with the `<feature>Queries` entries those components
+read: an awaited `queryClient.query({ ...entry, staleTime: "static" })` for
+what the page cannot render without (a missing post must be the 404 before
+anything renders), `void queryClient.query(entry).catch(() => undefined)` for what can arrive
+later (the old `prefetchQuery`: no `await`, no `staleTime: "static"`, its
+error swallowed and shown by the component), whose component sits in a `<QueryBoundary>`. The component
+reads the data itself with `useSuspenseQuery`, never from the route.
 
 Why: the server renders the page with its data, and the component stays
 up to date when a mutation invalidates it (`docs/conventions/queries.md`).
@@ -140,7 +142,10 @@ up to date when a mutation invalidates it (`docs/conventions/queries.md`).
 ```tsx
 export const Route = createFileRoute("/_protected/my-posts/$postId")({
   loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(myPostQueryOptions(params.postId)),
+    context.queryClient.query({
+      ...postQueries.getMine(params.postId),
+      staleTime: "static",
+    }),
   component: EditPost,
 });
 
@@ -161,9 +166,7 @@ Why: `head()` runs before the components and cannot read the query cache;
 
 ```tsx
 loader: async ({ context, params }) => {
-  const post = await context.queryClient.ensureQueryData(
-    postQueryOptions(params.postId),
-  );
+  const post = await context.queryClient.query({ ...postQueries.get(params.postId), staleTime: "static" });
   return { title: post.title, description: excerpt(post.body) };
 },
 head: ({ loaderData }) =>

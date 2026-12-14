@@ -1,7 +1,5 @@
 import { env } from "@/platform/env.server";
 
-// The integration databases live on the compose Postgres, next to the dev
-// one: a template with every migration applied, and one clone per worker.
 export const templateDatabase = "app_test";
 
 export function workerDatabase(poolId: string | number) {

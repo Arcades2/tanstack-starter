@@ -44,11 +44,17 @@ Each one fails `make lint`, unless marked otherwise.
   (`docs/conventions/i18n.md`).
 - Code checks permissions, never role names (`docs/conventions/permissions.md`).
 - Tests never mock a module (`docs/conventions/tests.md`).
+- Code carries no comments, save tool directives and notes on a magic value;
+  a ratchet on `scripts/checks/comments-baseline.json` (`docs/conventions/code.md`).
 - Logs carry ids, never what a user typed; not tooled (`docs/conventions/logging.md`).
 
 ## Conventions
 
 Read the file of each zone you touch, before writing code there.
+
+Before changing a file, `grep -rn <its path> docs/decisions/`: each entry is
+a decision the code holds that its names cannot say. Keep it true, or change
+it with the code.
 
 - `docs/conventions/code.md`: when writing TypeScript anywhere
 - `docs/conventions/components.md`: when adding or splitting a file in `src/components/` or `src/ui/`, or styling one
@@ -63,7 +69,7 @@ Read the file of each zone you touch, before writing code there.
 - `docs/conventions/mocks.md`: when mocking a third-party API, or adding a file in `src/mocks/`
 - `docs/conventions/permissions.md`: when gating an action or a UI element on who the user is
 - `docs/conventions/platform.md`: when reading configuration, changing the database schema or adding a file in `src/platform/`
-- `docs/conventions/queries.md`: when adding a query or a mutation to an `api.ts`
+- `docs/conventions/queries.md`: when adding a query, a mutation or a server function to a feature
 - `docs/conventions/routes.md`: when adding or moving a file in `src/routes/`
 - `docs/conventions/tests.md`: when adding or changing a test
 

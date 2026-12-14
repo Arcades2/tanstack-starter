@@ -812,6 +812,28 @@
       "includes": ["src/**"],
       "plugins": ["./tooling/biome/sibling-relative-imports.grit"]
     },
+    // A spec takes `test` from e2e/fixtures.ts, whose page.goto waits for
+    // hydration.
+    {
+      "includes": ["e2e/**/*.spec.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@playwright/test": {
+                    "importNames": ["test"],
+                    "message": "Import test from ./fixtures: its page.goto waits for hydration."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     // Tests inject (Mailer, MSW server.use) instead of mocking modules.
     {
       "includes": ["**/*.test.ts", "**/*.test.tsx", "src/test/**", "e2e/**"],

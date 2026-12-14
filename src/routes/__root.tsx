@@ -4,7 +4,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { NotFoundView } from "@/components/error-view";
 import { PublicLayout } from "@/components/public-layout";
 import { siteConfig } from "@/lib/site-config";
@@ -54,6 +54,11 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
+  // Says the page is interactive: e2e tests wait for it before they type, as
+  // hydration resets a field filled before it.
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = "true";
+  }, []);
   return (
     // The theme script changes <html>'s class and style before hydration.
     <html lang={getLocale()} suppressHydrationWarning>

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { findEmail, uniqueAddress } from "@/test/mailpit";
 import {
   accountPassword,
@@ -6,6 +6,7 @@ import {
   signIn,
   useOwnClientAddress,
 } from "./accounts";
+import { test } from "./fixtures";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 
@@ -47,14 +48,17 @@ test("a visitor signs up, verifies their email, then signs out and in", async ({
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
 
-  // Sent to sign in from a protected page, then brought back to it.
-  await page.goto("/home");
-  await expect(page).toHaveURL("/sign-in?redirect=%2Fhome");
+  // Sent to sign in from a protected page other than the signed-in home,
+  // then brought back to it, and kept there.
+  await page.goto("/profile");
+  await expect(page).toHaveURL("/sign-in?redirect=%2Fprofile");
   await signIn(page, email, "wrong password");
   await expect(page.getByText("Wrong email or password.")).toBeVisible();
 
   await signIn(page, email, accountPassword);
-  await expect(page).toHaveURL("/home");
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL("/profile");
 });
 
 test("a visitor who opens a protected page is sent to sign in", async ({

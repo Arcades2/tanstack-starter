@@ -46,6 +46,25 @@ test("a user changes their name", async ({ page }) => {
 });
 ```
 
+## A spec takes `test` from `e2e/fixtures.ts`
+
+Its `page.goto` returns once the page is hydrated: the root sets
+`data-hydrated` on `<html>` after hydration, and the fixture waits for it.
+Navigate in a test with `page.goto` or by clicking, never interact with a
+page another way before it hydrates. A test that blocks the app's bundles
+sets `test.use({ waitForHydration: false })`.
+
+Why: a field filled before hydration is reset by it, and a click on a
+server-rendered button does nothing yet. The test then fails one run in a
+few, under load.
+
+```ts
+import { expect } from "@playwright/test";
+import { test } from "./fixtures";
+```
+
+Check: `noRestrictedImports` on `e2e/**/*.spec.ts` in `biome.jsonc`.
+
 ## The Playwright image matches `@playwright/test`
 
 The `playwright` image tag in `docker-compose.yml` equals the

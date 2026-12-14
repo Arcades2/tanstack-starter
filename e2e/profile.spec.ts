@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import {
   accountPassword,
   createAccount,
@@ -6,6 +6,7 @@ import {
   signInAs,
   useOwnClientAddress,
 } from "./accounts";
+import { test } from "./fixtures";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 

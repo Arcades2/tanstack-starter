@@ -93,17 +93,22 @@ export const signInMutationOptions = mutationOptions({
 
 // Leaves for Google, then comes back signed in to `callbackURL`, or to the
 // sign-in page with `?error=` (googleSignInErrorMessage), still set to
-// return to `callbackURL`.
+// return to `callbackURL`. better-auth answers with Google's URL: the client
+// has no redirect plugin (client.ts), so this leaves the app itself.
 export const signInWithGoogleMutationOptions = mutationOptions({
   mutationKey: [...authQueryKey, "sign-in-google"],
-  mutationFn: async ({ callbackURL }: { callbackURL: string }) =>
-    unwrap(
+  mutationFn: async ({ callbackURL }: { callbackURL: string }) => {
+    const result = unwrap(
       await authClient.signIn.social({
         provider: "google",
         callbackURL,
         errorCallbackURL: `/sign-in?${new URLSearchParams({ redirect: callbackURL })}`,
       }),
-    ),
+    );
+    if (result !== null && "url" in result && result.url) {
+      window.location.assign(result.url);
+    }
+  },
 });
 
 // What the sign-in page says when Google sent the user back with `?error=`.

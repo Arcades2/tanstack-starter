@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { createAccount, signInAs, useOwnClientAddress } from "./accounts";
+import { test } from "./fixtures";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 

@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./fixtures";
 
 // Without the app's bundles, only the inline script in <head> can set the
 // theme: what these pages show is what the first paint shows.
@@ -8,22 +9,27 @@ async function blockBundles(page: Page) {
 
 const html = (page: Page) => page.locator("html");
 
-test("a stored theme applies before the app loads", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-  await blockBundles(page);
+test.describe("before the app loads", () => {
+  // The bundles are blocked: the page never hydrates.
+  test.use({ waitForHydration: false });
 
-  await page.goto("/");
+  test("a stored theme applies before the app loads", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await blockBundles(page);
 
-  await expect(html(page)).toHaveClass(/\bdark\b/);
-});
+    await page.goto("/");
 
-test("the system theme follows the browser", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
-  await blockBundles(page);
+    await expect(html(page)).toHaveClass(/\bdark\b/);
+  });
 
-  await page.goto("/");
+  test("the system theme follows the browser", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await blockBundles(page);
 
-  await expect(html(page)).toHaveClass(/\bdark\b/);
+    await page.goto("/");
+
+    await expect(html(page)).toHaveClass(/\bdark\b/);
+  });
 });
 
 test("the chosen theme survives a reload", async ({ page }) => {

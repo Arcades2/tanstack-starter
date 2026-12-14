@@ -96,6 +96,13 @@ The Starter keeps two migrations: the Core's, then the Example's, always
 last. To change the Core, delete the Example's migration, generate the
 Core's, then generate the Example's again.
 
+Regenerating a migration replaces a file a deploy preview may already have
+applied: each branch's previews keep their own database, and Netlify refuses
+to deploy once an applied migration is gone (`migration "…_core" has been
+removed after being applied`). Reset that branch's database in Netlify, or
+deploy from a new branch. Once `main` has deployed a migration to production,
+never regenerate it: write a new one.
+
 Why: production and every deploy preview run exactly the SQL that was
 reviewed, and integration tests migrate with the same files.
 

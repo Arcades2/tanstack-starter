@@ -18,6 +18,13 @@ export function authAppError(error: AuthClientError): AppError {
       return new AppError("auth_error_email_not_verified");
     case "EMAIL_PASSWORD_SIGN_UP_DISABLED":
       return new AppError("auth_error_sign_up_closed");
+    // The current password given to change it is wrong.
+    case "INVALID_PASSWORD":
+      return new AppError("auth_error_wrong_current_password");
+    // The session ended (revoked from another device, expired): sign in
+    // again, then come back.
+    case "UNAUTHORIZED":
+      return new AppError("UNAUTHENTICATED");
     case "INVALID_EMAIL":
     case "PASSWORD_TOO_SHORT":
     case "PASSWORD_TOO_LONG":

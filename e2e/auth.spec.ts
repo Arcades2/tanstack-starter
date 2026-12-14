@@ -1,21 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { findEmail, uniqueAddress } from "@/test/mailpit";
+import { accountPassword, signIn, useOwnClientAddress } from "./accounts";
 
-// Netlify's client IP header: each test gets its own rate limit buckets.
-test.beforeEach(async ({ context }) => {
-  const byte = () => Math.floor(Math.random() * 254) + 1;
-  await context.setExtraHTTPHeaders({
-    "x-nf-client-connection-ip": `10.${byte()}.${byte()}.${byte()}`,
-  });
-});
-
-const accountPassword = "correct horse battery";
-
-async function signIn(page: Page, email: string, password: string) {
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
+test.beforeEach(({ context }) => useOwnClientAddress(context));
 
 test("a visitor signs up, verifies their email, then signs out and in", async ({
   page,
@@ -51,7 +38,8 @@ test("a visitor signs up, verifies their email, then signs out and in", async ({
   await page.goto("/sign-in");
   await expect(page).toHaveURL("/home");
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
 
   // Sent to sign in from a protected page, then brought back to it.

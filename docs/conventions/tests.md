@@ -26,8 +26,24 @@ The test runner runs in the `app` container; the browsers run in the
 runs on its own database, `app_e2e`, which `e2e/global-setup.ts` recreates
 and migrates once per run, and sends its emails to Mailpit. Tests never reset
 it: each one creates its data with unique values (`uniqueAddress()`) and looks
-only at it. A test that signs in sets its own `x-nf-client-connection-ip`, so
-the rate limit counts each test apart.
+only at it. A test that signs in calls `useOwnClientAddress(context)` of
+`e2e/accounts.ts` in its `beforeEach`, so the rate limit counts each test
+apart.
+
+A test that needs a signed-in user creates one with `createAccount()` (a
+verified user with a password, written to `app_e2e` by the factories of
+`src/test/`) and signs in with `signInAs(page, user.email)`. Only
+`auth.spec.ts` goes through sign-up and the verification email.
+
+```ts
+test.beforeEach(({ context }) => useOwnClientAddress(context));
+
+test("a user changes their name", async ({ page }) => {
+  const user = await createAccount("Ada Lovelace");
+  await signInAs(page, user.email);
+  …
+});
+```
 
 ## The Playwright image matches `@playwright/test`
 

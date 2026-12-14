@@ -35,6 +35,14 @@ exit
 make format
 ```
 
+Upstream text stays English in `src/ui/`: give a translated `aria-label` where
+the component takes one (`<SidebarTrigger aria-label={m.ui_sidebar_toggle()} />`).
+The screen-reader titles of the mobile sidebar and the sheet's "Close" stay
+English until a screen needs them translated.
+
+A hook the CLI adds goes to `src/lib/` (the `hooks` alias): `use-mobile.ts`
+is upstream code too, kept as written.
+
 ## Colors change through the CSS variables only
 
 A Derived app restyles the app by editing the variables of `:root` and `.dark`

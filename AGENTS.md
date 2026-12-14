@@ -52,6 +52,7 @@ Read the file of each zone you touch, before writing code there.
 - `docs/conventions/code.md`: when writing TypeScript anywhere
 - `docs/conventions/components.md`: when adding or splitting a file in `src/components/` or `src/ui/`, or styling one
 - `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`
+- `docs/conventions/errors.md`: when throwing or catching an error, or showing one to the user
 - `docs/conventions/i18n.md`: when writing text a user reads, formatting a date or number, or sending an email
 - `docs/conventions/imports.md`: when adding a file to `src/` or an import from another folder of `src/`
 - `docs/conventions/logging.md`: when logging from server code

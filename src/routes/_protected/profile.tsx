@@ -13,7 +13,6 @@ import {
   CardTitle,
 } from "@/ui/card";
 
-// The user's account: name, password and sessions.
 export const Route = createFileRoute("/_protected/profile")({
   head: () => ({ meta: [{ title: pageTitle(m.auth_profile_title()) }] }),
   component: Profile,
@@ -45,15 +44,13 @@ function Profile() {
   );
 }
 
-function ProfileSection({
-  title,
-  description,
-  children,
-}: {
+type ProfileSectionProps = {
   title: string;
   description: string;
   children: ReactNode;
-}) {
+};
+
+function ProfileSection({ title, description, children }: ProfileSectionProps) {
   return (
     <Card>
       <CardHeader>

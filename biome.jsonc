@@ -69,6 +69,10 @@
       },
       "style": {
         "noDefaultExport": "error",
+        "useConsistentTypeDefinitions": {
+          "level": "error",
+          "options": { "style": "type" }
+        },
         "noEnum": "error",
         "noInferrableTypes": "error",
         "noNegationElse": "error",
@@ -135,7 +139,8 @@
   // zod: better-auth pulls it in, so nothing else stops an import of it.
   "plugins": [
     "./tooling/biome/no-zod.grit",
-    "./tooling/biome/no-destructuring-assignment.grit"
+    "./tooling/biome/no-destructuring-assignment.grit",
+    "./tooling/biome/no-deprecated-query-client.grit"
   ],
   "overrides": [
     // Root config files export their config by default and read the environment.
@@ -190,6 +195,12 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
+                "paths": {
+                  "@tanstack/react-form": {
+                    "importNames": ["useForm"],
+                    "message": "Build a form with useAppForm from @/components/app-form."
+                  }
+                },
                 "patterns": [
                   {
                     "group": [
@@ -203,7 +214,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/components/*/*"],
@@ -225,6 +236,12 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
+                "paths": {
+                  "@tanstack/react-form": {
+                    "importNames": ["useForm"],
+                    "message": "Build a form with useAppForm from @/components/app-form."
+                  }
+                },
                 "patterns": [
                   {
                     "group": [
@@ -239,7 +256,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/components/*/*"],
@@ -276,7 +293,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   }
                 ]
               }
@@ -356,7 +373,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   }
                 ]
               }
@@ -425,7 +442,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/domain/*/service.server"],
@@ -434,10 +451,14 @@
                   {
                     "group": [
                       "@/domain/use-cases/**",
-                      "@/domain/*/api",
-                      "./api"
+                      "@/domain/*/server-fns",
+                      "@/domain/*/queries",
+                      "@/domain/*/mutations",
+                      "./server-fns",
+                      "./queries",
+                      "./mutations"
                     ],
-                    "message": "A service imports only readers from domain/."
+                    "message": "A service imports only readers and schemas from domain/."
                   },
                   {
                     "group": ["@/platform/db/client.server"],
@@ -451,9 +472,9 @@
         }
       }
     },
-    // api.ts imports its own feature's service, never another feature's.
+    // server-fns.ts imports its own feature's service, never another feature's.
     {
-      "includes": ["src/domain/*/api.ts"],
+      "includes": ["src/domain/*/server-fns.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -474,11 +495,36 @@
                   },
                   {
                     "group": ["@/domain/auth/client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/domain/*/service.server"],
-                    "message": "api.ts imports only its own feature's service, as ./service.server; another feature's writes go through a use case."
+                    "message": "server-fns.ts imports only its own feature's service, as ./service.server; another feature's writes go through a use case."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // domain/auth/mutations.ts is the one file that imports the better-auth client.
+    {
+      "includes": ["src/domain/auth/mutations.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/hooks/**", "@/mocks/**", "@/test/**"],
+                    "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/auth/client"],
+                    "message": "Import the better-auth client as ./client."
                   }
                 ]
               }
@@ -510,15 +556,19 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/domain/use-cases/**", "./*"],
                     "message": "A use case never imports another use case."
                   },
                   {
-                    "group": ["@/domain/*/api"],
-                    "message": "A use case imports only services and readers from domain/."
+                    "group": [
+                      "@/domain/*/server-fns",
+                      "@/domain/*/queries",
+                      "@/domain/*/mutations"
+                    ],
+                    "message": "A use case imports only services, readers and schemas from domain/."
                   },
                   {
                     "group": ["@/platform/db/client.server"],
@@ -786,17 +836,23 @@
         }
       }
     },
-    // The Core never imports the Example (the blog: post, comment).
+    // The Core never imports the Example (the blog: post, comment): an
+    // Example file has a path part that names one, alone or joined by a dash
+    // (posts/, my-posts/, post-editor/, post-table.tsx).
     {
       "includes": [
         "src/**",
         "!src/**/posts/**",
-        "!src/**/comments/**",
+        "!src/**/*-posts/**",
+        "!src/**/post-*/**",
         "!src/**/posts.*",
-        "!src/**/comments.*",
         "!src/**/post-*",
-        "!src/**/comment-*",
         "!src/**/*-post.*",
+        "!src/**/comments/**",
+        "!src/**/*-comments/**",
+        "!src/**/comment-*/**",
+        "!src/**/comments.*",
+        "!src/**/comment-*",
         "!src/**/*-comment.*"
       ],
       "plugins": ["./tooling/biome/core-imports-no-example.grit"]
@@ -806,10 +862,41 @@
       "includes": ["src/**"],
       "plugins": ["./tooling/biome/sibling-relative-imports.grit"]
     },
+    // A spec takes `test` from e2e/fixtures.ts, whose page.goto waits for
+    // hydration.
+    {
+      "includes": ["e2e/**/*.spec.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@playwright/test": {
+                    "importNames": ["test"],
+                    "message": "Import test from ./fixtures: its page.goto waits for hydration."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     // Tests inject (Mailer, MSW server.use) instead of mocking modules.
     {
       "includes": ["**/*.test.ts", "**/*.test.tsx", "src/test/**", "e2e/**"],
       "plugins": ["./tooling/biome/no-vi-mock.grit"]
+    },
+    // A component types its props with a named type.
+    {
+      "includes": [
+        "src/components/**/*.tsx",
+        "src/routes/**/*.tsx",
+        "src/*.tsx"
+      ],
+      "plugins": ["./tooling/biome/props-type.grit"]
     },
     // Code checks permissions, never role names.
     {

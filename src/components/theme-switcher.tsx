@@ -28,8 +28,6 @@ export function ThemeSwitcher() {
   );
 }
 
-// The choice of theme, in any dropdown menu: the switcher's, and the user
-// menu's.
 export function ThemeRadioGroup() {
   const theme = useTheme();
   return (

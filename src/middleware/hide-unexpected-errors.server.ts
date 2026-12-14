@@ -3,9 +3,6 @@ import { AppError } from "@/lib/app-error";
 import type { Log } from "@/platform/logger.server";
 import { getRequestContext } from "@/platform/request-context.server";
 
-// Lets an AppError, a redirect or a notFound through. Anything else is a bug:
-// logged with its stack, then replaced by AppError("INTERNAL"), which carries
-// the request id the user can quote.
 export async function hideUnexpectedErrors<T>(
   log: Log,
   handler: () => Promise<T>,

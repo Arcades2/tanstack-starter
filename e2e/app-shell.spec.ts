@@ -1,5 +1,11 @@
-import { expect, test } from "@playwright/test";
-import { createAccount, signInAs, useOwnClientAddress } from "./accounts";
+import { expect } from "@playwright/test";
+import {
+  createAccount,
+  openUserMenu,
+  signInAs,
+  useOwnClientAddress,
+} from "./accounts";
+import { test } from "./fixtures";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 
@@ -7,7 +13,7 @@ test("the user menu leads to the profile", async ({ page }) => {
   const user = await createAccount("Grace Hopper");
   await signInAs(page, user.email);
 
-  await page.getByRole("button", { name: /Grace Hopper/ }).click();
+  await openUserMenu(page, "Grace Hopper");
   await page.getByRole("menuitem", { name: "Profile" }).click();
 
   await expect(page).toHaveURL("/profile");

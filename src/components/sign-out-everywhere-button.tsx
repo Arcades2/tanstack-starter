@@ -1,14 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { revokeSessionsMutationOptions } from "@/domain/auth/api";
+import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 
-// Revokes every session of the user, this one included, then shows the
-// sign-in page.
 export function SignOutEverywhereButton() {
   const navigate = useNavigate();
-  const revokeSessions = useMutation(revokeSessionsMutationOptions);
+  const revokeSessions = useMutation(authMutations.revokeSessions());
   return (
     <Button
       disabled={revokeSessions.isPending}

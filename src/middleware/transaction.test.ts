@@ -4,7 +4,6 @@ import type { Tx } from "@/platform/db/database.server";
 import type { RunInTransaction } from "@/platform/db/transaction.server";
 import { runHandlerInTransaction } from "./transaction";
 
-// A runner that records whether the transaction committed or rolled back.
 function fakeRunner() {
   const outcomes: Array<"commit" | "rollback"> = [];
   const run: RunInTransaction = async (fn) => {

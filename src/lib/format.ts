@@ -1,10 +1,5 @@
 import { getLocale, type Locale } from "@/paraglide/runtime";
 
-const dateStyles = {
-  short: { dateStyle: "short" },
-  long: { dateStyle: "long" },
-} satisfies Record<string, Intl.DateTimeFormatOptions>;
-
 export type DateStyle = keyof typeof dateStyles;
 
 export function formatDate(
@@ -15,7 +10,6 @@ export function formatDate(
   return new Intl.DateTimeFormat(locale, dateStyles[style]).format(date);
 }
 
-// From the largest unit down: a gap is written in the first unit it fills.
 const relativeUnits: Array<{
   unit: Intl.RelativeTimeFormatUnit;
   seconds: number;
@@ -61,10 +55,13 @@ export function formatNumber(
   return new Intl.NumberFormat(locale, numberStyles[style]).format(value);
 }
 
-// For a language picker: each language under its own name, so a reader finds
-// theirs whatever the page's current locale.
 export function formatLanguageName(locale: Locale): string {
   const name =
     new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
   return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 }
+
+const dateStyles = {
+  short: { dateStyle: "short" },
+  long: { dateStyle: "long" },
+} satisfies Record<string, Intl.DateTimeFormatOptions>;

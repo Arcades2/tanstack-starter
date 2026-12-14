@@ -1,20 +1,20 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as v from "valibot";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { SignInForm } from "@/components/sign-in-form";
-import { googleSignInErrorMessage, signedInHome } from "@/domain/auth/api";
+import { signedInHome } from "@/domain/auth/constants";
+import { googleSignInErrorMessage } from "@/domain/auth/errors";
+import { authQueries } from "@/domain/auth/queries";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 
-// The page to return to after signing in: a path of this app only, never
-// another site ("//evil.test", "/\evil.test"). Anything else is dropped.
 const signInSearchSchema = v.object({
   redirect: v.fallback(
     v.optional(v.pipe(v.string(), v.regex(/^\/(?![/\\])/))),
     undefined,
   ),
-  // Why Google sent the user back here instead of signing them in.
   error: v.fallback(v.optional(v.string()), undefined),
 });
 
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_public/_auth/sign-in")({
 
 function SignIn() {
   const { redirect, error } = Route.useSearch();
-  const { authMethods } = Route.useRouteContext();
+  const { data: authMethods } = useSuspenseQuery(authQueries.methods());
   return (
     <Card>
       <CardHeader>

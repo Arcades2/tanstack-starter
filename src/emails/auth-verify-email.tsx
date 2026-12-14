@@ -4,7 +4,6 @@ import type { Locale } from "@/paraglide/runtime";
 import { EmailLayout, emailButton, emailMuted } from "./email-layout";
 import { renderEmail } from "./render-email";
 
-// Sent on sign-up, and again on a sign-in before the address is verified.
 export function renderAuthVerifyEmail({
   url,
   locale,

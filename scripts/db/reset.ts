@@ -1,5 +1,3 @@
-// Drops and recreates the local database; `make reset` then replays every
-// migration. Refuses any database but the compose one.
 import pg from "pg";
 
 const url = new URL(process.env.NETLIFY_DB_URL ?? "");

@@ -1,10 +1,11 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import {
   createAccount,
   openUserMenu,
   signInAs,
   useOwnClientAddress,
 } from "./accounts";
+import { test } from "./fixtures";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 
@@ -55,7 +56,6 @@ test("an admin makes a user admin", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
 });
 
-// Narrows the list to the one user with that email.
 async function searchFor(page: Page, email: string) {
   await page.getByRole("searchbox", { name: "Search by email" }).fill(email);
   await page.getByRole("button", { name: "Search" }).click();

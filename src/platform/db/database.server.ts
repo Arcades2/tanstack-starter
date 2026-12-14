@@ -5,9 +5,6 @@ import pg from "pg";
 
 export type DatabaseDriver = "server" | "serverless";
 
-// One adapter everywhere: Neon over HTTP for queries and over WebSocket for
-// transactions in production ("serverless"), node-postgres against the
-// compose Postgres locally and in tests ("server").
 export function createDatabase(
   connectionString: string,
   driver: DatabaseDriver,
@@ -26,7 +23,5 @@ export function createDatabase(
   });
 }
 
-// Both drivers' databases, through the API they share: one Db and one Tx
-// type whatever the driver.
 export type Db = PgAsyncDatabase<PgQueryResultHKT>;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];

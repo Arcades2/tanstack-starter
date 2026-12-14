@@ -10,9 +10,7 @@ import { routeTree } from "./routeTree.gen";
 export function getRouter() {
   setBrowserValidationLocale();
   const queryClient = new QueryClient({
-    // A failed read shows the ErrorView of its page; a failed mutation
-    // leaves the page as it is and says why in a toast. A session that ended
-    // sends the user to sign in, then back.
+    defaultOptions: { queries: { staleTime: defaultStaleTimeMs } },
     mutationCache: new MutationCache({
       onError: (error) => {
         if (errorCode(error) === "UNAUTHENTICATED") {
@@ -30,7 +28,6 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    // A notFound() renders in the layout of the nearest route that matched.
     notFoundMode: "fuzzy",
     defaultNotFoundComponent: NotFoundView,
     defaultErrorComponent: ({ error }) => <ErrorView error={error} />,
@@ -39,7 +36,12 @@ export function getRouter() {
   return router;
 }
 
+// Long enough for a slow page to hydrate without reading again what the server
+// just read, short enough for a page left open to catch up on focus.
+const defaultStaleTimeMs = 30_000;
+
 declare module "@tanstack/react-router" {
+  // biome-ignore lint/style/useConsistentTypeDefinitions: Register is the router's interface, extended by declaration merging.
   interface Register {
     router: ReturnType<typeof getRouter>;
   }

@@ -1,7 +1,9 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { SignUpForm } from "@/components/sign-up-form";
-import { signedInHome } from "@/domain/auth/api";
+import { signedInHome } from "@/domain/auth/constants";
+import { authQueries } from "@/domain/auth/queries";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
@@ -12,7 +14,7 @@ export const Route = createFileRoute("/_public/_auth/sign-up")({
 });
 
 function SignUp() {
-  const { authMethods } = Route.useRouteContext();
+  const { data: authMethods } = useSuspenseQuery(authQueries.methods());
   return (
     <Card>
       <CardHeader>

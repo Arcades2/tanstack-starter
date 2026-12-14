@@ -1,74 +1,205 @@
 # Queries
 
-## Query keys start with their feature
+## A feature's reads are one `<feature>Queries` object
 
-A feature's `api.ts` exports its key prefix (`authQueryKey = ["auth"]`) and
-builds every `queryOptions` and `mutationOptions` key on it:
-`[...authQueryKey, "session"]`. Pages use these options, never a key of their
-own.
+`domain/<feature>/queries.ts` exports one object, `postQueries`: its `all()`
+returns the feature's key prefix, and every other entry is a function that
+returns a `queryOptions` whose key starts with `all()`. An entry is a
+function even without a parameter (`postQueries.listMine()`); a parameter
+goes in the key. Pages use these entries, never a key of their own.
 
-Why: a mutation can then refresh everything its feature shows with one
-prefix, and no page keeps a stale copy under a key nobody invalidates.
+Why: a mutation refreshes everything its feature shows with one prefix, no
+page keeps a stale copy under a key nobody invalidates, two posts never share
+a cache entry, and adding a parameter later changes no call site's shape.
 
 ```ts
-export const sessionQueryOptions = queryOptions({
-  queryKey: [...authQueryKey, "session"],
-  queryFn: () => getSessionFn(),
-});
+// src/domain/posts/queries.ts
+export const postQueries = {
+  all: () => ["posts"] as const,
+  listPublished: () =>
+    queryOptions({
+      queryKey: [...postQueries.all(), "published"],
+      queryFn: () => listPublishedPostsFn(),
+    }),
+  get: (postId: string) =>
+    queryOptions({
+      queryKey: [...postQueries.all(), "post", postId],
+      queryFn: () => getPostFn({ data: { postId } }),
+    }),
+};
+```
+
+## A feature's writes are one `<feature>Mutations` object
+
+`domain/<feature>/mutations.ts` exports one object, `postMutations`: every
+entry is a function that returns a `mutationOptions`, with no
+`mutationKey`. A mutation gets a key only when a component other than the
+one that runs it reads it through `useMutationState`, and that key is its
+own (`["posts", "draft"]`), not built on `postQueries.all()`.
+
+Why: nothing reads a key but `useMutationState`, `useIsMutating` and
+`setMutationDefaults`; a key nothing reads is noise, and one built on the
+queries' prefix mixes two namespaces.
+
+```ts
+// src/domain/posts/mutations.ts
+export const postMutations = {
+  publish: () =>
+    mutationOptions({
+      onSettled: refreshPosts, // invalidateQueries({ queryKey: postQueries.all() })
+      mutationFn: (input: PostTargetInput) => publishPostFn({ data: input }),
+    }),
+};
+
+// src/components/post-table.tsx
+const publish = useMutation(postMutations.publish());
 ```
 
 ## A mutation refreshes its feature in `onSettled`
 
-`mutationOptions` in `api.ts` refresh the feature's queries in `onSettled`,
-through the `client` of the mutation's context: `invalidateQueries` for
-data, `removeQueries` when the data must not be shown again (the session,
-after signing in or out).
+Each entry of `<feature>Mutations` refreshes the feature's queries in
+`onSettled`, through the `client` of the mutation's context:
+`invalidateQueries` for data, `removeQueries` when the data must not be
+shown again (the session, after signing in or out).
+
+A mutation that changes nothing its feature reads has no `onSettled`:
+signing up (the account waits for its email to be verified), asking for the
+reset password email, leaving for Google.
 
 Why: success or failure, the server may have changed; the page that called
 the mutation does not have to know which queries to refresh.
 
 ```ts
 onSettled: (_data, _error, _variables, _result, { client }) => {
-  client.removeQueries({ queryKey: authQueryKey });
+  client.removeQueries({ queryKey: authQueries.all() });
 },
 ```
 
-## What a mutation can change on screen is read with `useQuery`
+## A component reads with `useSuspenseQuery`
 
-A component that shows data a mutation can change while it is on screen
-reads it with `useQuery(<options>)` of the feature's `api.ts`, never from the
-route context. The route's `beforeLoad` or loader fills the cache first
-(`ensureQueryData`), so the component finds the data there, already rendered
-by the server.
+A component that shows server data reads it with
+`useSuspenseQuery(<feature>Queries.<entry>())`, never from the route
+context. The route's `beforeLoad` or loader fills the cache first, with
+`queryClient.query({ ...<feature>Queries.<entry>(), staleTime: "static" })`,
+so the component finds the data there, already rendered by the server, and
+never checks for missing data. `staleTime: "static"` takes the cached data
+whenever there is some: navigation never waits for a refetch, which
+`useSuspenseQuery` runs in the background once the data is stale.
+`ensureQueryData`, `fetchQuery` and `prefetchQuery` are deprecated for
+`query()`; the lint refuses them.
 
 Why: the route context is computed when the route loads and ignores
-`invalidateQueries`. The user's name in the sidebar would stay the old one
-after the profile saves the new one.
+`invalidateQueries`: the user's name in the sidebar would stay the old one
+after the profile saves the new one. `useSuspenseQuery` types the data as
+present, and throws only when the query has no data yet: a refetch that
+fails after a mutation keeps the data on screen instead of breaking the
+page.
 
 ```tsx
-// src/components/app-user-menu.tsx
-const { data: session } = useQuery(sessionQueryOptions);
-if (!session) {
-  return null;
-}
+// src/components/post-list.tsx
+const { data: posts } = useSuspenseQuery(postQueries.listPublished());
+```
+
+## Data is fresh for 30 seconds
+
+`src/router.tsx` gives every query a `staleTime` of 30 seconds. An entry sets
+its own only when its data needs another: `Number.POSITIVE_INFINITY` for what
+never changes while the app is open (`authQueries.methods()`). A mutation does
+not wait for it: `invalidateQueries` makes the data stale at once.
+
+Why: `useSuspenseQuery` alone keeps data fresh for 1 second. A page that takes
+longer to hydrate would read again what the server just sent, and every return
+to the window would read the page's data again.
+
+## A read the loader does not await sits in a `<QueryBoundary>`
+
+When a route only starts a read
+(`void queryClient.query(entry).catch(() => undefined)`, or no preload at
+all), the
+component that reads it sits in `<QueryBoundary>`
+(`src/components/query-boundary.tsx`): it shows a `fallback` while the data
+loads and, if the read fails, the error and a retry in the component's
+place. A read the loader awaits needs none: its failure is the route's
+error page.
+
+Why: without it, the component suspends the whole page and its error
+replaces the whole page, for a part the page could do without.
+
+```tsx
+// a route that prefetches the comments without awaiting them
+<PostArticle postId={postId} />
+<QueryBoundary fallback={<Skeleton className="h-24" />}>
+  <CommentList postId={postId} />
+</QueryBoundary>
 ```
 
 ## A mutation of the session's user refreshes the session
 
 A mutation that changes what the session carries (the user's name) uses
-`invalidateQueries` on `authQueryKey`: better-auth has already rewritten the
-session cookie, and the session is read again. A mutation that ends the
-session (sign out, sign out everywhere) uses `removeQueries`, so nothing
-shows the old user.
+`invalidateQueries` on `authQueries.all()`: better-auth has already
+rewritten the session cookie, and the session is read again. A mutation that
+ends the session (sign out, sign out everywhere) uses `removeQueries`, so
+nothing shows the old user.
 
 Why: an invalidated query keeps showing its data while it reloads; a removed
 one is gone at once.
 
 ```ts
-export const updateNameMutationOptions = mutationOptions({
-  mutationKey: [...authQueryKey, "update-name"],
-  onSettled: refreshSession, // invalidateQueries({ queryKey: authQueryKey })
-  mutationFn: async (input: UpdateNameInput) =>
-    unwrap(await authClient.updateUser(input)),
-});
+updateName: () =>
+  mutationOptions({
+    onSettled: refreshAuth, // invalidateQueries({ queryKey: authQueries.all() })
+    mutationFn: async (input: UpdateNameInput) =>
+      unwrap(await authClient.updateUser(input)),
+  }),
+```
+
+## A read is a server function and a `<feature>Queries` entry
+
+A read server function, in `server-fns.ts`, lists its middlewares (none for
+a public read, `optionalAuthMiddleware` when the answer depends on who asks,
+`authMiddleware` and `requirePermission` otherwise), validates its input with
+a schema of `schemas.ts`, passes `db` to one reader and turns `null` into
+`notFound()`.
+
+Why: the handler stays one call, so `server-fns.ts`, which ships to the
+browser as RPC stubs, holds no logic.
+
+```ts
+// src/domain/posts/server-fns.ts
+export const getPostFn = createServerFn()
+  .middleware([optionalAuthMiddleware])
+  .validator(validate(readPostSchema))
+  .handler(async ({ context: { session }, data: { postId } }) => {
+    const post = await getReadablePost(db, postId, session?.user.id ?? null);
+    if (post === null) {
+      throw notFound();
+    }
+    return post;
+  });
+```
+
+## A write is a server function and a `<feature>Mutations` entry
+
+The server function, in `server-fns.ts`, is `method: "POST"`, lists
+`authMiddleware`, `requirePermission({...})` and `transactionMiddleware` in
+that order (`docs/conventions/middleware.md`), validates with a schema of
+`schemas.ts` and hands `tx`, the user's id and `data` to one service or use
+case. Its `<feature>Mutations` entry takes the input of that schema and
+calls the function with `{ data }`.
+
+Why: each write has the same gate, the same transaction and one place for
+its rule, the service; the component only picks the entry.
+
+```ts
+// src/domain/posts/server-fns.ts
+export const publishPostFn = createServerFn({ method: "POST" })
+  .middleware([
+    authMiddleware,
+    requirePermission({ post: ["publish"] }),
+    transactionMiddleware,
+  ])
+  .validator(validate(postTargetSchema))
+  .handler(({ context: { tx, session }, data }) =>
+    publishPost(tx, session.user.id, data),
+  );
 ```

@@ -11,7 +11,8 @@ Why: the output of the form's schema is the input of the server function's.
 A number field holds `"42"`; the form's schema turns it into `42`, and the
 server function receives `42`. One schema cannot describe both sides once a
 field is transformed. A rule both sides need (a minimum length) is a
-constant of `domain/<feature>/` that both schemas use.
+constant of `domain/<feature>/` that both schemas use; a column's length
+comes from its table's file (`docs/conventions/platform.md`).
 
 ```tsx
 // src/components/post-editor/post-form.tsx

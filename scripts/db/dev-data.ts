@@ -1,5 +1,7 @@
 import { seed } from "drizzle-seed";
+import * as v from "valibot";
 import { auth } from "@/domain/auth/instance.server";
+import { postContentSchema, postTargetSchema } from "@/domain/posts/schemas";
 import { draftPost, publishPost } from "@/domain/posts/service.server";
 import { db } from "@/platform/db/client.server";
 import { user } from "@/platform/db/schema/auth";
@@ -52,9 +54,17 @@ export async function seedDevData() {
     // transaction's now(), so each one is published after the one before.
     // biome-ignore lint/performance/noAwaitInLoops: see above.
     await db.transaction(async (tx) => {
-      const post = await draftPost(tx, admin.id, content);
+      const post = await draftPost(
+        tx,
+        admin.id,
+        v.parse(postContentSchema, content),
+      );
       if (published) {
-        await publishPost(tx, admin.id, { postId: post.id });
+        await publishPost(
+          tx,
+          admin.id,
+          v.parse(postTargetSchema, { postId: post.id }),
+        );
       }
     });
   }

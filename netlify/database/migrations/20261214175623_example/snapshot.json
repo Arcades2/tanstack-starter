@@ -3,17 +3,11 @@
   "version": "10",
   "dialect": "postgres",
   "id": "b0c4b195-f968-4f6f-9660-33eaf1dbddbb",
-  "prevIds": [
-    "918e6cbf-1405-4ff2-8b32-2dd8e01b6593"
-  ],
+  "prevIds": ["918e6cbf-1405-4ff2-8b32-2dd8e01b6593"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "post"
-      ],
+      "statementTarget": ["table", "public", "post"],
       "writes": [
         "s|tbl|public.post",
         "n|tbl|public.post",
@@ -22,18 +16,11 @@
         "n|type|public.post",
         "n|rel|public.post_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "post",
-        "post_author_id_index"
-      ],
+      "statementTarget": ["index", "public", "post", "post_author_id_index"],
       "writes": [
         "s|idx|public.post_author_id_index",
         "n|idx|public.post_author_id_index",
@@ -48,12 +35,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "post",
-        "post_published_at_index"
-      ],
+      "statementTarget": ["index", "public", "post", "post_published_at_index"],
       "writes": [
         "s|idx|public.post_published_at_index",
         "n|idx|public.post_published_at_index",
@@ -68,11 +50,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "post"
-      ],
+      "statementTarget": ["table", "public", "post"],
       "writes": [
         "s|fk|public.post.post_author_id_user_id_fkey",
         "n|fk|public.post.post_author_id_user_id_fkey",
@@ -265,14 +243,10 @@
         "table": "post",
         "name": "post_author_id_user_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "author_id"
-        ],
+        "columns": ["author_id"],
         "schemaTo": "public",
         "tableTo": "user",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -284,9 +258,7 @@
         "schema": "public",
         "table": "post",
         "name": "post_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }

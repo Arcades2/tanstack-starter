@@ -8,19 +8,32 @@ export { postTitleMaxLength };
 // no UUID is a missing post (the reader returns null), not an invalid input.
 export const readPostSchema = v.object({ postId: v.string() });
 
-export const postContentSchema = v.object({
-  title: v.pipe(v.string(), v.nonEmpty(), v.maxLength(postTitleMaxLength)),
-  body: v.pipe(v.string(), v.nonEmpty()),
-});
+// What a service takes is branded: only the output of its schema, through
+// `validate` or `v.parse`, type-checks as its input.
+export const postContentSchema = v.pipe(
+  v.object({
+    title: v.pipe(v.string(), v.nonEmpty(), v.maxLength(postTitleMaxLength)),
+    body: v.pipe(v.string(), v.nonEmpty()),
+  }),
+  v.brand("PostContent"),
+);
 
-export const postTargetSchema = v.object({
-  postId: v.pipe(v.string(), v.uuid()),
-});
+export const postTargetSchema = v.pipe(
+  v.object({ postId: v.pipe(v.string(), v.uuid()) }),
+  v.brand("PostTarget"),
+);
 
-export const editPostSchema = v.object({
-  ...postContentSchema.entries,
-  ...postTargetSchema.entries,
-});
+export const editPostSchema = v.pipe(
+  v.object({
+    ...postContentSchema.pipe[0].entries,
+    ...postTargetSchema.pipe[0].entries,
+  }),
+  v.brand("EditPost"),
+);
+
+export type PostContent = v.InferOutput<typeof postContentSchema>;
+export type PostTarget = v.InferOutput<typeof postTargetSchema>;
+export type EditPost = v.InferOutput<typeof editPostSchema>;
 
 export type PostContentInput = v.InferInput<typeof postContentSchema>;
 export type PostTargetInput = v.InferInput<typeof postTargetSchema>;

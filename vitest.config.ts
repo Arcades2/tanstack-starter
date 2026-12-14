@@ -1,8 +1,13 @@
 import { defineConfig } from "vitest/config";
 
-// Integration tests run on Postgres: operations of domain/ called with a
-// tx, and the transaction machinery of platform/db/.
-const integration = ["src/domain/**/*.test.ts", "src/platform/db/**/*.test.ts"];
+// Integration tests run on the compose services: operations of domain/
+// called with a tx and the transaction machinery of platform/db/ on Postgres,
+// the SMTP mailer on Mailpit.
+const integration = [
+  "src/domain/**/*.test.ts",
+  "src/platform/db/**/*.test.ts",
+  "src/platform/smtp-mailer.server.test.ts",
+];
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },

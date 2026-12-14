@@ -16,8 +16,9 @@ const level = env.LOG_LEVEL;
 
 Check: `noProcessEnv` in `biome.jsonc`, off only for
 `src/platform/env.server.ts`, the root `*.config.ts` files and `scripts/`,
-which run outside the app; the test fixture reads Vitest's `VITEST_POOL_ID`
-under a `biome-ignore`. The `.server`
+which run outside the app. Test infrastructure reads what the compose or
+Vitest sets (`VITEST_POOL_ID`, `MAILPIT_URL`, `SMTP_URL`) under a
+`biome-ignore`. The `.server`
 suffix makes Start refuse the module in a client bundle.
 
 ## The deploy context is frozen at build time
@@ -110,5 +111,26 @@ Why: an email or an `afterCommit` effect must not delay the response, and a
 bare floating promise may be cut off when the function returns.
 
 ```ts
-runInBackground(sendEmail(message).catch((error) => log.error(…)));
+runInBackground(
+  purgeCache(path).catch((error) => log.error("cache.purge_failed", error)),
+);
+```
+
+## One `Mailer`, chosen by the env
+
+`Mailer.send({ to, subject, html, text })` sends a rendered message. Two
+adapters implement it: `createResendMailer` (Resend's HTTP API) when
+`RESEND_API_KEY` is set, which requires `MAIL_FROM`, and `createSmtpMailer`
+(Nodemailer) when `SMTP_URL` is set, which the compose points at Mailpit. With
+neither set, the app starts and every send fails with a logged error. Code
+sends through `sendEmail` (`docs/conventions/emails.md`), never an adapter.
+
+Why: Netlify Functions cannot open outbound SMTP connections, and locally
+nothing should reach a real inbox. One interface keeps the rest of the app
+unaware of which one runs.
+
+```sh
+# Netlify site settings, production and deploy previews
+RESEND_API_KEY=re_…
+MAIL_FROM="tanstack-starter <noreply@example.com>"
 ```

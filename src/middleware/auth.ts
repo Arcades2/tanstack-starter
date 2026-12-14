@@ -22,6 +22,21 @@ export const authMiddleware = createMiddleware({ type: "function" }).server(
   },
 );
 
+// Puts the session in the context, or null for a visitor: for a server
+// function anyone may call, whose answer depends on who calls it (an author
+// reads their own draft).
+export const optionalAuthMiddleware = createMiddleware({
+  type: "function",
+}).server(async ({ next }) => {
+  const session = await auth.api.getSession({
+    headers: getRequestHeaders(),
+  });
+  if (session) {
+    setRequestUser({ userId: session.user.id });
+  }
+  return next({ context: { session } });
+});
+
 // Refuses with FORBIDDEN a user whose roles lack the permissions: list it
 // after authMiddleware on every server function an action is reserved to.
 // better-auth reads the session and the user from the database, past the

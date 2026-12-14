@@ -19,7 +19,7 @@ command runs in the `app` container through `make`.
 - `make db-generate`: regenerate better-auth's tables and write a migration for the schema's changes
 - `make db-migrate`: apply the migrations to the local database
 - `make reset`: drop the local database and replay every migration
-- `make db-seed`: fill an empty local database with an admin (`admin@example.com`, `admin password`) and made-up users
+- `make db-seed`: fill an empty local database with an admin (`admin@example.com`, `admin password`), made-up users and the admin's posts
 - `make rulesets`: apply `.github/rulesets/*.json` to the GitHub repo (runs on
   the host, needs `gh` logged in as admin)
 

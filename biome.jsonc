@@ -786,17 +786,23 @@
         }
       }
     },
-    // The Core never imports the Example (the blog: post, comment).
+    // The Core never imports the Example (the blog: post, comment): an
+    // Example file has a path part that names one, alone or joined by a dash
+    // (posts/, my-posts/, post-editor/, post-table.tsx).
     {
       "includes": [
         "src/**",
         "!src/**/posts/**",
-        "!src/**/comments/**",
+        "!src/**/*-posts/**",
+        "!src/**/post-*/**",
         "!src/**/posts.*",
-        "!src/**/comments.*",
         "!src/**/post-*",
-        "!src/**/comment-*",
         "!src/**/*-post.*",
+        "!src/**/comments/**",
+        "!src/**/*-comments/**",
+        "!src/**/comment-*/**",
+        "!src/**/comments.*",
+        "!src/**/comment-*",
         "!src/**/*-comment.*"
       ],
       "plugins": ["./tooling/biome/core-imports-no-example.grit"]

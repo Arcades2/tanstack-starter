@@ -14,7 +14,7 @@ field is transformed. A rule both sides need (a minimum length) is a
 constant of `domain/<feature>/` that both schemas use.
 
 ```tsx
-// src/components/post-editor/index.tsx
+// src/components/post-editor/post-form.tsx
 const postFormSchema = v.object({
   title: v.pipe(v.string(), v.trim(), v.nonEmpty()),
   readingMinutes: v.pipe(v.string(), v.toNumber(), v.integer()),
@@ -89,3 +89,25 @@ onSubmit: ({ value, formApi }) => {
   });
 },
 ```
+
+## A form that creates and edits is one form, two Smart components
+
+The form (fields, schema, submit button) is one component that takes its
+initial values and an `onSubmit`. Each use is a Smart component of the same
+folder that owns its mutation and what follows it: the draft editor opens
+the list it lands on, the editor of an existing post reads the post with
+`useQuery` and stays with a toast. The folder's `index.ts` exports only the
+Smart components.
+
+Why: the fields and their rules are written once, and the editor of an
+existing post reads its data like any component that shows server data.
+
+```
+src/components/post-editor/index.ts            PostDraftEditor, PostEditor
+src/components/post-editor/post-editor.tsx     the two Smart components
+src/components/post-editor/post-form.tsx       fields and schema
+src/components/post-editor/post-body-field.tsx
+```
+
+A field other than a single-line input is a component of the form's folder,
+like `FormTextField`: a label, the control and its errors.

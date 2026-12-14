@@ -1,5 +1,6 @@
 import { seed } from "drizzle-seed";
 import { auth } from "@/domain/auth/instance.server";
+import { draftPost, publishPost } from "@/domain/posts/service.server";
 import { db } from "@/platform/db/client.server";
 import { user } from "@/platform/db/schema/auth";
 
@@ -15,6 +16,26 @@ const devAdmin = {
 // the administration has a list to page through. They have no password.
 const userCount = 45;
 
+// The Example's posts, by the admin: published ones for /posts, and a draft
+// only the admin reads.
+const devPosts = [
+  {
+    title: "Notes on the Analytical Engine",
+    body: "The engine weaves algebraic patterns as the Jacquard loom weaves flowers and leaves.\n\nNote G describes how it would compute Bernoulli numbers.",
+    published: true,
+  },
+  {
+    title: "Welcome to the blog",
+    body: "This post is published: anyone can read it at /posts.\n\nSign in as the admin to write, publish or delete posts from My posts.",
+    published: true,
+  },
+  {
+    title: "An unfinished draft",
+    body: "Only its author reads a draft, until it is published.",
+    published: false,
+  },
+];
+
 export async function seedDevData() {
   const [existing] = await db.select({ id: user.id }).from(user).limit(1);
   if (existing) {
@@ -23,9 +44,20 @@ export async function seedDevData() {
     );
   }
   // Through better-auth, which hashes the password as sign-in expects.
-  await auth.api.createUser({
+  const { user: admin } = await auth.api.createUser({
     body: { ...devAdmin, role: "admin", data: { emailVerified: true } },
   });
+  for (const { published, ...content } of devPosts) {
+    // One transaction per post, in order: publishPost dates a post with the
+    // transaction's now(), so each one is published after the one before.
+    // biome-ignore lint/performance/noAwaitInLoops: see above.
+    await db.transaction(async (tx) => {
+      const post = await draftPost(tx, admin.id, content);
+      if (published) {
+        await publishPost(tx, admin.id, { postId: post.id });
+      }
+    });
+  }
   await seed(db, { user }, { seed: 1 }).refine((f) => ({
     user: {
       count: userCount,

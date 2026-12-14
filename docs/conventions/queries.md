@@ -72,3 +72,64 @@ export const updateNameMutationOptions = mutationOptions({
     unwrap(await authClient.updateUser(input)),
 });
 ```
+
+## A read is a server function, a `queryOptions` and nothing else
+
+A read server function lists its middlewares (none for a public read,
+`optionalAuthMiddleware` when the answer depends on who asks,
+`authMiddleware` and `requirePermission` otherwise), validates its input,
+passes `db` to one reader and turns `null` into `notFound()`. Options that
+take a parameter are a function of it, and the parameter goes in the key.
+
+Why: the handler stays one call, so `api.ts`, which ships to the browser as
+RPC stubs, holds no logic; and two posts never share a cache entry.
+
+```ts
+export const getPostFn = createServerFn()
+  .middleware([optionalAuthMiddleware])
+  .validator(validate(readPostSchema))
+  .handler(async ({ context: { session }, data: { postId } }) => {
+    const post = await getReadablePost(db, postId, session?.user.id ?? null);
+    if (post === null) {
+      throw notFound();
+    }
+    return post;
+  });
+
+export const postQueryOptions = (postId: string) =>
+  queryOptions({
+    queryKey: [...postsQueryKey, "post", postId],
+    queryFn: () => getPostFn({ data: { postId } }),
+  });
+```
+
+## A write is a server function and a `mutationOptions`
+
+The server function is `method: "POST"`, lists `authMiddleware`,
+`requirePermission({...})` and `transactionMiddleware` in that order
+(`docs/conventions/middleware.md`), validates with the server's schema and
+hands `tx`, the user's id and `data` to one service or use case. Its
+`mutationOptions` takes the output of that schema and calls the function
+with `{ data }`.
+
+Why: each write has the same gate, the same transaction and one place for
+its rule, the service; the component only picks the options.
+
+```ts
+export const publishPostFn = createServerFn({ method: "POST" })
+  .middleware([
+    authMiddleware,
+    requirePermission({ post: ["publish"] }),
+    transactionMiddleware,
+  ])
+  .validator(validate(postTargetSchema))
+  .handler(({ context: { tx, session }, data }) =>
+    publishPost(tx, session.user.id, data),
+  );
+
+export const publishPostMutationOptions = mutationOptions({
+  mutationKey: [...postsQueryKey, "publish"],
+  onSettled: refreshPosts, // invalidateQueries({ queryKey: postsQueryKey })
+  mutationFn: (input: PostTargetInput) => publishPostFn({ data: input }),
+});
+```

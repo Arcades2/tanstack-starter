@@ -87,3 +87,21 @@ share one storage key and one parser.
 const theme = useTheme();
 setTheme("dark");
 ```
+
+## A link that looks like a button is a `Link`
+
+Navigation is a `Link` styled with `buttonVariants` from `@/ui/button`; a
+`Button` is for an action on the page.
+
+Why: a `Button` rendering a `Link` keeps the role `button`, so a screen
+reader announces an action where the browser opens a page, and
+`getByRole("link")` does not find it.
+
+```tsx
+<Link
+  className={buttonVariants({ size: "sm", variant: "ghost" })}
+  to="/my-posts/new"
+>
+  {m.posts_new_link()}
+</Link>;
+```

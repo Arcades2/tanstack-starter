@@ -40,8 +40,9 @@ function Home() {
 `_protected` renders its pages in the `AppShell`
 (`src/components/app-shell.tsx`): a sidebar with the app's pages and the
 user's menu. A page the sidebar lists gets an entry in `navItems` of
-`src/components/app-nav.tsx`, with its message and a lucide icon. The
-sidebar starts as the user left it: the loader of `_protected` reads the
+`src/components/app-nav.tsx`, with its message, a lucide icon and the
+permissions its page requires, if any: the sidebar hides it from a user
+without them. The sidebar starts as the user left it: the loader of `_protected` reads the
 `sidebar_state` cookie (`@/lib/sidebar-cookie`), so the server renders it
 collapsed or open.
 
@@ -51,7 +52,12 @@ collapses on reload.
 ```ts
 const navItems: Array<NavItem> = [
   { to: "/home", label: m.ui_nav_home, icon: HouseIcon },
-  { to: "/posts", label: m.posts_nav, icon: NewspaperIcon },
+  {
+    to: "/my-posts",
+    label: m.posts_nav,
+    icon: NewspaperIcon,
+    permissions: { post: ["create"] },
+  },
 ];
 ```
 
@@ -99,3 +105,77 @@ that matches no route in the public layout. See `errors.md`.
 
 Why: the user keeps the header and its way back, and every error page looks
 the same.
+
+## A Feature reads under `_public` and writes under `_protected`
+
+What anyone reads goes under `src/routes/_public/<feature>/`; where a user
+writes goes under `src/routes/_protected/`, at another URL, behind a layout
+route whose `beforeLoad` calls `requirePagePermission` once for every page
+under it.
+
+Why: two layouts cannot serve the same URL, and a guard on the layout route
+cannot be forgotten by a page added under it.
+
+```
+src/routes/_public/posts/index.tsx        "/posts"           published posts
+src/routes/_public/posts/$postId.tsx      "/posts/:postId"   one post
+src/routes/_protected/my-posts.tsx        guard: post:create
+src/routes/_protected/my-posts/index.tsx  "/my-posts"        the author's posts
+src/routes/_protected/my-posts/new.tsx    "/my-posts/new"
+src/routes/_protected/my-posts/$postId.tsx
+```
+
+## A route preloads; its components read
+
+A route declares itself, reads its params and mounts Smart components. Its
+loader fills the cache with the options of `api.ts` those components read:
+`ensureQueryData` for what the page cannot render without (a missing post
+must be the 404 before anything renders), `prefetchQuery` for what can
+arrive later. The component reads the data itself with `useQuery`, never
+from the route.
+
+Why: the server renders the page with its data, and the component stays
+up to date when a mutation invalidates it (`docs/conventions/queries.md`).
+
+```tsx
+export const Route = createFileRoute("/_protected/my-posts/$postId")({
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(myPostQueryOptions(params.postId)),
+  component: EditPost,
+});
+
+function EditPost() {
+  const { postId } = Route.useParams();
+  return <PostEditor postId={postId} />;
+}
+```
+
+## A page whose meta depends on its data reads it from `loaderData`
+
+The loader returns what `head()` needs, and nothing else; `head()` builds the
+title, the description and the Open Graph tags from it. They replace the
+root's tags of the same name.
+
+Why: `head()` runs before the components and cannot read the query cache;
+`loaderData` is ready, on the server too.
+
+```tsx
+loader: async ({ context, params }) => {
+  const post = await context.queryClient.ensureQueryData(
+    postQueryOptions(params.postId),
+  );
+  return { title: post.title, description: excerpt(post.body) };
+},
+head: ({ loaderData }) =>
+  loaderData
+    ? {
+        meta: [
+          { title: pageTitle(loaderData.title) },
+          { name: "description", content: loaderData.description },
+          { property: "og:type", content: "article" },
+          { property: "og:title", content: loaderData.title },
+          { property: "og:description", content: loaderData.description },
+        ],
+      }
+    : {},
+```

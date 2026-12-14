@@ -58,3 +58,77 @@ export async function publishPost(tx: Tx, afterCommit: AfterCommit, …) {
   return post;
 }
 ```
+
+## A Feature is a folder of three files
+
+`domain/<feature>/` holds `reader.server.ts` (reads), `service.server.ts`
+(writes on the Feature) and `api.ts` (what components import: query keys,
+server functions, `queryOptions`, `mutationOptions`). A query that crosses
+Features lives with its main entity (`getPostWithComments` in
+`domain/posts/`).
+
+Why: each file has one reach (above), so where a line goes follows from
+what it does.
+
+```
+src/domain/posts/api.ts
+src/domain/posts/reader.server.ts
+src/domain/posts/service.server.ts
+```
+
+## A reader returns `null` for whatever the caller may not see
+
+A reader takes its executor, then the ids it needs, and returns the row or
+`null`. What the caller may not see is filtered in the query, so it comes
+back `null` like a missing row: another author's draft, and an id from a URL
+that is no UUID, which Postgres would refuse to cast.
+
+Why: the caller turns every `null` into `notFound()`, and a resource the user
+may not see must look absent (`docs/conventions/errors.md`).
+
+```ts
+export async function getReadablePost(
+  executor: Db | Tx,
+  id: string,
+  readerId: string | null,
+) {
+  if (!v.is(postIdSchema, id)) {
+    return null;
+  }
+  …
+  return found ?? null;
+}
+```
+
+## A service takes `tx`, the acting user's id, then its input
+
+A service's parameters are `tx`, then `afterCommit` if it registers an
+effect, then the id of the user acting, then one input object (what the
+server function validated). It writes with a condition that holds the rule
+(`where id = … and author_id = …`) and throws `AppError("NOT_FOUND")` when no
+row matched: the target is gone, or is not the user's.
+
+Why: the condition and the write are one statement, so no other request can
+slip between a check and the write; and the input object is the server
+function's `data`, passed as is.
+
+```ts
+export async function publishPost(
+  tx: Tx,
+  authorId: string,
+  { postId }: { postId: string },
+) {
+  const [published] = await tx
+    .update(post)
+    .set({ publishedAt: sql`coalesce(${post.publishedAt}, now())` })
+    .where(and(eq(post.id, postId), eq(post.authorId, authorId)))
+    .returning();
+  if (published === undefined) {
+    throw new AppError("NOT_FOUND");
+  }
+  return published;
+}
+```
+
+`now()` is the transaction's start: two writes of one transaction get the
+same date.

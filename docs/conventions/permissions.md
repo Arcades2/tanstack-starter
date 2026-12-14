@@ -12,10 +12,13 @@ Why: better-auth's admin plugin and our checks read the same definitions,
 and a permission moves between roles in one file, with no migration.
 
 ```ts
-const statement = { ...defaultStatements, post: ["publish"] } as const;
+const statement = {
+  ...defaultStatements,
+  post: ["create", "update", "publish", "delete"],
+} as const;
 export const roles = {
-  user: ac.newRole({ ...userAc.statements, post: ["publish"] }),
-  admin: ac.newRole({ ...adminAc.statements, post: ["publish"] }),
+  user: ac.newRole({ ...userAc.statements }),
+  admin: ac.newRole({ ...adminAc.statements, post: [...statement.post] }),
 };
 ```
 

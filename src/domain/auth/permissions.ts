@@ -6,9 +6,11 @@ import {
 } from "better-auth/plugins/admin/access";
 
 // Every permission the app knows, by resource: better-auth's admin plugin
-// reads `user` and `session`. A Feature adds its resource here
-// (`post: ["publish"]`).
-const statement = { ...defaultStatements } as const;
+// reads `user` and `session`. A Feature adds its resource here.
+const statement = {
+  ...defaultStatements,
+  post: ["create", "update", "publish", "delete"],
+} as const;
 
 export const ac = createAccessControl(statement);
 
@@ -17,7 +19,10 @@ export const ac = createAccessControl(statement);
 // the permissions of another.
 export const roles = {
   user: ac.newRole({ ...userAc.statements }),
-  admin: ac.newRole({ ...adminAc.statements }),
+  admin: ac.newRole({
+    ...adminAc.statements,
+    post: [...statement.post],
+  }),
 };
 
 export type Role = keyof typeof roles;

@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "b280d33d-4e3e-4485-8866-00d6775a120c",
+  "id": "5191780e-4679-47e8-b1ae-b5402a32375f",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
@@ -15,6 +15,20 @@
         "n|rel|public.account",
         "n|type|public.account",
         "n|rel|public.account_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "rate_limit"],
+      "writes": [
+        "s|tbl|public.rate_limit",
+        "n|tbl|public.rate_limit",
+        "e|tbl|public.rate_limit",
+        "n|rel|public.rate_limit",
+        "n|type|public.rate_limit",
+        "n|rel|public.rate_limit_pkey",
+        "n|rel|public.rate_limit_key_key"
       ],
       "reads": ["n|sch|public"]
     },
@@ -152,6 +166,12 @@
     {
       "schema": "public",
       "name": "account",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "rate_limit",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -334,6 +354,58 @@
       "table": "account",
       "name": "updated_at",
       "type": "timestamp",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rate_limit",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "pg_catalog.gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rate_limit",
+      "name": "key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rate_limit",
+      "name": "count",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rate_limit",
+      "name": "last_request",
+      "type": "bigint",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -711,6 +783,14 @@
     },
     {
       "schema": "public",
+      "table": "rate_limit",
+      "name": "rate_limit_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
       "table": "session",
       "name": "session_pkey",
       "columns": ["id"],
@@ -732,6 +812,15 @@
       "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "rate_limit",
+      "name": "rate_limit_key_key",
+      "nameExplicit": false,
+      "columns": ["key"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
     },
     {
       "schema": "public",

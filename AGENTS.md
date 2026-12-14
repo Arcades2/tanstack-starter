@@ -54,12 +54,14 @@ Read the file of each zone you touch, before writing code there.
 - `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`
 - `docs/conventions/emails.md`: when adding or changing a file in `src/emails/`, or sending an email
 - `docs/conventions/errors.md`: when throwing or catching an error, or showing one to the user
+- `docs/conventions/forms.md`: when writing a form
 - `docs/conventions/i18n.md`: when writing text a user reads, formatting a date or number, or sending an email
 - `docs/conventions/imports.md`: when adding a file to `src/` or an import from another folder of `src/`
 - `docs/conventions/logging.md`: when logging from server code
 - `docs/conventions/middleware.md`: when adding or changing a file in `src/middleware/`, or writing a mutation
 - `docs/conventions/permissions.md`: when gating an action or a UI element on who the user is
 - `docs/conventions/platform.md`: when reading configuration, changing the database schema or adding a file in `src/platform/`
+- `docs/conventions/queries.md`: when adding a query or a mutation to an `api.ts`
 - `docs/conventions/routes.md`: when adding or moving a file in `src/routes/`
 - `docs/conventions/tests.md`: when adding or changing a test
 

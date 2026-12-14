@@ -21,6 +21,14 @@ const redactPaths = [
   "headers.*",
 ];
 
+// For text a library writes, which redact cannot reach: better-auth logs
+// sentences with the user's address in them.
+const emailPattern = /[^\s@,;:<>()"']+@[^\s@,;:<>()"']+\.[^\s@,;:<>()"']+/g;
+
+export function redactEmails(text: string): string {
+  return text.replace(emailPattern, "[redacted]");
+}
+
 export function createLog({
   destination,
   level,

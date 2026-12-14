@@ -21,7 +21,8 @@ Add a primitive with the shadcn CLI, then format it. `components.json` puts it
 in `src/ui/`, on Base UI (`base-nova`). Add only what a screen uses.
 
 Why: the file stays as upstream writes it, so a later `add --overwrite` shows
-a readable diff.
+a readable diff. The strict Biome rules that upstream code breaks are turned
+off for `src/ui/**` in `biome.jsonc` instead of patched in the files.
 
 One exception: `src/ui/sonner.tsx` reads the theme from `@/lib/theme`, not
 from `next-themes`. After `add --overwrite sonner`, put that import back and

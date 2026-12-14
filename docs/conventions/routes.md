@@ -14,6 +14,26 @@ src/routes/_public.tsx         public layout
 src/routes/_public/index.tsx   "/"
 ```
 
+## Signed-in pages go under `_protected`, auth pages under `_public/_auth`
+
+A page for signed-in users goes under `src/routes/_protected/`: its
+`beforeLoad` sends a visitor to `/sign-in?redirect=<path>`, then back, and
+puts `session` in the route context. Sign-in, sign-up and their kin go under
+`src/routes/_public/_auth/`, which sends a signed-in user to `signedInHome`.
+Both layouts set `robots: noindex`.
+
+Why: the guard comes from the folder. It is a convenience only: a server
+function checks the session itself (`authMiddleware`,
+`docs/conventions/middleware.md`).
+
+```tsx
+// src/routes/_protected/home.tsx
+function Home() {
+  const { session } = Route.useRouteContext();
+  return <p>{m.ui_home_signed_in_as({ name: session.user.name })}</p>;
+}
+```
+
 ## Route files follow TanStack Router names
 
 Files in `src/routes/` use the router's file naming (`__root.tsx`, `_public.tsx`,

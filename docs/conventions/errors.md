@@ -8,7 +8,7 @@ own behavior, or a business code that names what happened.
 
 | Code              | Status | Read (page)           | Mutation               |
 | ----------------- | ------ | --------------------- | ---------------------- |
-| `UNAUTHENTICATED` | 401    | ErrorView, Retry      | toast                  |
+| `UNAUTHENTICATED` | 401    | sign-in, then back    | sign-in, then back     |
 | `FORBIDDEN`       | 403    | ErrorView, Back home  | toast                  |
 | `NOT_FOUND`       | 404    | use `notFound()`      | toast (target is gone) |
 | `VALIDATION`      | 422    | ErrorView, Retry      | toast                  |
@@ -94,6 +94,24 @@ reach the browser on a client navigation.
 
 `appErrorAdapter`, registered in `src/start.ts`, carries the code and the
 request id to the browser, so `error instanceof AppError` holds there.
+
+## better-auth's refusals become an `AppError` in `api.ts`
+
+The better-auth client returns its errors instead of throwing.
+`domain/auth/api.ts` unwraps each result and throws `authAppError(error)`
+(`domain/auth/errors.ts`): a wrong password is
+`auth_error_invalid_credentials`, the rate limit (429) is
+`auth_error_too_many_attempts`, an unknown code is `INTERNAL`. The toast of the
+`MutationCache` shows it, like any mutation error. A new better-auth code the
+UI must explain gets its `auth_error_*` message and its case there.
+
+Why: pages never see better-auth's English messages, and its errors follow
+the same path as ours.
+
+```ts
+mutationFn: async (input) =>
+  unwrap(await authClient.signIn.email({ ...input, callbackURL })),
+```
 
 ## The UI shows errors through the ErrorView and toasts
 

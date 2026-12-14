@@ -22,7 +22,12 @@ test("the home page renders", async ({ page }) => {
 ```
 
 The test runner runs in the `app` container; the browsers run in the
-`playwright` service, which reaches the app through `exposeNetwork`.
+`playwright` service, which reaches the app through `exposeNetwork`. The build
+runs on its own database, `app_e2e`, which `e2e/global-setup.ts` recreates
+and migrates once per run, and sends its emails to Mailpit. Tests never reset
+it: each one creates its data with unique values (`uniqueAddress()`) and looks
+only at it. A test that signs in sets its own `x-nf-client-connection-ip`, so
+the rate limit counts each test apart.
 
 ## The Playwright image matches `@playwright/test`
 

@@ -8,7 +8,7 @@ RUN = $(COMPOSE) run --rm --no-deps -e CI app
 # The same, with the db service started and healthy first.
 RUN_DB = $(COMPOSE) run --rm -e CI app
 
-.PHONY: install dev down shell build lint format typecheck test test-unit test-e2e db-generate db-migrate reset rulesets
+.PHONY: install dev down shell build lint format typecheck test test-unit test-e2e db-generate db-migrate db-seed reset rulesets
 
 install:
 	$(RUN) pnpm install --frozen-lockfile
@@ -54,6 +54,11 @@ db-generate:
 
 db-migrate:
 	$(RUN_DB) pnpm db:migrate
+
+# Fills the local database with an admin (admin@example.com, "admin
+# password") and made-up users. Needs an empty database: `make reset` first.
+db-seed:
+	$(RUN_DB) pnpm db:seed
 
 # Drops the local database and replays every migration.
 reset:

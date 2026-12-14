@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { admin } from "better-auth/plugins/admin";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { renderAuthVerifyEmail } from "@/emails/auth-verify-email";
 import { getLocale } from "@/paraglide/runtime";
@@ -9,14 +10,20 @@ import * as schema from "@/platform/db/schema/auth";
 import { env } from "@/platform/env.server";
 import { log, redactEmails } from "@/platform/logger.server";
 import { sendEmail } from "@/platform/mailer.server";
+import { ac, defaultRole, roles } from "./permissions";
 import { passwordMinLength } from "./rules";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   secret: env.BETTER_AUTH_SECRET,
   // The links of auth emails point there. Locally there is no SITE_URL: the
-  // dev server (3000) and the e2e build (4173) both answer on localhost.
-  baseURL: env.SITE_URL ?? { allowedHosts: ["localhost:*"], protocol: "http" },
+  // dev server (3000) and the e2e build (4173) both answer on localhost, and
+  // a call outside any request (the dev seed) falls back to the dev server.
+  baseURL: env.SITE_URL ?? {
+    allowedHosts: ["localhost:*"],
+    protocol: "http",
+    fallback: "http://localhost:3000",
+  },
   emailAndPassword: {
     enabled: true,
     disableSignUp: !env.AUTH_SIGN_UP,
@@ -72,8 +79,13 @@ export const auth = betterAuth({
     // Its emails leave after the response.
     backgroundTasks: { handler: runInBackground },
   },
-  // Sets the cookies of server-side calls (auth.api) on the response. Last.
-  plugins: [tanstackStartCookies()],
+  plugins: [
+    // Roles, the users' list and impersonation, on the permissions of
+    // permissions.ts.
+    admin({ ac, roles, defaultRole }),
+    // Sets the cookies of server-side calls (auth.api) on the response. Last.
+    tanstackStartCookies(),
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;

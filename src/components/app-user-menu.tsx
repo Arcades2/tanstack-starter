@@ -4,6 +4,7 @@ import {
   ChevronsUpDownIcon,
   LanguagesIcon,
   LogOutIcon,
+  ShieldIcon,
   SunMoonIcon,
   UserIcon,
 } from "lucide-react";
@@ -12,6 +13,7 @@ import {
   sessionQueryOptions,
   signOutMutationOptions,
 } from "@/domain/auth/api";
+import { hasPermission } from "@/domain/auth/permissions";
 import { m } from "@/paraglide/messages";
 import { locales } from "@/paraglide/runtime";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
@@ -37,8 +39,8 @@ import { LocaleRadioGroup } from "./locale-switcher";
 import { ThemeRadioGroup } from "./theme-switcher";
 
 // The signed-in user at the foot of the sidebar, and their menu: profile,
-// theme, language, sign out. It reads the session itself, so a new name
-// shows as soon as it is saved.
+// administration if they may list users, theme, language, sign out. It
+// reads the session itself, so a new name shows as soon as it is saved.
 export function AppUserMenu() {
   const { data: session } = useQuery(sessionQueryOptions);
   const { isMobile, setOpenMobile } = useSidebar();
@@ -83,6 +85,15 @@ export function AppUserMenu() {
               <UserIcon />
               {m.auth_profile_link()}
             </DropdownMenuItem>
+            {hasPermission(user, { user: ["list"] }) ? (
+              <DropdownMenuItem
+                onClick={() => setOpenMobile(false)}
+                render={<Link to="/admin" />}
+              >
+                <ShieldIcon />
+                {m.auth_admin_link()}
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
                 <SunMoonIcon />

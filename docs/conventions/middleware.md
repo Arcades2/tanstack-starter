@@ -56,6 +56,10 @@ id in every log line of the request. List it first, before
 Why: the `_protected` route guard only redirects in the browser; the server
 function is the real gate.
 
+A function reserved to some users lists `requirePermission({...})` right
+after it (`docs/conventions/permissions.md`). The order is fixed:
+`authMiddleware`, `requirePermission`, `transactionMiddleware`.
+
 ```ts
 export const updateProfileFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware, transactionMiddleware])
@@ -84,7 +88,9 @@ export const publishPostFn = createServerFn({ method: "POST" })
 
 A mutation that must call an external service before writing skips the
 middleware and calls `runInTransaction` from `@/platform/db/transaction.server`
-after that call.
+after that call. A mutation that writes only through `auth.api` (`setRoleFn`)
+skips it too: better-auth writes on its own connection, outside any `tx`,
+and `auth.api` must not run while one is open.
 
 Checked while building (TanStack Start 1.169): a server function runs its
 middlewares in the order listed, function and request middlewares alike.

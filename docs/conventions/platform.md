@@ -177,3 +177,23 @@ signed on one be trusted by the other.
 # Netlify site settings, one value per context
 BETTER_AUTH_SECRET=…
 ```
+
+## Google sign-in turns on with its two variables
+
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, from an OAuth client of the
+Google Cloud console, turn on "Continue with Google" on the sign-in and
+sign-up pages; with either one missing, the button is not shown. Register
+`<SITE_URL>/api/auth/callback/google` as a redirect URI of the client, one per
+URL that offers it: production, and only the previews you register.
+`AUTH_SIGN_UP=false` closes Google sign-up too. The compose sets neither, and
+the e2e tests never use Google.
+
+Why: Google refuses a redirect URI it does not know, and a deploy preview's
+URL changes with every deploy. Leave the variables unset in the deploy
+previews context rather than show a button that fails.
+
+```sh
+# Netlify site settings, production context
+GOOGLE_CLIENT_ID=….apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=…
+```

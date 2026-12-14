@@ -104,6 +104,11 @@ The better-auth client returns its errors instead of throwing.
 `MutationCache` shows it, like any mutation error. A new better-auth code the
 UI must explain gets its `auth_error_*` message and its case there.
 
+Google is the exception: better-auth sends the user back to the sign-in page
+with `?error=<code>` in the URL, and the page shows
+`googleSignInErrorMessage(error)` of `api.ts` above its form, since no
+mutation is left to fail.
+
 Why: pages never see better-auth's English messages, and its errors follow
 the same path as ours.
 

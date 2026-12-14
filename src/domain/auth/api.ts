@@ -7,14 +7,18 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { APIError } from "better-auth/api";
 import * as v from "valibot";
-import { AppError } from "@/lib/app-error";
+import { AppError, errorMessage } from "@/lib/app-error";
 import { pageError } from "@/lib/page-error";
 import { validate } from "@/lib/validate";
 import { authMiddleware, requirePermission } from "@/middleware/auth";
 import { log } from "@/platform/logger.server";
 import { authClient } from "./client";
-import { type AuthClientError, authAppError } from "./errors";
-import { auth } from "./instance.server";
+import {
+  type AuthClientError,
+  authAppError,
+  socialSignInAppError,
+} from "./errors";
+import { auth, authMethods } from "./instance.server";
 import {
   hasPermission,
   type Permissions,
@@ -45,12 +49,28 @@ export const sessionQueryOptions = queryOptions({
   queryFn: () => getSessionFn(),
 });
 
+// What the auth pages offer besides the email and password: set by the env,
+// so read once.
+export const getAuthMethodsFn = createServerFn().handler(() => authMethods);
+
+export const authMethodsQueryOptions = queryOptions({
+  queryKey: [...authQueryKey, "methods"],
+  queryFn: () => getAuthMethodsFn(),
+  staleTime: Number.POSITIVE_INFINITY,
+});
+
 // What the forms hand over: the output of their schema, already trimmed.
 // better-auth validates it again on the server, with its own rules.
 type SignUpInput = { name: string; email: string; password: string };
 type SignInInput = { email: string; password: string };
 type UpdateNameInput = { name: string };
 type ChangePasswordInput = { currentPassword: string; newPassword: string };
+type RequestPasswordResetInput = { email: string };
+type ResetPasswordInput = { token: string; newPassword: string };
+
+// The page the reset password email leads to, through better-auth, which
+// adds `?token=` to a valid link only.
+const resetPasswordPath = "/reset-password";
 
 export const signUpMutationOptions = mutationOptions({
   mutationKey: [...authQueryKey, "sign-up"],
@@ -69,6 +89,48 @@ export const signInMutationOptions = mutationOptions({
     unwrap(
       await authClient.signIn.email({ ...input, callbackURL: signedInHome }),
     ),
+});
+
+// Leaves for Google, then comes back signed in to `callbackURL`, or to the
+// sign-in page with `?error=` (googleSignInErrorMessage), still set to
+// return to `callbackURL`.
+export const signInWithGoogleMutationOptions = mutationOptions({
+  mutationKey: [...authQueryKey, "sign-in-google"],
+  mutationFn: async ({ callbackURL }: { callbackURL: string }) =>
+    unwrap(
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL,
+        errorCallbackURL: `/sign-in?${new URLSearchParams({ redirect: callbackURL })}`,
+      }),
+    ),
+});
+
+// What the sign-in page says when Google sent the user back with `?error=`.
+export function googleSignInErrorMessage(code: string): string {
+  return errorMessage(socialSignInAppError(code));
+}
+
+// Sends the reset password email, if the address has an account: the answer
+// is the same either way.
+export const requestPasswordResetMutationOptions = mutationOptions({
+  mutationKey: [...authQueryKey, "request-password-reset"],
+  mutationFn: async (input: RequestPasswordResetInput) =>
+    unwrap(
+      await authClient.requestPasswordReset({
+        ...input,
+        redirectTo: resetPasswordPath,
+      }),
+    ),
+});
+
+// Sets the new password and signs the user out everywhere; they sign in
+// again with it.
+export const resetPasswordMutationOptions = mutationOptions({
+  mutationKey: [...authQueryKey, "reset-password"],
+  onSettled: forgetSession,
+  mutationFn: async (input: ResetPasswordInput) =>
+    unwrap(await authClient.resetPassword(input)),
 });
 
 export const signOutMutationOptions = mutationOptions({

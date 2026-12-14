@@ -71,7 +71,10 @@ bubbles are in its own language and look different on every browser.
 When the mutation succeeds and the page stays, say so with
 `toast.success(m.<feature>_<what>())` in the `onSuccess` of `mutate`,
 and empty with `formApi.reset` the fields that must not stay filled
-(passwords). A form that navigates away on success says nothing.
+(passwords). A form that navigates away on success says nothing, unless
+the page it lands on does not show the result: the reset password form
+toasts, then opens the sign-in page. A form that must not be sent twice
+replaces itself with its confirmation instead: the forgot password form.
 
 Why: the button gives no other sign that the save worked, and a password
 left in a field can be submitted again by mistake.

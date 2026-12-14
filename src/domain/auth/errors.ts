@@ -25,11 +25,31 @@ export function authAppError(error: AuthClientError): AppError {
     // again, then come back.
     case "UNAUTHORIZED":
       return new AppError("UNAUTHENTICATED");
+    // The reset password link is unknown, used or past its hour.
+    case "INVALID_TOKEN":
+      return new AppError("auth_error_reset_link_invalid");
     case "INVALID_EMAIL":
     case "PASSWORD_TOO_SHORT":
     case "PASSWORD_TOO_LONG":
       return new AppError("VALIDATION");
     default:
       return new AppError("INTERNAL");
+  }
+}
+
+// Turns the `error` that better-auth puts in the URL of the sign-in page,
+// when it sends the user back from Google, into the AppError it shows. The
+// rest (the user cancelled at Google, an expired state) is worth one more
+// try.
+export function socialSignInAppError(code: string): AppError {
+  switch (code) {
+    case "signup_disabled":
+      return new AppError("auth_error_sign_up_closed");
+    // An account has the address but never verified it: better-auth links
+    // Google only to a verified one.
+    case "unable_to_link_account":
+      return new AppError("auth_error_google_not_linked");
+    default:
+      return new AppError("auth_error_google_failed");
   }
 }

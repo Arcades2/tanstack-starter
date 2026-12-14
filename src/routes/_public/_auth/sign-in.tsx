@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as v from "valibot";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { SignInForm } from "@/components/sign-in-form";
+import { googleSignInErrorMessage, signedInHome } from "@/domain/auth/api";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
@@ -12,6 +14,8 @@ const signInSearchSchema = v.object({
     v.optional(v.pipe(v.string(), v.regex(/^\/(?![/\\])/))),
     undefined,
   ),
+  // Why Google sent the user back here instead of signing them in.
+  error: v.fallback(v.optional(v.string()), undefined),
 });
 
 export const Route = createFileRoute("/_public/_auth/sign-in")({
@@ -21,7 +25,8 @@ export const Route = createFileRoute("/_public/_auth/sign-in")({
 });
 
 function SignIn() {
-  const { redirect } = Route.useSearch();
+  const { redirect, error } = Route.useSearch();
+  const { authMethods } = Route.useRouteContext();
   return (
     <Card>
       <CardHeader>
@@ -30,7 +35,18 @@ function SignIn() {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
+        {error !== undefined && (
+          <p className="text-destructive text-sm" role="alert">
+            {googleSignInErrorMessage(error)}
+          </p>
+        )}
+        {authMethods.google ? (
+          <GoogleSignIn callbackURL={redirect ?? signedInHome} />
+        ) : null}
         <SignInForm redirect={redirect} />
+        <Link className="text-sm underline" to="/forgot-password">
+          {m.auth_forgot_password_link()}
+        </Link>
         <p className="text-muted-foreground text-sm">
           {m.auth_sign_in_no_account()}{" "}
           <Link className="text-foreground underline" to="/sign-up">

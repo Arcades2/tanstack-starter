@@ -1,9 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import * as v from "valibot";
 import { SignInForm } from "@/components/sign-in-form";
-import { signInSearchSchema } from "@/domain/auth/schemas";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
+
+// The page to return to after signing in: a path of this app only, never
+// another site ("//evil.test", "/\evil.test"). Anything else is dropped.
+const signInSearchSchema = v.object({
+  redirect: v.fallback(
+    v.optional(v.pipe(v.string(), v.regex(/^\/(?![/\\])/))),
+    undefined,
+  ),
+});
 
 export const Route = createFileRoute("/_public/_auth/sign-in")({
   validateSearch: signInSearchSchema,

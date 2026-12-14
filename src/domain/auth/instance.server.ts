@@ -9,7 +9,7 @@ import * as schema from "@/platform/db/schema/auth";
 import { env } from "@/platform/env.server";
 import { log, redactEmails } from "@/platform/logger.server";
 import { sendEmail } from "@/platform/mailer.server";
-import { passwordMinLength } from "./schemas";
+import { passwordMinLength } from "./rules";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),

@@ -10,8 +10,8 @@
   `./service.server`), any reader, use cases and `middleware/`, never another
   feature's service.
 - Only `domain/auth/api.ts` imports `domain/auth/client.ts`, as `./client`.
-  It also imports `./instance.server`, `./errors` and `./schemas`: auth's
-  files beyond the fixed names (ADR 0003).
+  It also imports `./instance.server` and `./errors`: auth's files beyond
+  the fixed names (ADR 0003), with `rules.ts`.
 
 Why: writes on two features go through one use case, so they run in one
 transaction and the composition has one home.

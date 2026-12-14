@@ -3,11 +3,23 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
 import { signedInHome, signInMutationOptions } from "@/domain/auth/api";
-import { signInSchema } from "@/domain/auth/schemas";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
 import { FormTextField } from "./form-text-field";
+
+// The form's own schema: its output is what signInMutationOptions takes.
+const signInSchema = v.object({
+  email: v.pipe(
+    v.string(),
+    v.trim(),
+    v.email(() => m.auth_email_invalid()),
+  ),
+  password: v.pipe(
+    v.string(),
+    v.nonEmpty(() => m.auth_password_required()),
+  ),
+});
 
 // `redirect` is the page the user was sent away from, already checked to be
 // a path of this app.

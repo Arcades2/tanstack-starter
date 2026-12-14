@@ -5,11 +5,9 @@ import {
 } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import type * as v from "valibot";
 import { authClient } from "./client";
 import { type AuthClientError, authAppError } from "./errors";
 import { auth } from "./instance.server";
-import type { signInSchema, signUpSchema } from "./schemas";
 
 // Every query of the feature starts with it: signing in or out resets them
 // all.
@@ -29,9 +27,14 @@ export const sessionQueryOptions = queryOptions({
   queryFn: () => getSessionFn(),
 });
 
+// What the forms hand over: the output of their schema, already trimmed.
+// better-auth validates it again on the server, with its own rules.
+type SignUpInput = { name: string; email: string; password: string };
+type SignInInput = { email: string; password: string };
+
 export const signUpMutationOptions = mutationOptions({
   mutationKey: [...authQueryKey, "sign-up"],
-  mutationFn: async (input: v.InferOutput<typeof signUpSchema>) =>
+  mutationFn: async (input: SignUpInput) =>
     unwrap(
       await authClient.signUp.email({ ...input, callbackURL: signedInHome }),
     ),
@@ -42,7 +45,7 @@ export const signInMutationOptions = mutationOptions({
   onSettled: forgetSession,
   // callbackURL is where the link of the new verification email leads, when
   // the address is not verified yet.
-  mutationFn: async (input: v.InferOutput<typeof signInSchema>) =>
+  mutationFn: async (input: SignInInput) =>
     unwrap(
       await authClient.signIn.email({ ...input, callbackURL: signedInHome }),
     ),

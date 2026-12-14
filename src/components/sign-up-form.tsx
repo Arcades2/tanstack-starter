@@ -3,11 +3,32 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
 import { signUpMutationOptions } from "@/domain/auth/api";
-import { signUpSchema } from "@/domain/auth/schemas";
+import { passwordMinLength } from "@/domain/auth/rules";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
 import { FormTextField } from "./form-text-field";
+
+// The form's own schema: its input is what the fields hold, its output what
+// signUpMutationOptions takes.
+const signUpSchema = v.object({
+  name: v.pipe(
+    v.string(),
+    v.trim(),
+    v.nonEmpty(() => m.auth_name_required()),
+  ),
+  email: v.pipe(
+    v.string(),
+    v.trim(),
+    v.email(() => m.auth_email_invalid()),
+  ),
+  password: v.pipe(
+    v.string(),
+    v.minLength(passwordMinLength, () =>
+      m.auth_password_too_short({ min: passwordMinLength }),
+    ),
+  ),
+});
 
 export function SignUpForm() {
   const navigate = useNavigate();

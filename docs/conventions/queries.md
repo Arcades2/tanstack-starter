@@ -102,8 +102,9 @@ const { data: posts } = useSuspenseQuery(postQueries.listPublished());
 
 ## A read the loader does not await sits in a `<QueryBoundary>`
 
-When a route only starts a read (`queryClient.query()` without `await`, its
-error left to the component, or no preload at all), the
+When a route only starts a read
+(`void queryClient.query(entry).catch(() => undefined)`, or no preload at
+all), the
 component that reads it sits in `<QueryBoundary>`
 (`src/components/query-boundary.tsx`): it shows a `fallback` while the data
 loads and, if the read fails, the error and a retry in the component's

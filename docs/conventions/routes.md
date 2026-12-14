@@ -131,7 +131,9 @@ A route declares itself, reads its params and mounts Smart components. Its
 loader fills the cache with the `<feature>Queries` entries those components
 read: an awaited `queryClient.query({ ...entry, staleTime: "static" })` for
 what the page cannot render without (a missing post must be the 404 before
-anything renders), the same call without `await` for what can arrive later, whose component sits in a `<QueryBoundary>`. The component
+anything renders), `void queryClient.query(entry).catch(() => undefined)` for what can arrive
+later (the old `prefetchQuery`: no `await`, no `staleTime: "static"`, its
+error swallowed and shown by the component), whose component sits in a `<QueryBoundary>`. The component
 reads the data itself with `useSuspenseQuery`, never from the route.
 
 Why: the server renders the page with its data, and the component stays

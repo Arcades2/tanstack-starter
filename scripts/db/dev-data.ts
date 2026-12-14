@@ -6,38 +6,6 @@ import { draftPost, publishPost } from "@/domain/posts/service.server";
 import { db } from "@/platform/db/client.server";
 import { user } from "@/platform/db/schema/auth";
 
-// The account to sign in with locally. Development only: scripts/db/seed.ts
-// refuses any database outside compose.
-const devAdmin = {
-  name: "Ada Admin",
-  email: "admin@example.com",
-  password: "admin password",
-};
-
-// Made-up users, the same on every run (drizzle-seed is deterministic), so
-// the administration has a list to page through. They have no password.
-const userCount = 45;
-
-// The Example's posts, by the admin: published ones for /posts, and a draft
-// only the admin reads.
-const devPosts = [
-  {
-    title: "Notes on the Analytical Engine",
-    body: "The engine weaves algebraic patterns as the Jacquard loom weaves flowers and leaves.\n\nNote G describes how it would compute Bernoulli numbers.",
-    published: true,
-  },
-  {
-    title: "Welcome to the blog",
-    body: "This post is published: anyone can read it at /posts.\n\nSign in as the admin to write, publish or delete posts from My posts.",
-    published: true,
-  },
-  {
-    title: "An unfinished draft",
-    body: "Only its author reads a draft, until it is published.",
-    published: false,
-  },
-];
-
 export async function seedDevData() {
   const [existing] = await db.select({ id: user.id }).from(user).limit(1);
   if (existing) {
@@ -85,3 +53,35 @@ export async function seedDevData() {
   }));
   return devAdmin;
 }
+
+// The account to sign in with locally. Development only: scripts/db/seed.ts
+// refuses any database outside compose.
+const devAdmin = {
+  name: "Ada Admin",
+  email: "admin@example.com",
+  password: "admin password",
+};
+
+// Made-up users, the same on every run (drizzle-seed is deterministic), so
+// the administration has a list to page through. They have no password.
+const userCount = 45;
+
+// The Example's posts, by the admin: published ones for /posts, and a draft
+// only the admin reads.
+const devPosts = [
+  {
+    title: "Notes on the Analytical Engine",
+    body: "The engine weaves algebraic patterns as the Jacquard loom weaves flowers and leaves.\n\nNote G describes how it would compute Bernoulli numbers.",
+    published: true,
+  },
+  {
+    title: "Welcome to the blog",
+    body: "This post is published: anyone can read it at /posts.\n\nSign in as the admin to write, publish or delete posts from My posts.",
+    published: true,
+  },
+  {
+    title: "An unfinished draft",
+    body: "Only its author reads a draft, until it is published.",
+    published: false,
+  },
+];

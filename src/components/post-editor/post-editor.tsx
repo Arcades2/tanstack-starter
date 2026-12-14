@@ -6,8 +6,6 @@ import { postQueries } from "@/domain/posts/queries";
 import { m } from "@/paraglide/messages";
 import { PostForm } from "./post-form";
 
-const emptyPost = { title: "", body: "" };
-
 // Writes a new draft, then lists the author's posts, where it shows.
 export function PostDraftEditor() {
   const navigate = useNavigate();
@@ -41,3 +39,5 @@ export function PostEditor({ postId }: PostEditorProps) {
     />
   );
 }
+
+const emptyPost = { title: "", body: "" };

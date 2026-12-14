@@ -8,27 +8,6 @@ import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-// The form's own schema: its input is what the fields hold, its output what
-// authMutations.signUp() takes.
-const signUpSchema = v.object({
-  name: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty(() => m.auth_name_required()),
-  ),
-  email: v.pipe(
-    v.string(),
-    v.trim(),
-    v.email(() => m.auth_email_invalid()),
-  ),
-  password: v.pipe(
-    v.string(),
-    v.minLength(passwordMinLength, () =>
-      m.auth_password_too_short({ min: passwordMinLength }),
-    ),
-  ),
-});
-
 export function SignUpForm() {
   const navigate = useNavigate();
   const signUp = useMutation(authMutations.signUp());
@@ -77,3 +56,24 @@ export function SignUpForm() {
     </form.AppForm>
   );
 }
+
+// The form's own schema: its input is what the fields hold, its output what
+// authMutations.signUp() takes.
+const signUpSchema = v.object({
+  name: v.pipe(
+    v.string(),
+    v.trim(),
+    v.nonEmpty(() => m.auth_name_required()),
+  ),
+  email: v.pipe(
+    v.string(),
+    v.trim(),
+    v.email(() => m.auth_email_invalid()),
+  ),
+  password: v.pipe(
+    v.string(),
+    v.minLength(passwordMinLength, () =>
+      m.auth_password_too_short({ min: passwordMinLength }),
+    ),
+  ),
+});

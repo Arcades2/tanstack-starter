@@ -8,22 +8,6 @@ import {
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-const postFormSchema = v.object({
-  title: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty(() => m.posts_title_required()),
-    v.maxLength(postTitleMaxLength, () =>
-      m.posts_title_too_long({ max: postTitleMaxLength }),
-    ),
-  ),
-  body: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty(() => m.posts_body_required()),
-  ),
-});
-
 export type PostFormProps = {
   initial: PostContentInput;
   submitLabel: string;
@@ -62,3 +46,19 @@ export function PostForm({ initial, submitLabel, onSubmit }: PostFormProps) {
     </form.AppForm>
   );
 }
+
+const postFormSchema = v.object({
+  title: v.pipe(
+    v.string(),
+    v.trim(),
+    v.nonEmpty(() => m.posts_title_required()),
+    v.maxLength(postTitleMaxLength, () =>
+      m.posts_title_too_long({ max: postTitleMaxLength }),
+    ),
+  ),
+  body: v.pipe(
+    v.string(),
+    v.trim(),
+    v.nonEmpty(() => m.posts_body_required()),
+  ),
+});

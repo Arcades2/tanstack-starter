@@ -4,18 +4,6 @@ import type { Db, Tx } from "@/platform/db/database.server";
 import { user } from "@/platform/db/schema/auth";
 import { post } from "@/platform/db/schema/posts";
 
-// What a reader sees of a post: the post and its author's name.
-const postWithAuthor = {
-  id: post.id,
-  authorId: post.authorId,
-  authorName: user.name,
-  title: post.title,
-  body: post.body,
-  createdAt: post.createdAt,
-  updatedAt: post.updatedAt,
-  publishedAt: post.publishedAt,
-};
-
 // The published posts, newest first.
 export function listPublishedPosts(executor: Db | Tx) {
   return executor
@@ -76,3 +64,15 @@ export async function getAuthoredPost(
     .where(and(eq(post.id, id), eq(post.authorId, authorId)));
   return found ?? null;
 }
+
+// What a reader sees of a post: the post and its author's name.
+const postWithAuthor = {
+  id: post.id,
+  authorId: post.authorId,
+  authorName: user.name,
+  title: post.title,
+  body: post.body,
+  createdAt: post.createdAt,
+  updatedAt: post.updatedAt,
+  publishedAt: post.publishedAt,
+};

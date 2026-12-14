@@ -6,14 +6,6 @@ import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-const forgotPasswordSchema = v.object({
-  email: v.pipe(
-    v.string(),
-    v.trim(),
-    v.email(() => m.auth_email_invalid()),
-  ),
-});
-
 // Asks for the reset password email, then says it is sent in place of the
 // form, without telling whether the address has an account.
 export function ForgotPasswordForm() {
@@ -50,3 +42,11 @@ export function ForgotPasswordForm() {
     </form.AppForm>
   );
 }
+
+const forgotPasswordSchema = v.object({
+  email: v.pipe(
+    v.string(),
+    v.trim(),
+    v.email(() => m.auth_email_invalid()),
+  ),
+});

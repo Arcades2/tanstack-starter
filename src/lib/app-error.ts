@@ -2,31 +2,6 @@ import { createSerializationAdapter } from "@tanstack/react-router";
 import { m } from "@/paraglide/messages";
 import type { Locale } from "@/paraglide/runtime";
 
-// The codes the Core reacts to: each one has its own status and its own
-// behavior in the UI. Their message is `ui_error_<code>`.
-const genericStatuses = {
-  UNAUTHENTICATED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  VALIDATION: 422,
-  INTERNAL: 500,
-} as const;
-
-type GenericCode = keyof typeof genericStatuses;
-
-// A business code names what happened (`posts_error_closed`): it is the key
-// of its message, so it exists only once its message does, in every locale.
-// Its message takes no parameter.
-type BusinessCode = {
-  [Key in keyof typeof m]: Key extends `ui_error_${string}`
-    ? never
-    : Key extends `${string}_error_${string}`
-      ? (typeof m)[Key] extends () => string
-        ? Key
-        : never
-      : never;
-}[keyof typeof m];
-
 export type AppErrorCode = GenericCode | BusinessCode;
 
 // A business rule refused the action: the request was valid, the state of
@@ -82,3 +57,28 @@ export function errorMessage(error: unknown, locale?: Locale): string {
     : code;
   return m[key]({}, { locale });
 }
+
+// The codes the Core reacts to: each one has its own status and its own
+// behavior in the UI. Their message is `ui_error_<code>`.
+const genericStatuses = {
+  UNAUTHENTICATED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  VALIDATION: 422,
+  INTERNAL: 500,
+} as const;
+
+type GenericCode = keyof typeof genericStatuses;
+
+// A business code names what happened (`posts_error_closed`): it is the key
+// of its message, so it exists only once its message does, in every locale.
+// Its message takes no parameter.
+type BusinessCode = {
+  [Key in keyof typeof m]: Key extends `ui_error_${string}`
+    ? never
+    : Key extends `${string}_error_${string}`
+      ? (typeof m)[Key] extends () => string
+        ? Key
+        : never
+      : never;
+}[keyof typeof m];

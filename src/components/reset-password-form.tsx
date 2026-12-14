@@ -9,15 +9,6 @@ import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-const resetPasswordSchema = v.object({
-  newPassword: v.pipe(
-    v.string(),
-    v.minLength(passwordMinLength, () =>
-      m.auth_password_too_short({ min: passwordMinLength }),
-    ),
-  ),
-});
-
 export type ResetPasswordFormProps = { token: string };
 
 // Sets the new password with the token of the reset password email, then
@@ -58,3 +49,12 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     </form.AppForm>
   );
 }
+
+const resetPasswordSchema = v.object({
+  newPassword: v.pipe(
+    v.string(),
+    v.minLength(passwordMinLength, () =>
+      m.auth_password_too_short({ min: passwordMinLength }),
+    ),
+  ),
+});

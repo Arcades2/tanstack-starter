@@ -2,29 +2,6 @@ import { type DestinationStream, type LevelWithSilent, pino } from "pino";
 import { env } from "./env.server";
 import { getRequestContext } from "./request-context.server";
 
-// "<feature>.<what happened, past tense>": "comments.comment_added".
-type LogEvent = `${string}.${string}`;
-type LogFields = Record<string, unknown>;
-
-// A safety net: the Invariant is to log ids only, never what a user typed.
-const sensitiveKeys = [
-  "password",
-  "token",
-  "secret",
-  "authorization",
-  "cookie",
-  "email",
-];
-const redactPaths = [
-  ...sensitiveKeys,
-  ...sensitiveKeys.map((key) => `*.${key}`),
-  "headers.*",
-];
-
-// For text a library writes, which redact cannot reach: better-auth logs
-// sentences with the user's address in them.
-const emailPattern = /[^\s@,;:<>()"']+@[^\s@,;:<>()"']+\.[^\s@,;:<>()"']+/g;
-
 export function redactEmails(text: string): string {
   return text.replace(emailPattern, "[redacted]");
 }
@@ -75,7 +52,30 @@ async function stdout(): Promise<DestinationStream> {
   return pino.destination({ sync: true });
 }
 
+// A safety net: the Invariant is to log ids only, never what a user typed.
+const sensitiveKeys = [
+  "password",
+  "token",
+  "secret",
+  "authorization",
+  "cookie",
+  "email",
+];
+const redactPaths = [
+  ...sensitiveKeys,
+  ...sensitiveKeys.map((key) => `*.${key}`),
+  "headers.*",
+];
+
+// For text a library writes, which redact cannot reach: better-auth logs
+// sentences with the user's address in them.
+const emailPattern = /[^\s@,;:<>()"']+@[^\s@,;:<>()"']+\.[^\s@,;:<>()"']+/g;
+
 export const log = createLog({
   destination: await stdout(),
   level: env.LOG_LEVEL,
 });
+
+// "<feature>.<what happened, past tense>": "comments.comment_added".
+type LogEvent = `${string}.${string}`;
+type LogFields = Record<string, unknown>;

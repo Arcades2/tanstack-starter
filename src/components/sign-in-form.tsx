@@ -55,7 +55,6 @@ export function SignInForm({ redirect }: SignInFormProps) {
   );
 }
 
-// globalement plutot mettre en bas les choses secondaires par rapport au fichier en cours. Ici c'est SignInForm que l'on veut voir en premier par exemple et non le schema. La règle est applicable ailleurs
 // The form's own schema: its output is what authMutations.signIn() takes.
 const signInSchema = v.object({
   email: v.pipe(

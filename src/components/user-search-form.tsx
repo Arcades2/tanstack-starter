@@ -5,10 +5,6 @@ import * as v from "valibot";
 import { useAppForm } from "@/components/app-form";
 import { m } from "@/paraglide/messages";
 
-const userSearchSchema = v.object({
-  search: v.pipe(v.string(), v.trim()),
-});
-
 export type UserSearchFormProps = { search: string };
 
 // Filters the administration's list by email, from its first page.
@@ -45,3 +41,7 @@ export function UserSearchForm({ search }: UserSearchFormProps) {
     </search>
   );
 }
+
+const userSearchSchema = v.object({
+  search: v.pipe(v.string(), v.trim()),
+});

@@ -1,10 +1,5 @@
 import { getLocale, type Locale } from "@/paraglide/runtime";
 
-const dateStyles = {
-  short: { dateStyle: "short" },
-  long: { dateStyle: "long" },
-} satisfies Record<string, Intl.DateTimeFormatOptions>;
-
 export type DateStyle = keyof typeof dateStyles;
 
 export function formatDate(
@@ -68,3 +63,8 @@ export function formatLanguageName(locale: Locale): string {
     new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
   return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 }
+
+const dateStyles = {
+  short: { dateStyle: "short" },
+  long: { dateStyle: "long" },
+} satisfies Record<string, Intl.DateTimeFormatOptions>;

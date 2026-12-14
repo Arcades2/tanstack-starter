@@ -8,21 +8,6 @@ import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-const passwordChangeSchema = v.object({
-  currentPassword: v.pipe(
-    v.string(),
-    v.nonEmpty(() => m.auth_password_required()),
-  ),
-  newPassword: v.pipe(
-    v.string(),
-    v.minLength(passwordMinLength, () =>
-      m.auth_password_too_short({ min: passwordMinLength }),
-    ),
-  ),
-});
-
-const emptyPasswords = { currentPassword: "", newPassword: "" };
-
 // Changes the password; every other device is signed out.
 export function PasswordChangeForm() {
   const changePassword = useMutation(authMutations.changePassword());
@@ -66,3 +51,18 @@ export function PasswordChangeForm() {
     </form.AppForm>
   );
 }
+
+const passwordChangeSchema = v.object({
+  currentPassword: v.pipe(
+    v.string(),
+    v.nonEmpty(() => m.auth_password_required()),
+  ),
+  newPassword: v.pipe(
+    v.string(),
+    v.minLength(passwordMinLength, () =>
+      m.auth_password_too_short({ min: passwordMinLength }),
+    ),
+  ),
+});
+
+const emptyPasswords = { currentPassword: "", newPassword: "" };

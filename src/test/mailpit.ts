@@ -1,9 +1,5 @@
 import { bypass } from "msw";
 
-// biome-ignore lint/style/noProcessEnv: where the compose runs Mailpit, read by tests only.
-const mailpitUrl = process.env.MAILPIT_URL ?? "http://mailpit:8025";
-const timeoutMs = 5000;
-
 export type MailpitMessage = {
   Subject: string;
   From: { Name: string; Address: string };
@@ -46,3 +42,8 @@ async function getJson<T>(path: string): Promise<T> {
   }
   return response.json() as Promise<T>;
 }
+
+// biome-ignore lint/style/noProcessEnv: where the compose runs Mailpit, read by tests only.
+const mailpitUrl = process.env.MAILPIT_URL ?? "http://mailpit:8025";
+
+const timeoutMs = 5000;

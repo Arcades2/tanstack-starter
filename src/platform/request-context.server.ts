@@ -1,14 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-// What every log line of a request carries: ids only, never user input.
-type RequestUser = {
-  userId: string;
-  impersonatorId?: string;
-};
-type RequestContext = { requestId: string } & Partial<RequestUser>;
-
-const storage = new AsyncLocalStorage<RequestContext>();
-
 export function runWithRequestContext<T>(
   context: RequestContext,
   fn: () => T,
@@ -28,3 +19,13 @@ export function setRequestUser(user: RequestUser) {
 export function getRequestContext(): RequestContext | undefined {
   return storage.getStore();
 }
+
+// What every log line of a request carries: ids only, never user input.
+type RequestUser = {
+  userId: string;
+  impersonatorId?: string;
+};
+
+type RequestContext = { requestId: string } & Partial<RequestUser>;
+
+const storage = new AsyncLocalStorage<RequestContext>();

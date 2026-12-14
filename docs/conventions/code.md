@@ -36,3 +36,32 @@ type VersionSource = { file: string; pattern: RegExp };
 ```
 
 Check: `useConsistentTypeDefinitions` (`style: "type"`) in `biome.jsonc`.
+
+## A file reads top-down: what it exports first
+
+A file opens on what it exists for, its exports, and keeps below them what
+serves them: schemas, constants, private types and helpers. Two exceptions
+stay above: a component's `<Component>Props` type, right above the
+component, and a `const` read while the module loads (a route's
+`validateSearch` schema, the logger's redact paths), right above the first
+statement that reads it.
+
+Why: the reader meets the component or the function they came for, not its
+plumbing. A `const` read at load time below its reader throws "Cannot access
+before initialization".
+
+```tsx
+// ❌ src/components/sign-in-form.tsx
+const signInSchema = v.object({ … });
+
+export function SignInForm({ redirect }: SignInFormProps) { … }
+
+// ✅
+export function SignInForm({ redirect }: SignInFormProps) { … }
+
+// The form's own schema: its output is what authMutations.signIn() takes.
+const signInSchema = v.object({ … });
+```
+
+No tool checks the order; `tsc` catches a `const` read at load time only when
+the module reads it directly, so run the tests after moving one.

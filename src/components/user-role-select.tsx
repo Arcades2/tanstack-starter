@@ -17,11 +17,6 @@ import {
   SelectValue,
 } from "@/ui/select";
 
-const roleLabels = {
-  user: m.auth_role_user,
-  admin: m.auth_role_admin,
-} satisfies Record<Role, () => string>;
-
 export type UserRoleSelectProps = {
   user: AdminUser;
   disabled: boolean;
@@ -69,3 +64,8 @@ export function UserRoleSelect({ user, disabled }: UserRoleSelectProps) {
     </Select>
   );
 }
+
+const roleLabels = {
+  user: m.auth_role_user,
+  admin: m.auth_role_admin,
+} satisfies Record<Role, () => string>;

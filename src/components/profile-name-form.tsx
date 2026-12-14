@@ -8,14 +8,6 @@ import { authQueries } from "@/domain/auth/queries";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-const profileNameSchema = v.object({
-  name: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty(() => m.auth_name_required()),
-  ),
-});
-
 // The user's name, as the app shows it, and the form to change it.
 export function ProfileNameForm() {
   const { data: session } = useSuspenseQuery(authQueries.session());
@@ -49,3 +41,11 @@ export function ProfileNameForm() {
     </form.AppForm>
   );
 }
+
+const profileNameSchema = v.object({
+  name: v.pipe(
+    v.string(),
+    v.trim(),
+    v.nonEmpty(() => m.auth_name_required()),
+  ),
+});

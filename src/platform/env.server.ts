@@ -59,6 +59,11 @@ export const env = createEnv({
       ),
       "true",
     ),
+    // Turn on "Continue with Google" when both are set: an OAuth client of
+    // the Google Cloud console, whose redirect URI is
+    // <SITE_URL>/api/auth/callback/google.
+    GOOGLE_CLIENT_ID: v.optional(v.string()),
+    GOOGLE_CLIENT_SECRET: v.optional(v.string()),
   },
   runtimeEnvStrict: {
     NETLIFY_CONTEXT: process.env.NETLIFY_CONTEXT,
@@ -71,6 +76,8 @@ export const env = createEnv({
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     SITE_URL: process.env.SITE_URL,
     AUTH_SIGN_UP: process.env.AUTH_SIGN_UP,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
   },
   emptyStringAsUndefined: true,
 });

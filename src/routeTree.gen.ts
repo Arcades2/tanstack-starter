@@ -17,6 +17,8 @@ import { Route as ProtectedProfileRouteImport } from './routes/_protected/profil
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicAuthRouteImport } from './routes/_public/_auth'
 import { Route as PublicAuthCheckEmailRouteImport } from './routes/_public/_auth/check-email'
+import { Route as PublicAuthForgotPasswordRouteImport } from './routes/_public/_auth/forgot-password'
+import { Route as PublicAuthResetPasswordRouteImport } from './routes/_public/_auth/reset-password'
 import { Route as PublicAuthSignInRouteImport } from './routes/_public/_auth/sign-in'
 import { Route as PublicAuthSignUpRouteImport } from './routes/_public/_auth/sign-up'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -58,6 +60,17 @@ const PublicAuthCheckEmailRoute = PublicAuthCheckEmailRouteImport.update({
   path: '/check-email',
   getParentRoute: () => PublicAuthRoute,
 } as any)
+const PublicAuthForgotPasswordRoute =
+  PublicAuthForgotPasswordRouteImport.update({
+    id: '/forgot-password',
+    path: '/forgot-password',
+    getParentRoute: () => PublicAuthRoute,
+  } as any)
+const PublicAuthResetPasswordRoute = PublicAuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => PublicAuthRoute,
+} as any)
 const PublicAuthSignInRoute = PublicAuthSignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
@@ -80,6 +93,8 @@ export interface FileRoutesByFullPath {
   '/home': typeof ProtectedHomeRoute
   '/profile': typeof ProtectedProfileRoute
   '/check-email': typeof PublicAuthCheckEmailRoute
+  '/forgot-password': typeof PublicAuthForgotPasswordRoute
+  '/reset-password': typeof PublicAuthResetPasswordRoute
   '/sign-in': typeof PublicAuthSignInRoute
   '/sign-up': typeof PublicAuthSignUpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -90,6 +105,8 @@ export interface FileRoutesByTo {
   '/home': typeof ProtectedHomeRoute
   '/profile': typeof ProtectedProfileRoute
   '/check-email': typeof PublicAuthCheckEmailRoute
+  '/forgot-password': typeof PublicAuthForgotPasswordRoute
+  '/reset-password': typeof PublicAuthResetPasswordRoute
   '/sign-in': typeof PublicAuthSignInRoute
   '/sign-up': typeof PublicAuthSignUpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -104,6 +121,8 @@ export interface FileRoutesById {
   '/_public/_auth': typeof PublicAuthRouteWithChildren
   '/_public/': typeof PublicIndexRoute
   '/_public/_auth/check-email': typeof PublicAuthCheckEmailRoute
+  '/_public/_auth/forgot-password': typeof PublicAuthForgotPasswordRoute
+  '/_public/_auth/reset-password': typeof PublicAuthResetPasswordRoute
   '/_public/_auth/sign-in': typeof PublicAuthSignInRoute
   '/_public/_auth/sign-up': typeof PublicAuthSignUpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -116,6 +135,8 @@ export interface FileRouteTypes {
     | '/home'
     | '/profile'
     | '/check-email'
+    | '/forgot-password'
+    | '/reset-password'
     | '/sign-in'
     | '/sign-up'
     | '/api/auth/$'
@@ -126,6 +147,8 @@ export interface FileRouteTypes {
     | '/home'
     | '/profile'
     | '/check-email'
+    | '/forgot-password'
+    | '/reset-password'
     | '/sign-in'
     | '/sign-up'
     | '/api/auth/$'
@@ -139,6 +162,8 @@ export interface FileRouteTypes {
     | '/_public/_auth'
     | '/_public/'
     | '/_public/_auth/check-email'
+    | '/_public/_auth/forgot-password'
+    | '/_public/_auth/reset-password'
     | '/_public/_auth/sign-in'
     | '/_public/_auth/sign-up'
     | '/api/auth/$'
@@ -208,6 +233,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicAuthCheckEmailRouteImport
       parentRoute: typeof PublicAuthRoute
     }
+    '/_public/_auth/forgot-password': {
+      id: '/_public/_auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof PublicAuthForgotPasswordRouteImport
+      parentRoute: typeof PublicAuthRoute
+    }
+    '/_public/_auth/reset-password': {
+      id: '/_public/_auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof PublicAuthResetPasswordRouteImport
+      parentRoute: typeof PublicAuthRoute
+    }
     '/_public/_auth/sign-in': {
       id: '/_public/_auth/sign-in'
       path: '/sign-in'
@@ -250,12 +289,16 @@ const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
 
 interface PublicAuthRouteChildren {
   PublicAuthCheckEmailRoute: typeof PublicAuthCheckEmailRoute
+  PublicAuthForgotPasswordRoute: typeof PublicAuthForgotPasswordRoute
+  PublicAuthResetPasswordRoute: typeof PublicAuthResetPasswordRoute
   PublicAuthSignInRoute: typeof PublicAuthSignInRoute
   PublicAuthSignUpRoute: typeof PublicAuthSignUpRoute
 }
 
 const PublicAuthRouteChildren: PublicAuthRouteChildren = {
   PublicAuthCheckEmailRoute: PublicAuthCheckEmailRoute,
+  PublicAuthForgotPasswordRoute: PublicAuthForgotPasswordRoute,
+  PublicAuthResetPasswordRoute: PublicAuthResetPasswordRoute,
   PublicAuthSignInRoute: PublicAuthSignInRoute,
   PublicAuthSignUpRoute: PublicAuthSignUpRoute,
 }

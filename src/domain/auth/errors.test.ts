@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { AppError } from "@/lib/app-error";
-import { authAppError } from "./errors";
+import { authAppError, socialSignInAppError } from "./errors";
 
 describe("authAppError", () => {
   test.each([
@@ -11,6 +11,7 @@ describe("authAppError", () => {
     [401, "UNAUTHORIZED", "UNAUTHENTICATED"],
     [400, "INVALID_EMAIL", "VALIDATION"],
     [400, "PASSWORD_TOO_SHORT", "VALIDATION"],
+    [400, "INVALID_TOKEN", "auth_error_reset_link_invalid"],
   ])("maps a %i %s to %s", (status, code, expected) => {
     const error = authAppError({ status, code });
 
@@ -29,4 +30,25 @@ describe("authAppError", () => {
       authAppError({ status: 500, code: "FAILED_TO_CREATE_USER" }).code,
     ).toBe("INTERNAL");
   });
+});
+
+describe("socialSignInAppError", () => {
+  test("maps a closed sign-up to sign-up closed", () => {
+    expect(socialSignInAppError("signup_disabled").code).toBe(
+      "auth_error_sign_up_closed",
+    );
+  });
+
+  test("maps an unverified account with the address to not linked", () => {
+    expect(socialSignInAppError("unable_to_link_account").code).toBe(
+      "auth_error_google_not_linked",
+    );
+  });
+
+  test.each(["access_denied", "state_not_found"])(
+    "maps %s to Google failed",
+    (code) => {
+      expect(socialSignInAppError(code).code).toBe("auth_error_google_failed");
+    },
+  );
 });

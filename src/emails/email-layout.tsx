@@ -48,3 +48,17 @@ const footer = {
   fontSize: "12px",
   marginTop: "32px",
 };
+
+// The call to action of a template, and its small print.
+export const emailButton = {
+  backgroundColor: "#171717",
+  borderRadius: "6px",
+  color: "#ffffff",
+  fontSize: "14px",
+  padding: "10px 16px",
+};
+
+export const emailMuted = {
+  color: "#71717a",
+  fontSize: "13px",
+};

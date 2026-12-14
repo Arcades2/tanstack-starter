@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { findEmail, uniqueAddress } from "@/test/mailpit";
-import { accountPassword, signIn, useOwnClientAddress } from "./accounts";
+import {
+  accountPassword,
+  createAccount,
+  signIn,
+  useOwnClientAddress,
+} from "./accounts";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 
@@ -71,4 +76,43 @@ test("the sign-up form shows what is wrong on each field", async ({ page }) => {
   await expect(page.getByText("Enter your name.")).toBeVisible();
   await expect(page.getByText("Enter a valid email address.")).toBeVisible();
   await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
+});
+
+test("a user who forgot their password resets it through the email", async ({
+  page,
+}) => {
+  const user = await createAccount();
+  const newPassword = "a brand new password";
+
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByRole("button", { name: "Send the link" }).click();
+  await expect(
+    page.getByText("If an account uses this address, we sent it a link"),
+  ).toBeVisible();
+
+  const reset = await findEmail(user.email);
+  expect(reset.Subject).toBe("Reset your password");
+  const link = reset.Text.match(/https?:\/\/\S+reset-password\/\S+/)?.[0];
+  expect(link).toBeDefined();
+
+  await page.goto(link ?? "");
+  await page.getByLabel("New password").fill(newPassword);
+  await page.getByRole("button", { name: "Save the password" }).click();
+
+  await expect(page).toHaveURL("/sign-in");
+  await expect(page.getByText("Your password is changed.")).toBeVisible();
+
+  // The link is single use.
+  await page.goto(link ?? "");
+  await expect(
+    page.getByText("This link is invalid or has expired."),
+  ).toBeVisible();
+
+  await page.goto("/sign-in");
+  await signIn(page, user.email, accountPassword);
+  await expect(page.getByText("Wrong email or password.")).toBeVisible();
+  await signIn(page, user.email, newPassword);
+  await expect(page).toHaveURL("/home");
 });

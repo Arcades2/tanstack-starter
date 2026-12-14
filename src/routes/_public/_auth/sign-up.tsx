@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { SignUpForm } from "@/components/sign-up-form";
+import { signedInHome } from "@/domain/auth/api";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
@@ -10,6 +12,7 @@ export const Route = createFileRoute("/_public/_auth/sign-up")({
 });
 
 function SignUp() {
+  const { authMethods } = Route.useRouteContext();
   return (
     <Card>
       <CardHeader>
@@ -18,6 +21,9 @@ function SignUp() {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
+        {authMethods.google ? (
+          <GoogleSignIn callbackURL={signedInHome} />
+        ) : null}
         <SignUpForm />
         <p className="text-muted-foreground text-sm">
           {m.auth_sign_up_has_account()}{" "}

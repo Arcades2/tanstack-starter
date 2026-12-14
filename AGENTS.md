@@ -59,6 +59,7 @@ Read the file of each zone you touch, before writing code there.
 - `docs/conventions/imports.md`: when adding a file to `src/` or an import from another folder of `src/`
 - `docs/conventions/logging.md`: when logging from server code
 - `docs/conventions/middleware.md`: when adding or changing a file in `src/middleware/`, or writing a mutation
+- `docs/conventions/mocks.md`: when mocking a third-party API, or adding a file in `src/mocks/`
 - `docs/conventions/permissions.md`: when gating an action or a UI element on who the user is
 - `docs/conventions/platform.md`: when reading configuration, changing the database schema or adding a file in `src/platform/`
 - `docs/conventions/queries.md`: when adding a query or a mutation to an `api.ts`

@@ -7,7 +7,7 @@
 dev server or at a deploy preview. One spec per critical journey.
 
 Why: the production build is what Netlify ships, and the dev server
-differs from it (on-demand compilation, dev-only code paths). The build sets
+differs from it (on-demand compilation, dev-only code paths). The compose sets
 `CONTEXT=dev`, the Netlify deploy context a local build stands for, since
 Netlify sets `CONTEXT` only on its own builds.
 
@@ -48,13 +48,16 @@ Check: `scripts/checks/versions.ts`, run by `make lint`.
 
 ## Never mock a module
 
-Inject the dependency instead: a fake `Mailer`, MSW `server.use(...)` for an
-HTTP API. The database is never mocked; integration tests run on Postgres.
+Inject the dependency instead: a fake `Mailer`, MSW `mockServer.use(...)`
+for an HTTP API (`docs/conventions/mocks.md`). The database is never mocked;
+integration tests run on Postgres.
 
 Why: a module mock tests the wiring the test wrote, not the code that ships.
 
 ```ts
-server.use(http.post(spamCheckUrl, () => HttpResponse.json({ spam: true })));
+mockServer.use(
+  http.post(spamCheckUrl, () => HttpResponse.json({ spam: true })),
+);
 ```
 
 Check: `tooling/biome/no-vi-mock.grit` (`vi.mock`, `vi.doMock`).

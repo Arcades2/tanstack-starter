@@ -11,6 +11,8 @@ const userSearchSchema = v.object({
 });
 
 // Filters the administration's list by email, from its first page.
+//
+// Avec le nouveau datatable on donnera la possibilité de mettre le state du tableau dans l'url ou bien non
 export function UserSearchForm({ search }: { search: string }) {
   const navigate = useNavigate();
   const form = useForm({

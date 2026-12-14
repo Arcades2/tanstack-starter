@@ -8,19 +8,6 @@ import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
 import { FormTextField } from "./form-text-field";
 
-// The form's own schema: its output is what signInMutationOptions takes.
-const signInSchema = v.object({
-  email: v.pipe(
-    v.string(),
-    v.trim(),
-    v.email(() => m.auth_email_invalid()),
-  ),
-  password: v.pipe(
-    v.string(),
-    v.nonEmpty(() => m.auth_password_required()),
-  ),
-});
-
 // `redirect` is the page the user was sent away from, already checked to be
 // a path of this app.
 export function SignInForm({ redirect }: { redirect: string | undefined }) {
@@ -39,6 +26,7 @@ export function SignInForm({ redirect }: { redirect: string | undefined }) {
       });
     },
   });
+  // il n'était pas prévu d'avoir un AppForm avec des field et formComponents ? il me semble qu'on avait parlé de ça mais ça n'est peut-être plus pertinent
   return (
     <form
       noValidate
@@ -75,3 +63,17 @@ export function SignInForm({ redirect }: { redirect: string | undefined }) {
     </form>
   );
 }
+
+// globalement plutot mettre en bas les choses secondaires par rapport au fichier en cours. Ici c'est SignInForm que l'on veut voir en premier par exemple et non le schema. La règle est applicable ailleurs
+// The form's own schema: its output is what signInMutationOptions takes.
+const signInSchema = v.object({
+  email: v.pipe(
+    v.string(),
+    v.trim(),
+    v.email(() => m.auth_email_invalid()),
+  ),
+  password: v.pipe(
+    v.string(),
+    v.nonEmpty(() => m.auth_password_required()),
+  ),
+});

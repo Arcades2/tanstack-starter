@@ -21,6 +21,8 @@ import { UserRoleSelect } from "./user-role-select";
 
 // The administration's users, a page at a time, each with their role, which
 // a user allowed to set roles can change, their own excepted.
+//
+// Il faut qu'on fasse un ticket pour parler des tableaux. Je veux qu'on intègre tanstack table et qu'on se fasse un component datatable très complet.
 export function UserList({ search }: { search: UsersSearch }) {
   const { data } = useQuery(usersQueryOptions(search));
   const { data: session } = useQuery(sessionQueryOptions);

@@ -3,10 +3,12 @@ import { AppError } from "@/lib/app-error";
 import type { Tx } from "@/platform/db/database.server";
 import { post } from "@/platform/db/schema/posts";
 
+// Ces types la ne devraient ils pas etre dérivés des types dans le schema de la db ?
 type PostContent = { title: string; body: string };
 type PostTarget = { postId: string };
 
 // Writes a new post by the author, as a draft.
+// Les fonctions de service et donc d'écirtures ne valident pas les data, alors que pour moi elles devraient. La on part du principe que le schema de validation dans la server fonction assure le coup mais je ne sais pas si on doit le voir comme ça. Par exemple si on l'utilise sur un endpoint api il faudra doubler la validation. Après si on valide la, le validator de la server fonction devient redondant. A discuter
 export async function draftPost(
   tx: Tx,
   authorId: string,

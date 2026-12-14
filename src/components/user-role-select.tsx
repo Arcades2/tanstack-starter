@@ -20,15 +20,15 @@ const roleLabels = {
   admin: m.auth_role_admin,
 } satisfies Record<Role, () => string>;
 
-// The role of a user in the administration's list, and the control that
-// changes it. The change signs them out everywhere.
-export function UserRoleSelect({
-  user,
-  disabled,
-}: {
+// pas de typing inline pour les components. on fait et exporte un type pour les props. Plus globalement on utilise toujours les types plutos que les interfaces (sauf pour étendre les interfaces d'autres librairies)
+export type UserRoleSelectProps = {
   user: AdminUser;
   disabled: boolean;
-}) {
+};
+
+// The role of a user in the administration's list, and the control that
+// changes it. The change signs them out everywhere.
+export function UserRoleSelect({ user, disabled }: UserRoleSelectProps) {
   const setRole = useMutation(setRoleMutationOptions);
   const items = roleNames.map((role) => ({
     value: role,

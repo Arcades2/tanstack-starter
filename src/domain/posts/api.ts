@@ -22,11 +22,25 @@ import {
 } from "./reader.server";
 import { deletePost, draftPost, editPost, publishPost } from "./service.server";
 
-// Every query of the feature starts with it: a mutation refreshes them all.
-export const postsQueryKey = ["posts"] as const;
+// trop de mélange ici
 
 // A rule the post editor's schema and the server functions' share.
+// Ceci devrait $etre dans un fichier consts spécifique à post. Cette constante devrait être aussi utilisée dans la définition du schema db pour la taille max de la colonne en db
 export const postTitleMaxLength = 120;
+
+// Ce fichier doit export postQueries et être renommé queries. Les mutations sous le même format dans un fichier mutations.
+// Les server fonctions dans un fichier rpc ?
+export const postQueries = {
+  all: () => ["posts"] as const,
+  listPublished: () =>
+    queryOptions({
+      queryKey: [...postQueries.all(), "published"],
+      queryFn: () => listPublishedPostsFn(),
+    }),
+};
+
+// Every query of the feature starts with it: a mutation refreshes them all.
+export const postsQueryKey = ["posts"] as const;
 
 // Public: anyone reads the published posts.
 export const listPublishedPostsFn = createServerFn().handler(() =>

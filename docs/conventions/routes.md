@@ -30,3 +30,31 @@ The router plugin rewrites `src/routeTree.gen.ts` on `make dev` and
 `make build`. Commit it with the route change, never edit it by hand.
 
 Why: the typecheck reads it, so a fresh clone must typecheck before any build.
+
+## Each page sets its title with `pageTitle`
+
+A page route sets `head: () => ({ meta: [{ title: pageTitle(...) }] })` with
+its own message, `<feature>_<page>_title`. The root route sets everything
+else (description, Open Graph, theme color, favicon) and the title of the
+home page, `siteConfig.name`.
+
+Why: every tab reads "<page> · <app>", and a Derived app renames itself in
+`src/lib/site-config.ts` and describes itself in `ui_meta_description`.
+Shared links carry the app's name and description, not the page's.
+
+```ts
+export const Route = createFileRoute("/_public/posts/")({
+  head: () => ({ meta: [{ title: pageTitle(m.posts_list_title()) }] }),
+  component: PostList,
+});
+```
+
+## Errors and missing pages render in the current layout
+
+Do not give a route its own `errorComponent` or `notFoundComponent`: the
+router's defaults render the ErrorView inside the layout that matched
+(`notFoundMode: 'fuzzy'`), and the root's `notFoundComponent` wraps a URL
+that matches no route in the public layout. See `errors.md`.
+
+Why: the user keeps the header and its way back, and every error page looks
+the same.

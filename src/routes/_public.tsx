@@ -1,19 +1,14 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { PublicFooter } from "@/components/public-footer";
-import { PublicHeader } from "@/components/public-header";
+import { PublicLayout } from "@/components/public-layout";
 
 export const Route = createFileRoute("/_public")({
-  component: PublicLayout,
+  component: PublicLayoutRoute,
 });
 
-function PublicLayout() {
+function PublicLayoutRoute() {
   return (
-    <div className="flex min-h-svh flex-col">
-      <PublicHeader />
-      <div className="flex-1">
-        <Outlet />
-      </div>
-      <PublicFooter />
-    </div>
+    <PublicLayout>
+      <Outlet />
+    </PublicLayout>
   );
 }

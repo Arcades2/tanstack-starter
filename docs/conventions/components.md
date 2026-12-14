@@ -37,7 +37,9 @@ make format
 ## Colors change through the CSS variables only
 
 A Derived app restyles the app by editing the variables of `:root` and `.dark`
-in `src/styles.css`, never the classes of `src/ui/`.
+in `src/styles.css`, never the classes of `src/ui/`. Two copies of
+`--background` live outside the CSS and change with it: the `theme-color`
+meta of `src/routes/__root.tsx`, and `public/favicon.svg`.
 
 Why: the components keep reading the same tokens (`bg-primary`,
 `text-muted-foreground`), so a re-added component takes the new colors.

@@ -1,12 +1,8 @@
-# Auth
+# Auth decisions
 
-What `domain/auth/` and the auth pages rely on: better-auth's behavior, and
-what the app does around it. Permissions live in
-`docs/conventions/permissions.md`.
+Why the code does what its names cannot say, by file.
 
-## Decisions held by the code
-
-### The client (`domain/auth/client.ts`)
+### `src/domain/auth/client.ts`
 
 - The browser's better-auth client is on the app's own origin; only
   `mutations.ts` imports it, and pages use `authMutations`.
@@ -17,7 +13,7 @@ what the app does around it. Permissions live in
   Pages navigate with the router; `mutations.ts` leaves the app itself only
   where it must (Google).
 
-### Mutations (`domain/auth/mutations.ts`)
+### `src/domain/auth/mutations.ts`
 
 - A mutation through the better-auth client takes the output of its form's
   schema, already trimmed; better-auth validates it again on the server, with
@@ -38,7 +34,7 @@ what the app does around it. Permissions live in
 - `getSessionFn` is not a guard: a server function that needs a user lists
   `authMiddleware`.
 
-### Errors (`domain/auth/errors.ts`)
+### `src/domain/auth/errors.ts`
 
 - A refusal of better-auth becomes the `AppError` the UI shows, as a toast
   of the `MutationCache`. The forms check what better-auth would reject as
@@ -50,7 +46,7 @@ what the app does around it. Permissions live in
   verified it: better-auth links Google only to a verified one. Any other
   code (cancelled at Google, an expired state) is worth one more try.
 
-### The instance (`domain/auth/instance.server.ts`)
+### `src/domain/auth/instance.server.ts`
 
 - A closed sign-up (`AUTH_SIGN_UP=false`) closes it to Google too: only an
   existing account, found by its address, signs in.
@@ -79,8 +75,10 @@ what the app does around it. Permissions live in
 
 ### Pages
 
-- The forgot password form says the email is sent in place of the form,
-  without telling whether the address has an account.
-- Changing a user's role from the administration signs them out everywhere.
-- The sign-in page returns only to a path of this app, never another site
+- `src/components/forgot-password-form.tsx`: the form says the email is
+  sent in place of the form, without telling whether the address has an
+  account.
+- `src/components/user-role-select.tsx`: changing a user's role from the
+  administration signs them out everywhere.
+- `src/routes/_public/_auth/sign-in.tsx`: the sign-in page returns only to a path of this app, never another site
   (`//evil.test`, `/\evil.test`); anything else is dropped.

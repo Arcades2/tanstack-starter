@@ -68,8 +68,9 @@ the module reads it directly, so run the tests after moving one.
 ## Code carries no comments
 
 Code says what it does through its names, its types and its tests. Why it
-does it, when no name can say it, goes in `docs/conventions/`: in the zone's
-doc, as a rule with its Why, or under its "Decisions held by the code". A
+does it, when no name can say it, goes in the docs: a rule with its Why in
+`docs/conventions/<zone>.md`, or a decision about one file in
+`docs/decisions/<zone>.md`, as ``- `path`: the decision``. A
 comment is allowed only for:
 
 - a directive a tool reads: `biome-ignore` (with its reason), `@ts-…`,
@@ -101,14 +102,3 @@ may hold more comments than `scripts/checks/comments-baseline.json` allows
 `node scripts/checks/comments.ts --update` in the app container. `--list`
 prints every comment it counts. `src/ui/` (shadcn) and generated files are
 out of its reach. To sweep comments again, run `/delete-comment`.
-
-## Decisions held by the code
-
-What the code does that its names cannot say, by file.
-
-- `scripts/checks/messages.ts`: every message key is flat snake_case with
-  a prefix (`auth_sign_in_title`), and every locale has exactly the keys of
-  the base locale. Run by `make lint`.
-- `scripts/checks/versions.ts`: versions declared in two places agree: the
-  Node of the Dockerfile image and of `netlify.toml`, and the Playwright
-  image of `docker-compose.yml` and `@playwright/test`. Run by `make lint`.

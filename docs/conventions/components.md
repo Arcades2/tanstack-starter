@@ -127,27 +127,3 @@ reader announces an action where the browser opens a page, and
   {m.posts_new_link()}
 </Link>;
 ```
-
-## Decisions held by the code
-
-What the code does that its names cannot say, by file.
-
-- `src/components/post-article.tsx`: a post's paragraphs are the blocks of
-  its text separated by a blank line.
-- `src/lib/sidebar-cookie.ts`: the server renders the sidebar as the user
-  left it, so it does not flash open then collapse; it is open until the
-  user collapses it once. The cookie is the one `src/ui/sidebar.tsx` writes,
-  named as upstream's `SIDEBAR_COOKIE_NAME`.
-- `src/lib/theme.ts`: `parseTheme`, `resolveTheme`, `applyTheme` and
-  `applyStoredTheme` also run in the inline script of `<head>`, serialized
-  with `toString()`: they reference nothing outside themselves, and are
-  passed as arguments, so minified names still match. The script runs before
-  the first paint, so the page never flashes the wrong theme, and changes
-  `<html>`'s class and style before hydration (`suppressHydrationWarning` in
-  `__root.tsx`).
-- The theme store keeps one set of browser listeners for every subscriber,
-  added with the first and removed with the last: another tab changes the
-  theme (`storage`), or the OS switches while on system (`media`).
-  `matchMedia` returns a new list on each call, so the store keeps the one it
-  listens to. The server cannot read `localStorage`: it renders `system`, and
-  the client re-renders with the stored theme after hydration.

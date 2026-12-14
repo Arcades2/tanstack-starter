@@ -54,7 +54,7 @@ function checkAgainstBaseline(counts: Record<string, number>) {
   );
   for (const [file, count] of grown) {
     process.stderr.write(
-      `${file}: ${count} comments, the baseline allows ${baseline[file] ?? 0}. Say it with names, types or tests, or in docs/conventions/ (docs/conventions/code.md).\n`,
+      `${file}: ${count} comments, the baseline allows ${baseline[file] ?? 0}. Say it with names, types or tests, or in docs/decisions/ (docs/conventions/code.md).\n`,
     );
   }
   for (const [file] of shrunk) {

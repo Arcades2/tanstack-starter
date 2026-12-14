@@ -52,7 +52,10 @@ Each one fails `make lint`, unless marked otherwise.
 
 Read the file of each zone you touch, before writing code there.
 
-- `docs/conventions/auth.md`: when changing `src/domain/auth/`, the auth pages or how users sign in
+Before changing a file, `grep -rn <its path> docs/decisions/`: each entry is
+a decision the code holds that its names cannot say. Keep it true, or change
+it with the code.
+
 - `docs/conventions/code.md`: when writing TypeScript anywhere
 - `docs/conventions/components.md`: when adding or splitting a file in `src/components/` or `src/ui/`, or styling one
 - `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`

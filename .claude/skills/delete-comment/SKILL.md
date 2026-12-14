@@ -26,9 +26,9 @@ Done when every listed comment has a class. A doubt between Tautology and Decisi
 
 - **Tautology, Stale**: delete the comment.
 - **Excuse**: delete it, and file one issue per workaround (`gh issue create -R Arcades2/tanstack-starter --label bug`) saying what happens, what the workaround is and where, and what a fix looks like.
-- **Decision record**: write it into the zone's doc of `docs/conventions/`, under "Decisions held by the code", as ``- `path`: the decision``. Before writing, read the zone's doc: when a rule already says it, the comment was Stale. Then delete the comment.
+- **Decision record**: write it into `docs/decisions/<zone>.md` as ``- `path`: the decision``. Before writing, read `docs/conventions/<zone>.md` and grep `docs/decisions/` for the path: when either already says it, the comment was Stale. Then delete the comment.
 
-Done when the comments are deleted, each decision is in a doc and each excuse has its issue number.
+Done when the comments are deleted, each decision is in `docs/decisions/` and each excuse has its issue number.
 
 ## 4. Lock the gain in
 

@@ -5,9 +5,10 @@ import { readSidebarOpen } from "@/lib/sidebar-cookie";
 
 export const Route = createFileRoute("/_protected")({
   beforeLoad: async ({ context, location }) => {
-    const session = await context.queryClient.ensureQueryData(
-      authQueries.session(),
-    );
+    const session = await context.queryClient.query({
+      ...authQueries.session(),
+      staleTime: "static",
+    });
     if (!session) {
       throw redirect({
         to: "/sign-in",

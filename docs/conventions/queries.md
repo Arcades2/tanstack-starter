@@ -79,9 +79,14 @@ onSettled: (_data, _error, _variables, _result, { client }) => {
 
 A component that shows server data reads it with
 `useSuspenseQuery(<feature>Queries.<entry>())`, never from the route
-context. The route's `beforeLoad` or loader fills the cache first
-(`ensureQueryData`), so the component finds the data there, already rendered
-by the server, and never checks for missing data.
+context. The route's `beforeLoad` or loader fills the cache first, with
+`queryClient.query({ ...<feature>Queries.<entry>(), staleTime: "static" })`,
+so the component finds the data there, already rendered by the server, and
+never checks for missing data. `staleTime: "static"` takes the cached data
+whenever there is some: navigation never waits for a refetch, which
+`useSuspenseQuery` runs in the background once the data is stale.
+`ensureQueryData`, `fetchQuery` and `prefetchQuery` are deprecated for
+`query()`; the lint refuses them.
 
 Why: the route context is computed when the route loads and ignores
 `invalidateQueries`: the user's name in the sidebar would stay the old one
@@ -97,7 +102,8 @@ const { data: posts } = useSuspenseQuery(postQueries.listPublished());
 
 ## A read the loader does not await sits in a `<QueryBoundary>`
 
-When a route only starts a read (`prefetchQuery`, or no preload at all), the
+When a route only starts a read (`queryClient.query()` without `await`, its
+error left to the component, or no preload at all), the
 component that reads it sits in `<QueryBoundary>`
 (`src/components/query-boundary.tsx`): it shows a `fallback` while the data
 loads and, if the read fails, the error and a retry in the component's

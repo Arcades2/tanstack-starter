@@ -6,7 +6,10 @@ import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_protected/my-posts/$postId")({
   loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(postQueries.getMine(params.postId)),
+    context.queryClient.query({
+      ...postQueries.getMine(params.postId),
+      staleTime: "static",
+    }),
   head: () => ({ meta: [{ title: pageTitle(m.posts_edit_title()) }] }),
   component: EditPost,
 });

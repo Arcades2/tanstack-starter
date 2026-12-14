@@ -4,13 +4,17 @@ import { authQueries } from "@/domain/auth/queries";
 
 export const Route = createFileRoute("/_public/_auth")({
   beforeLoad: async ({ context }) => {
-    const session = await context.queryClient.ensureQueryData(
-      authQueries.session(),
-    );
+    const session = await context.queryClient.query({
+      ...authQueries.session(),
+      staleTime: "static",
+    });
     if (session) {
       throw redirect({ to: signedInHome });
     }
-    await context.queryClient.ensureQueryData(authQueries.methods());
+    await context.queryClient.query({
+      ...authQueries.methods(),
+      staleTime: "static",
+    });
   },
   head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
   component: AuthLayout,

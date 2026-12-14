@@ -6,9 +6,10 @@ import { pageTitle } from "@/lib/site-config";
 
 export const Route = createFileRoute("/_public/posts/$postId")({
   loader: async ({ context, params }) => {
-    const post = await context.queryClient.ensureQueryData(
-      postQueries.get(params.postId),
-    );
+    const post = await context.queryClient.query({
+      ...postQueries.get(params.postId),
+      staleTime: "static",
+    });
     return { title: post.title, description: excerpt(post.body) };
   },
   head: ({ loaderData }) =>

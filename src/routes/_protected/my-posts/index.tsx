@@ -7,7 +7,10 @@ import { buttonVariants } from "@/ui/button";
 
 export const Route = createFileRoute("/_protected/my-posts/")({
   loader: ({ context }) =>
-    context.queryClient.ensureQueryData(postQueries.listMine()),
+    context.queryClient.query({
+      ...postQueries.listMine(),
+      staleTime: "static",
+    }),
   head: () => ({ meta: [{ title: pageTitle(m.posts_mine_title()) }] }),
   component: MyPosts,
 });

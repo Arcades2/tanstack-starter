@@ -139,7 +139,8 @@
   // zod: better-auth pulls it in, so nothing else stops an import of it.
   "plugins": [
     "./tooling/biome/no-zod.grit",
-    "./tooling/biome/no-destructuring-assignment.grit"
+    "./tooling/biome/no-destructuring-assignment.grit",
+    "./tooling/biome/no-deprecated-query-client.grit"
   ],
   "overrides": [
     // Root config files export their config by default and read the environment.

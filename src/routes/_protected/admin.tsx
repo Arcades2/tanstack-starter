@@ -31,7 +31,10 @@ export const Route = createFileRoute("/_protected/admin")({
   },
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) =>
-    context.queryClient.ensureQueryData(authQueries.users(deps)),
+    context.queryClient.query({
+      ...authQueries.users(deps),
+      staleTime: "static",
+    }),
   head: () => ({ meta: [{ title: pageTitle(m.auth_admin_title()) }] }),
   component: Admin,
 });

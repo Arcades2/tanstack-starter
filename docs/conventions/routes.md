@@ -129,9 +129,9 @@ src/routes/_protected/my-posts/$postId.tsx
 
 A route declares itself, reads its params and mounts Smart components. Its
 loader fills the cache with the `<feature>Queries` entries those components
-read: `ensureQueryData` for what the page cannot render without (a missing
-post must be the 404 before anything renders), `prefetchQuery` for what can
-arrive later, whose component sits in a `<QueryBoundary>`. The component
+read: an awaited `queryClient.query({ ...entry, staleTime: "static" })` for
+what the page cannot render without (a missing post must be the 404 before
+anything renders), the same call without `await` for what can arrive later, whose component sits in a `<QueryBoundary>`. The component
 reads the data itself with `useSuspenseQuery`, never from the route.
 
 Why: the server renders the page with its data, and the component stays
@@ -140,7 +140,10 @@ up to date when a mutation invalidates it (`docs/conventions/queries.md`).
 ```tsx
 export const Route = createFileRoute("/_protected/my-posts/$postId")({
   loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(postQueries.getMine(params.postId)),
+    context.queryClient.query({
+      ...postQueries.getMine(params.postId),
+      staleTime: "static",
+    }),
   component: EditPost,
 });
 
@@ -161,9 +164,7 @@ Why: `head()` runs before the components and cannot read the query cache;
 
 ```tsx
 loader: async ({ context, params }) => {
-  const post = await context.queryClient.ensureQueryData(
-    postQueries.get(params.postId),
-  );
+  const post = await context.queryClient.query({ ...postQueries.get(params.postId), staleTime: "static" });
   return { title: post.title, description: excerpt(post.body) };
 },
 head: ({ loaderData }) =>

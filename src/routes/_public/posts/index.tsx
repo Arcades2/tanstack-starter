@@ -6,7 +6,10 @@ import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_public/posts/")({
   loader: ({ context }) =>
-    context.queryClient.ensureQueryData(postQueries.listPublished()),
+    context.queryClient.query({
+      ...postQueries.listPublished(),
+      staleTime: "static",
+    }),
   head: () => ({ meta: [{ title: pageTitle(m.posts_list_title()) }] }),
   component: Posts,
 });

@@ -28,13 +28,12 @@ const form = useForm({
 
 ## The form shows its own validation; the server's refusals are toasts
 
-The form shows the errors of its schema on the fields. What the server
-refuses reaches the `MutationCache` toast (`docs/conventions/errors.md`): a
-wrong password, a rate limit. The spec plans one exception, a server
-`VALIDATION` with its issues put back on the fields; `AppError` carries no
-issues yet, so the first server function that needs it adds them. Put
+The form shows the errors of its schema on the fields. Every refusal from
+the server reaches the `MutationCache` toast (`docs/conventions/errors.md`):
+a wrong password, a rate limit, a business code, and `VALIDATION` too. Put
 `noValidate` on the `<form>`: the schema's messages replace the browser's.
 
-Why: the schema already rejects what the server would call invalid, so the
-fields rarely need the server; the browser's bubbles are in its own
-language and look different on every browser.
+Why: the form validates with the same schema before sending, so a server
+`VALIDATION` only comes from a client that bypassed it; putting it back on
+the fields is not worth an `issues` channel in `AppError`. The browser's
+bubbles are in its own language and look different on every browser.

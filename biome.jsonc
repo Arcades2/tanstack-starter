@@ -190,6 +190,12 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
+                "paths": {
+                  "@tanstack/react-form": {
+                    "importNames": ["useForm"],
+                    "message": "Build a form with useAppForm from @/components/app-form."
+                  }
+                },
                 "patterns": [
                   {
                     "group": [
@@ -225,6 +231,12 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
+                "paths": {
+                  "@tanstack/react-form": {
+                    "importNames": ["useForm"],
+                    "message": "Build a form with useAppForm from @/components/app-form."
+                  }
+                },
                 "patterns": [
                   {
                     "group": [

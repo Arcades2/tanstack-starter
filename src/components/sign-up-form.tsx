@@ -1,13 +1,12 @@
-import { revalidateLogic, useForm } from "@tanstack/react-form";
+import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
+import { useAppForm } from "@/components/app-form";
 import { passwordMinLength } from "@/domain/auth/constants";
 import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
-import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
-import { FormTextField } from "./form-text-field";
 
 // The form's own schema: its input is what the fields hold, its output what
 // authMutations.signUp() takes.
@@ -33,58 +32,48 @@ const signUpSchema = v.object({
 export function SignUpForm() {
   const navigate = useNavigate();
   const signUp = useMutation(authMutations.signUp());
-  const form = useForm({
+  const form = useAppForm({
     defaultValues: { name: "", email: "", password: "" },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: signUpSchema },
-    onSubmit: ({ value }) => {
-      signUp.mutate(v.parse(signUpSchema, value), {
-        onSuccess: () => navigate({ to: "/check-email" }),
-      });
+    onSubmit: async ({ value }) => {
+      await signUp.mutateAsync(v.parse(signUpSchema, value));
+      await navigate({ to: "/check-email" });
     },
   });
   return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        void form.handleSubmit();
-      }}
-    >
-      <FieldGroup>
-        <form.Field name="name">
-          {(field) => (
-            <FormTextField
-              autoComplete="name"
-              field={field}
-              label={m.auth_name_label()}
-            />
-          )}
-        </form.Field>
-        <form.Field name="email">
-          {(field) => (
-            <FormTextField
-              autoComplete="email"
-              field={field}
-              label={m.auth_email_label()}
-              type="email"
-            />
-          )}
-        </form.Field>
-        <form.Field name="password">
-          {(field) => (
-            <FormTextField
-              autoComplete="new-password"
-              field={field}
-              label={m.auth_password_label()}
-              type="password"
-            />
-          )}
-        </form.Field>
-        <Button disabled={signUp.isPending} type="submit">
-          {m.auth_sign_up_submit()}
-        </Button>
-      </FieldGroup>
-    </form>
+    <form.AppForm>
+      <form.Form>
+        <FieldGroup>
+          <form.AppField name="name">
+            {(field) => (
+              <field.TextField
+                autoComplete="name"
+                label={m.auth_name_label()}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                autoComplete="email"
+                label={m.auth_email_label()}
+                type="email"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="password">
+            {(field) => (
+              <field.TextField
+                autoComplete="new-password"
+                label={m.auth_password_label()}
+                type="password"
+              />
+            )}
+          </form.AppField>
+          <form.SubmitButton>{m.auth_sign_up_submit()}</form.SubmitButton>
+        </FieldGroup>
+      </form.Form>
+    </form.AppForm>
   );
 }

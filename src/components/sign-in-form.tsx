@@ -1,67 +1,55 @@
-import { revalidateLogic, useForm } from "@tanstack/react-form";
+import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
+import { useAppForm } from "@/components/app-form";
 import { signedInHome } from "@/domain/auth/constants";
 import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
-import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
-import { FormTextField } from "./form-text-field";
 
 // `redirect` is the page the user was sent away from, already checked to be
 // a path of this app.
 export function SignInForm({ redirect }: { redirect: string | undefined }) {
   const navigate = useNavigate();
   const signIn = useMutation(authMutations.signIn());
-  const form = useForm({
+  const form = useAppForm({
     defaultValues: { email: "", password: "" },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: signInSchema },
-    onSubmit: ({ value }) => {
-      signIn.mutate(v.parse(signInSchema, value), {
-        onSuccess: () =>
-          redirect === undefined
-            ? navigate({ to: signedInHome })
-            : navigate({ href: redirect }),
-      });
+    onSubmit: async ({ value }) => {
+      await signIn.mutateAsync(v.parse(signInSchema, value));
+      await (redirect === undefined
+        ? navigate({ to: signedInHome })
+        : navigate({ href: redirect }));
     },
   });
-  // il n'était pas prévu d'avoir un AppForm avec des field et formComponents ? il me semble qu'on avait parlé de ça mais ça n'est peut-être plus pertinent
   return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        void form.handleSubmit();
-      }}
-    >
-      <FieldGroup>
-        <form.Field name="email">
-          {(field) => (
-            <FormTextField
-              autoComplete="email"
-              field={field}
-              label={m.auth_email_label()}
-              type="email"
-            />
-          )}
-        </form.Field>
-        <form.Field name="password">
-          {(field) => (
-            <FormTextField
-              autoComplete="current-password"
-              field={field}
-              label={m.auth_password_label()}
-              type="password"
-            />
-          )}
-        </form.Field>
-        <Button disabled={signIn.isPending} type="submit">
-          {m.auth_sign_in_submit()}
-        </Button>
-      </FieldGroup>
-    </form>
+    <form.AppForm>
+      <form.Form>
+        <FieldGroup>
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                autoComplete="email"
+                label={m.auth_email_label()}
+                type="email"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="password">
+            {(field) => (
+              <field.TextField
+                autoComplete="current-password"
+                label={m.auth_password_label()}
+                type="password"
+              />
+            )}
+          </form.AppField>
+          <form.SubmitButton>{m.auth_sign_in_submit()}</form.SubmitButton>
+        </FieldGroup>
+      </form.Form>
+    </form.AppForm>
   );
 }
 

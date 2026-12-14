@@ -1,11 +1,10 @@
-import { revalidateLogic, useForm } from "@tanstack/react-form";
+import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import * as v from "valibot";
+import { useAppForm } from "@/components/app-form";
 import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
-import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
-import { FormTextField } from "./form-text-field";
 
 const forgotPasswordSchema = v.object({
   email: v.pipe(
@@ -19,40 +18,35 @@ const forgotPasswordSchema = v.object({
 // form, without telling whether the address has an account.
 export function ForgotPasswordForm() {
   const requestReset = useMutation(authMutations.requestPasswordReset());
-  const form = useForm({
+  const form = useAppForm({
     defaultValues: { email: "" },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: forgotPasswordSchema },
-    onSubmit: ({ value }) => {
-      requestReset.mutate(v.parse(forgotPasswordSchema, value));
+    onSubmit: async ({ value }) => {
+      await requestReset.mutateAsync(v.parse(forgotPasswordSchema, value));
     },
   });
   if (requestReset.isSuccess) {
     return <p role="status">{m.auth_forgot_password_sent()}</p>;
   }
   return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        void form.handleSubmit();
-      }}
-    >
-      <FieldGroup>
-        <form.Field name="email">
-          {(field) => (
-            <FormTextField
-              autoComplete="email"
-              field={field}
-              label={m.auth_email_label()}
-              type="email"
-            />
-          )}
-        </form.Field>
-        <Button disabled={requestReset.isPending} type="submit">
-          {m.auth_forgot_password_submit()}
-        </Button>
-      </FieldGroup>
-    </form>
+    <form.AppForm>
+      <form.Form>
+        <FieldGroup>
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                autoComplete="email"
+                label={m.auth_email_label()}
+                type="email"
+              />
+            )}
+          </form.AppField>
+          <form.SubmitButton>
+            {m.auth_forgot_password_submit()}
+          </form.SubmitButton>
+        </FieldGroup>
+      </form.Form>
+    </form.AppForm>
   );
 }

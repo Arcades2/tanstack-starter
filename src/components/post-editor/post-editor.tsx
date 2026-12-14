@@ -15,12 +15,10 @@ export function PostDraftEditor() {
   return (
     <PostForm
       initial={emptyPost}
-      onSubmit={(content) =>
-        draft.mutate(content, {
-          onSuccess: () => navigate({ to: "/my-posts" }),
-        })
-      }
-      pending={draft.isPending}
+      onSubmit={async (content) => {
+        await draft.mutateAsync(content);
+        await navigate({ to: "/my-posts" });
+      }}
       submitLabel={m.posts_draft_submit()}
     />
   );
@@ -33,13 +31,10 @@ export function PostEditor({ postId }: { postId: string }) {
   return (
     <PostForm
       initial={{ title: post.title, body: post.body }}
-      onSubmit={(content) =>
-        edit.mutate(
-          { ...content, postId },
-          { onSuccess: () => toast.success(m.posts_saved()) },
-        )
-      }
-      pending={edit.isPending}
+      onSubmit={async (content) => {
+        await edit.mutateAsync({ ...content, postId });
+        toast.success(m.posts_saved());
+      }}
       submitLabel={m.posts_edit_submit()}
     />
   );

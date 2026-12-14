@@ -1,20 +1,21 @@
-import type { AnyFieldApi } from "@tanstack/react-form";
 import { Field, FieldError, FieldLabel } from "@/ui/field";
 import { Input } from "@/ui/input";
+import { useFieldContext } from "./form-context";
 
-// A labelled input bound to a TanStack Form field, with its validation
-// errors under it (docs/conventions/forms.md).
-export function FormTextField({
-  field,
-  label,
-  type = "text",
-  autoComplete,
-}: {
-  field: AnyFieldApi;
+export type TextFieldProps = {
   label: string;
   type?: "text" | "email" | "password" | "search";
   autoComplete?: string;
-}) {
+};
+
+// A labelled input bound to its TanStack Form field, with its validation
+// errors under it.
+export function TextField({
+  label,
+  type = "text",
+  autoComplete,
+}: TextFieldProps) {
+  const field = useFieldContext<string>();
   const showErrors = field.state.meta.errors.length > 0;
   return (
     <Field data-invalid={showErrors || undefined}>

@@ -8,9 +8,6 @@ import {
   workerDatabase,
 } from "./test-databases";
 
-// Migrates a template database with the SQL migrations production runs
-// (never `push`), then clones it once per worker: cloning is a file copy,
-// far faster than migrating each worker's database.
 export async function setup(project: TestProject) {
   await recreate(templateDatabase);
   const pool = new pg.Pool({ connectionString: databaseUrl(templateDatabase) });

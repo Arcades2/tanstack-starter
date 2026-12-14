@@ -1,24 +1,20 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import {
-  authMethodsQueryOptions,
-  sessionQueryOptions,
-  signedInHome,
-} from "@/domain/auth/api";
+import { signedInHome } from "@/domain/auth/constants";
+import { authQueries } from "@/domain/auth/queries";
 
-// The auth pages, in a centered column. A signed-in user has nothing to do
-// here. The pages read from the context what they offer besides the email
-// and password (authMethods).
 export const Route = createFileRoute("/_public/_auth")({
   beforeLoad: async ({ context }) => {
-    const session =
-      await context.queryClient.ensureQueryData(sessionQueryOptions);
+    const session = await context.queryClient.query({
+      ...authQueries.session(),
+      staleTime: "static",
+    });
     if (session) {
       throw redirect({ to: signedInHome });
     }
-    const authMethods = await context.queryClient.ensureQueryData(
-      authMethodsQueryOptions,
-    );
-    return { authMethods };
+    await context.queryClient.query({
+      ...authQueries.methods(),
+      staleTime: "static",
+    });
   },
   head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
   component: AuthLayout,

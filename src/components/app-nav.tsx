@@ -1,5 +1,8 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
-import { HouseIcon, type LucideIcon } from "lucide-react";
+import { HouseIcon, type LucideIcon, NewspaperIcon } from "lucide-react";
+import { hasPermission, type Permissions } from "@/domain/auth/permissions";
+import { authQueries } from "@/domain/auth/queries";
 import { m } from "@/paraglide/messages";
 import {
   SidebarGroup,
@@ -9,27 +12,19 @@ import {
   useSidebar,
 } from "@/ui/sidebar";
 
-type NavItem = {
-  to: NonNullable<LinkProps["to"]>;
-  label: () => string;
-  icon: LucideIcon;
-};
-
-// The pages of the sidebar, in order. A Feature adds its pages here.
-const navItems: Array<NavItem> = [
-  { to: "/home", label: m.ui_nav_home, icon: HouseIcon },
-];
-
-// The app's pages in the sidebar. The page shown, or one under it, is
-// highlighted; following a link closes the drawer on mobile.
 export function AppNav() {
   const matchRoute = useMatchRoute();
   const { setOpenMobile } = useSidebar();
+  const { data: session } = useSuspenseQuery(authQueries.session());
+  const items = navItems.filter(
+    ({ permissions }) =>
+      !permissions || (session && hasPermission(session.user, permissions)),
+  );
   return (
     <nav aria-label={m.ui_nav_label()}>
       <SidebarGroup>
         <SidebarMenu>
-          {navItems.map(({ to, label, icon: Icon }) => (
+          {items.map(({ to, label, icon: Icon }) => (
             <SidebarMenuItem key={to}>
               <SidebarMenuButton
                 isActive={Boolean(matchRoute({ to, fuzzy: true }))}
@@ -47,3 +42,20 @@ export function AppNav() {
     </nav>
   );
 }
+
+type NavItem = {
+  to: NonNullable<LinkProps["to"]>;
+  label: () => string;
+  icon: LucideIcon;
+  permissions?: Permissions;
+};
+
+const navItems: Array<NavItem> = [
+  { to: "/home", label: m.ui_nav_home, icon: HouseIcon },
+  {
+    to: "/my-posts",
+    label: m.posts_nav,
+    icon: NewspaperIcon,
+    permissions: { post: ["create"] },
+  },
+];

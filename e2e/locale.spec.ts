@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./fixtures";
 
 test.describe("a French browser", () => {
   test.use({ locale: "fr-FR" });

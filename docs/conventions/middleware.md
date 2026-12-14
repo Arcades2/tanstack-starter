@@ -51,7 +51,10 @@ calls with the user's cookies.
 `authMiddleware` (`src/middleware/auth.ts`) refuses an anonymous call with
 `AppError("UNAUTHENTICATED")`, puts `session` in the context and the user's
 id in every log line of the request. List it first, before
-`transactionMiddleware`. A public function omits it on purpose.
+`transactionMiddleware`. A public function omits it on purpose; one whose
+answer depends on who asks, while a visitor may ask too (an author reads
+their own draft on a public page), lists `optionalAuthMiddleware` instead,
+which puts `session` or `null` in the context.
 
 Why: the `_protected` route guard only redirects in the browser; the server
 function is the real gate.
@@ -82,7 +85,7 @@ leaves no `tx` to pass to a service, so it does not compile.
 export const publishPostFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware, transactionMiddleware])
   .handler(({ context: { tx, afterCommit, session }, data }) =>
-    publishPost(tx, afterCommit, session.user, data),
+    publishPost(tx, afterCommit, session.user.id, data),
   );
 ```
 

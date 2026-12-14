@@ -66,7 +66,7 @@ Why: the router only knows 200, 404 and 500; `pageError` sets the status
 with `setResponseStatus` on the server and does nothing in the browser.
 
 ```ts
-// src/domain/auth/api.ts: requirePagePermission, which a page calls
+// src/domain/auth/permissions.ts: requirePagePermission, which a page calls
 if (!hasPermission(user, permissions)) {
   throw pageError("FORBIDDEN");
 }
@@ -94,10 +94,10 @@ reach the browser on a client navigation.
 `appErrorAdapter`, registered in `src/start.ts`, carries the code and the
 request id to the browser, so `error instanceof AppError` holds there.
 
-## better-auth's refusals become an `AppError` in `api.ts`
+## better-auth's refusals become an `AppError` in `mutations.ts`
 
 The better-auth client returns its errors instead of throwing.
-`domain/auth/api.ts` unwraps each result and throws `authAppError(error)`
+`domain/auth/mutations.ts` unwraps each result and throws `authAppError(error)`
 (`domain/auth/errors.ts`): a wrong password is
 `auth_error_invalid_credentials`, the rate limit (429) is
 `auth_error_too_many_attempts`, an unknown code is `INTERNAL`. The toast of the
@@ -106,7 +106,7 @@ UI must explain gets its `auth_error_*` message and its case there.
 
 Google is the exception: better-auth sends the user back to the sign-in page
 with `?error=<code>` in the URL, and the page shows
-`googleSignInErrorMessage(error)` of `api.ts` above its form, since no
+`googleSignInErrorMessage(error)` of `domain/auth/errors.ts` above its form, since no
 mutation is left to fail.
 
 Why: pages never see better-auth's English messages, and its errors follow

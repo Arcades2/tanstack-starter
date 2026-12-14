@@ -13,14 +13,20 @@ import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as ProtectedAdminRouteImport } from './routes/_protected/admin'
 import { Route as ProtectedHomeRouteImport } from './routes/_protected/home'
+import { Route as ProtectedMyPostsRouteImport } from './routes/_protected/my-posts'
 import { Route as ProtectedProfileRouteImport } from './routes/_protected/profile'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicAuthRouteImport } from './routes/_public/_auth'
+import { Route as ProtectedMyPostsIndexRouteImport } from './routes/_protected/my-posts/index'
+import { Route as ProtectedMyPostsPostIdRouteImport } from './routes/_protected/my-posts/$postId'
+import { Route as ProtectedMyPostsNewRouteImport } from './routes/_protected/my-posts/new'
 import { Route as PublicAuthCheckEmailRouteImport } from './routes/_public/_auth/check-email'
 import { Route as PublicAuthForgotPasswordRouteImport } from './routes/_public/_auth/forgot-password'
 import { Route as PublicAuthResetPasswordRouteImport } from './routes/_public/_auth/reset-password'
 import { Route as PublicAuthSignInRouteImport } from './routes/_public/_auth/sign-in'
 import { Route as PublicAuthSignUpRouteImport } from './routes/_public/_auth/sign-up'
+import { Route as PublicPostsIndexRouteImport } from './routes/_public/posts/index'
+import { Route as PublicPostsPostIdRouteImport } from './routes/_public/posts/$postId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const ProtectedRoute = ProtectedRouteImport.update({
@@ -41,6 +47,11 @@ const ProtectedHomeRoute = ProtectedHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedMyPostsRoute = ProtectedMyPostsRouteImport.update({
+  id: '/my-posts',
+  path: '/my-posts',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 const ProtectedProfileRoute = ProtectedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -54,6 +65,21 @@ const PublicIndexRoute = PublicIndexRouteImport.update({
 const PublicAuthRoute = PublicAuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => PublicRoute,
+} as any)
+const ProtectedMyPostsIndexRoute = ProtectedMyPostsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProtectedMyPostsRoute,
+} as any)
+const ProtectedMyPostsPostIdRoute = ProtectedMyPostsPostIdRouteImport.update({
+  id: '/$postId',
+  path: '/$postId',
+  getParentRoute: () => ProtectedMyPostsRoute,
+} as any)
+const ProtectedMyPostsNewRoute = ProtectedMyPostsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => ProtectedMyPostsRoute,
 } as any)
 const PublicAuthCheckEmailRoute = PublicAuthCheckEmailRouteImport.update({
   id: '/check-email',
@@ -81,6 +107,16 @@ const PublicAuthSignUpRoute = PublicAuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => PublicAuthRoute,
 } as any)
+const PublicPostsIndexRoute = PublicPostsIndexRouteImport.update({
+  id: '/posts/',
+  path: '/posts/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicPostsPostIdRoute = PublicPostsPostIdRouteImport.update({
+  id: '/posts/$postId',
+  path: '/posts/$postId',
+  getParentRoute: () => PublicRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -91,25 +127,36 @@ export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof ProtectedAdminRoute
   '/home': typeof ProtectedHomeRoute
+  '/my-posts': typeof ProtectedMyPostsRouteWithChildren
   '/profile': typeof ProtectedProfileRoute
+  '/my-posts/$postId': typeof ProtectedMyPostsPostIdRoute
+  '/my-posts/new': typeof ProtectedMyPostsNewRoute
   '/check-email': typeof PublicAuthCheckEmailRoute
   '/forgot-password': typeof PublicAuthForgotPasswordRoute
   '/reset-password': typeof PublicAuthResetPasswordRoute
   '/sign-in': typeof PublicAuthSignInRoute
   '/sign-up': typeof PublicAuthSignUpRoute
+  '/posts/$postId': typeof PublicPostsPostIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/my-posts/': typeof ProtectedMyPostsIndexRoute
+  '/posts/': typeof PublicPostsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
   '/admin': typeof ProtectedAdminRoute
   '/home': typeof ProtectedHomeRoute
   '/profile': typeof ProtectedProfileRoute
+  '/my-posts/$postId': typeof ProtectedMyPostsPostIdRoute
+  '/my-posts/new': typeof ProtectedMyPostsNewRoute
   '/check-email': typeof PublicAuthCheckEmailRoute
   '/forgot-password': typeof PublicAuthForgotPasswordRoute
   '/reset-password': typeof PublicAuthResetPasswordRoute
   '/sign-in': typeof PublicAuthSignInRoute
   '/sign-up': typeof PublicAuthSignUpRoute
+  '/posts/$postId': typeof PublicPostsPostIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/my-posts': typeof ProtectedMyPostsIndexRoute
+  '/posts': typeof PublicPostsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -117,15 +164,21 @@ export interface FileRoutesById {
   '/_public': typeof PublicRouteWithChildren
   '/_protected/admin': typeof ProtectedAdminRoute
   '/_protected/home': typeof ProtectedHomeRoute
+  '/_protected/my-posts': typeof ProtectedMyPostsRouteWithChildren
   '/_protected/profile': typeof ProtectedProfileRoute
   '/_public/_auth': typeof PublicAuthRouteWithChildren
   '/_public/': typeof PublicIndexRoute
+  '/_protected/my-posts/$postId': typeof ProtectedMyPostsPostIdRoute
+  '/_protected/my-posts/new': typeof ProtectedMyPostsNewRoute
   '/_public/_auth/check-email': typeof PublicAuthCheckEmailRoute
   '/_public/_auth/forgot-password': typeof PublicAuthForgotPasswordRoute
   '/_public/_auth/reset-password': typeof PublicAuthResetPasswordRoute
   '/_public/_auth/sign-in': typeof PublicAuthSignInRoute
   '/_public/_auth/sign-up': typeof PublicAuthSignUpRoute
+  '/_public/posts/$postId': typeof PublicPostsPostIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_protected/my-posts/': typeof ProtectedMyPostsIndexRoute
+  '/_public/posts/': typeof PublicPostsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -133,40 +186,57 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/home'
+    | '/my-posts'
     | '/profile'
+    | '/my-posts/$postId'
+    | '/my-posts/new'
     | '/check-email'
     | '/forgot-password'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/posts/$postId'
     | '/api/auth/$'
+    | '/my-posts/'
+    | '/posts/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/home'
     | '/profile'
+    | '/my-posts/$postId'
+    | '/my-posts/new'
     | '/check-email'
     | '/forgot-password'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/posts/$postId'
     | '/api/auth/$'
+    | '/my-posts'
+    | '/posts'
   id:
     | '__root__'
     | '/_protected'
     | '/_public'
     | '/_protected/admin'
     | '/_protected/home'
+    | '/_protected/my-posts'
     | '/_protected/profile'
     | '/_public/_auth'
     | '/_public/'
+    | '/_protected/my-posts/$postId'
+    | '/_protected/my-posts/new'
     | '/_public/_auth/check-email'
     | '/_public/_auth/forgot-password'
     | '/_public/_auth/reset-password'
     | '/_public/_auth/sign-in'
     | '/_public/_auth/sign-up'
+    | '/_public/posts/$postId'
     | '/api/auth/$'
+    | '/_protected/my-posts/'
+    | '/_public/posts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -205,6 +275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedHomeRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/my-posts': {
+      id: '/_protected/my-posts'
+      path: '/my-posts'
+      fullPath: '/my-posts'
+      preLoaderRoute: typeof ProtectedMyPostsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/profile': {
       id: '/_protected/profile'
       path: '/profile'
@@ -225,6 +302,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof PublicAuthRouteImport
       parentRoute: typeof PublicRoute
+    }
+    '/_protected/my-posts/': {
+      id: '/_protected/my-posts/'
+      path: '/'
+      fullPath: '/my-posts/'
+      preLoaderRoute: typeof ProtectedMyPostsIndexRouteImport
+      parentRoute: typeof ProtectedMyPostsRoute
+    }
+    '/_protected/my-posts/$postId': {
+      id: '/_protected/my-posts/$postId'
+      path: '/$postId'
+      fullPath: '/my-posts/$postId'
+      preLoaderRoute: typeof ProtectedMyPostsPostIdRouteImport
+      parentRoute: typeof ProtectedMyPostsRoute
+    }
+    '/_protected/my-posts/new': {
+      id: '/_protected/my-posts/new'
+      path: '/new'
+      fullPath: '/my-posts/new'
+      preLoaderRoute: typeof ProtectedMyPostsNewRouteImport
+      parentRoute: typeof ProtectedMyPostsRoute
     }
     '/_public/_auth/check-email': {
       id: '/_public/_auth/check-email'
@@ -261,6 +359,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicAuthSignUpRouteImport
       parentRoute: typeof PublicAuthRoute
     }
+    '/_public/posts/': {
+      id: '/_public/posts/'
+      path: '/posts'
+      fullPath: '/posts/'
+      preLoaderRoute: typeof PublicPostsIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/posts/$postId': {
+      id: '/_public/posts/$postId'
+      path: '/posts/$postId'
+      fullPath: '/posts/$postId'
+      preLoaderRoute: typeof PublicPostsPostIdRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -271,15 +383,32 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ProtectedMyPostsRouteChildren {
+  ProtectedMyPostsPostIdRoute: typeof ProtectedMyPostsPostIdRoute
+  ProtectedMyPostsNewRoute: typeof ProtectedMyPostsNewRoute
+  ProtectedMyPostsIndexRoute: typeof ProtectedMyPostsIndexRoute
+}
+
+const ProtectedMyPostsRouteChildren: ProtectedMyPostsRouteChildren = {
+  ProtectedMyPostsPostIdRoute: ProtectedMyPostsPostIdRoute,
+  ProtectedMyPostsNewRoute: ProtectedMyPostsNewRoute,
+  ProtectedMyPostsIndexRoute: ProtectedMyPostsIndexRoute,
+}
+
+const ProtectedMyPostsRouteWithChildren =
+  ProtectedMyPostsRoute._addFileChildren(ProtectedMyPostsRouteChildren)
+
 interface ProtectedRouteChildren {
   ProtectedAdminRoute: typeof ProtectedAdminRoute
   ProtectedHomeRoute: typeof ProtectedHomeRoute
+  ProtectedMyPostsRoute: typeof ProtectedMyPostsRouteWithChildren
   ProtectedProfileRoute: typeof ProtectedProfileRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedAdminRoute: ProtectedAdminRoute,
   ProtectedHomeRoute: ProtectedHomeRoute,
+  ProtectedMyPostsRoute: ProtectedMyPostsRouteWithChildren,
   ProtectedProfileRoute: ProtectedProfileRoute,
 }
 
@@ -310,11 +439,15 @@ const PublicAuthRouteWithChildren = PublicAuthRoute._addFileChildren(
 interface PublicRouteChildren {
   PublicAuthRoute: typeof PublicAuthRouteWithChildren
   PublicIndexRoute: typeof PublicIndexRoute
+  PublicPostsPostIdRoute: typeof PublicPostsPostIdRoute
+  PublicPostsIndexRoute: typeof PublicPostsIndexRoute
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
   PublicAuthRoute: PublicAuthRouteWithChildren,
   PublicIndexRoute: PublicIndexRoute,
+  PublicPostsPostIdRoute: PublicPostsPostIdRoute,
+  PublicPostsIndexRoute: PublicPostsIndexRoute,
 }
 
 const PublicRouteWithChildren =

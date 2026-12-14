@@ -1,13 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
-import { signInWithGoogleMutationOptions } from "@/domain/auth/api";
+import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldSeparator } from "@/ui/field";
 
-// "Continue with Google", above the email and password form. It signs in an
-// account or creates one: Google lands back on `callbackURL`.
-export function GoogleSignIn({ callbackURL }: { callbackURL: string }) {
-  const signIn = useMutation(signInWithGoogleMutationOptions);
+export type GoogleSignInProps = { callbackURL: string };
+
+export function GoogleSignIn({ callbackURL }: GoogleSignInProps) {
+  const signIn = useMutation(authMutations.signInWithGoogle());
   return (
     <>
       <Button

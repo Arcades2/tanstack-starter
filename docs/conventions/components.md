@@ -15,6 +15,28 @@ import { PostEditor } from "@/components/post-editor";
 Check: `noRestrictedImports` (`@/components/*/*`) and `noBarrelFile`, off only
 for `src/components/*/index.ts`, in `biome.jsonc`.
 
+## A component's props are a named `<Component>Props` type
+
+A component takes its props through a type named after it, declared right
+above it, and exported with it. A component of no
+props takes none. A component its file keeps to itself keeps its type to
+itself too.
+
+Why: a page or a test that wraps the component names its props without
+`ComponentProps<typeof …>`, and the signature stays one line.
+
+```tsx
+export type UserRoleSelectProps = {
+  user: AdminUser;
+  disabled: boolean;
+};
+
+export function UserRoleSelect({ user, disabled }: UserRoleSelectProps) {
+```
+
+Check: `tooling/biome/props-type.grit`, on `src/components/`, `src/routes/`
+and the entry points.
+
 ## shadcn components go to `src/ui/` through the CLI
 
 Add a primitive with the shadcn CLI, then format it. `components.json` puts it
@@ -86,4 +108,22 @@ share one storage key and one parser.
 ```tsx
 const theme = useTheme();
 setTheme("dark");
+```
+
+## A link that looks like a button is a `Link`
+
+Navigation is a `Link` styled with `buttonVariants` from `@/ui/button`; a
+`Button` is for an action on the page.
+
+Why: a `Button` rendering a `Link` keeps the role `button`, so a screen
+reader announces an action where the browser opens a page, and
+`getByRole("link")` does not find it.
+
+```tsx
+<Link
+  className={buttonVariants({ size: "sm", variant: "ghost" })}
+  to="/my-posts/new"
+>
+  {m.posts_new_link()}
+</Link>;
 ```

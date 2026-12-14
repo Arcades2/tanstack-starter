@@ -12,10 +12,13 @@ Why: better-auth's admin plugin and our checks read the same definitions,
 and a permission moves between roles in one file, with no migration.
 
 ```ts
-const statement = { ...defaultStatements, post: ["publish"] } as const;
+const statement = {
+  ...defaultStatements,
+  post: ["create", "update", "publish", "delete"],
+} as const;
 export const roles = {
-  user: ac.newRole({ ...userAc.statements, post: ["publish"] }),
-  admin: ac.newRole({ ...adminAc.statements, post: ["publish"] }),
+  user: ac.newRole({ ...userAc.statements }),
+  admin: ac.newRole({ ...adminAc.statements, post: [...statement.post] }),
 };
 ```
 
@@ -47,7 +50,7 @@ Three checks, one per place, on the same permissions:
   applies at once, and a revoked session is `UNAUTHENTICATED`. A refusal is
   `AppError("FORBIDDEN")`.
 - A page reserved to some users calls `requirePagePermission(user, {...})`
-  (`domain/auth/api.ts`) in its `beforeLoad`: the ErrorView's access denied,
+  (`domain/auth/permissions.ts`) in its `beforeLoad`: the ErrorView's access denied,
   with status 403 during SSR.
 - A link or a button shows only if `hasPermission(user, {...})`
   (`domain/auth/permissions.ts`) holds.
@@ -61,7 +64,7 @@ user a refusal.
 beforeLoad: ({ context }) => {
   requirePagePermission(context.session.user, { user: ["list"] });
 },
-// src/domain/auth/api.ts
+// src/domain/auth/server-fns.ts
 export const listUsersFn = createServerFn()
   .middleware([authMiddleware, requirePermission({ user: ["list"] })])
   …

@@ -1,32 +1,25 @@
-import type { AnyFieldApi } from "@tanstack/react-form";
 import { Field, FieldError, FieldLabel } from "@/ui/field";
-import { Input } from "@/ui/input";
+import { Textarea } from "@/ui/textarea";
+import { useFieldContext } from "./form-context";
 
-// A labelled input bound to a TanStack Form field, with its validation
-// errors under it (docs/conventions/forms.md).
-export function FormTextField({
-  field,
-  label,
-  type = "text",
-  autoComplete,
-}: {
-  field: AnyFieldApi;
+export type TextareaFieldProps = {
   label: string;
-  type?: "text" | "email" | "password" | "search";
-  autoComplete?: string;
-}) {
+  className?: string;
+};
+
+export function TextareaField({ label, className }: TextareaFieldProps) {
+  const field = useFieldContext<string>();
   const showErrors = field.state.meta.errors.length > 0;
   return (
     <Field data-invalid={showErrors || undefined}>
       <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-      <Input
+      <Textarea
         aria-invalid={showErrors || undefined}
-        autoComplete={autoComplete}
+        className={className}
         id={field.name}
         name={field.name}
         onBlur={field.handleBlur}
         onChange={(event) => field.handleChange(event.target.value)}
-        type={type}
         value={field.state.value}
       />
       {showErrors ? <FieldError errors={field.state.meta.errors} /> : null}

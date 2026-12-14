@@ -25,7 +25,7 @@ generic code to one screen and opens import cycles.
 
 ```ts
 // src/components/post-card.tsx
-import { postQueryOptions } from "@/domain/posts/api";
+import { postQueries } from "@/domain/posts/queries";
 ```
 
 Check: `noRestrictedImports` overrides in `biome.jsonc`, one per layer. An
@@ -54,11 +54,13 @@ Why: `setup-derived-app` deletes the Example, and the Core must still build.
 
 ```ts
 // src/components/app-nav.tsx: links to the Example by URL, never by import
-<Link to="/posts">{m.posts_nav_link()}</Link>
+{ to: "/my-posts", label: m.posts_nav, icon: NewspaperIcon },
 ```
 
 Check: `tooling/biome/core-imports-no-example.grit`, run on every `src/` file
-whose path has no `post`/`comment` part.
+whose path has no part naming a post or a comment, alone or joined by a dash
+(`posts/`, `my-posts/`, `post-editor/`, `post-table.tsx`): a Core file's
+path never names one.
 
 ## Validation uses Valibot
 

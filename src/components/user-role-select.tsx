@@ -1,11 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { authMutations } from "@/domain/auth/mutations";
 import {
-  type AdminUser,
+  defaultRole,
+  isRole,
+  type Role,
   roleNames,
-  setRoleMutationOptions,
-} from "@/domain/auth/api";
-import { defaultRole, isRole, type Role } from "@/domain/auth/permissions";
+} from "@/domain/auth/permissions";
+import type { AdminUser } from "@/domain/auth/server-fns";
 import { m } from "@/paraglide/messages";
 import {
   Select,
@@ -15,21 +17,13 @@ import {
   SelectValue,
 } from "@/ui/select";
 
-const roleLabels = {
-  user: m.auth_role_user,
-  admin: m.auth_role_admin,
-} satisfies Record<Role, () => string>;
-
-// The role of a user in the administration's list, and the control that
-// changes it. The change signs them out everywhere.
-export function UserRoleSelect({
-  user,
-  disabled,
-}: {
+export type UserRoleSelectProps = {
   user: AdminUser;
   disabled: boolean;
-}) {
-  const setRole = useMutation(setRoleMutationOptions);
+};
+
+export function UserRoleSelect({ user, disabled }: UserRoleSelectProps) {
+  const setRole = useMutation(authMutations.setRole());
   const items = roleNames.map((role) => ({
     value: role,
     label: roleLabels[role](),
@@ -68,3 +62,8 @@ export function UserRoleSelect({
     </Select>
   );
 }
+
+const roleLabels = {
+  user: m.auth_role_user,
+  admin: m.auth_role_admin,
+} satisfies Record<Role, () => string>;

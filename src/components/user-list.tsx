@@ -1,12 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  sessionQueryOptions,
-  type UsersSearch,
-  usersPageSize,
-  usersQueryOptions,
-} from "@/domain/auth/api";
+import { usersPageSize } from "@/domain/auth/constants";
 import { hasPermission } from "@/domain/auth/permissions";
+import { authQueries } from "@/domain/auth/queries";
+import type { UsersSearch } from "@/domain/auth/schemas";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import {
@@ -19,15 +16,14 @@ import {
 } from "@/ui/table";
 import { UserRoleSelect } from "./user-role-select";
 
-// The administration's users, a page at a time, each with their role, which
-// a user allowed to set roles can change, their own excepted.
-export function UserList({ search }: { search: UsersSearch }) {
-  const { data } = useQuery(usersQueryOptions(search));
-  const { data: session } = useQuery(sessionQueryOptions);
-  if (!(data && session)) {
+export type UserListProps = { search: UsersSearch };
+
+export function UserList({ search }: UserListProps) {
+  const { data } = useSuspenseQuery(authQueries.users(search));
+  const { data: session } = useSuspenseQuery(authQueries.session());
+  if (!session) {
     return null;
   }
-  // Without the permission, the roles show but cannot change.
   const canSetRole = hasPermission(session.user, {
     user: ["set-role"],
     session: ["revoke"],
@@ -86,16 +82,13 @@ export function UserList({ search }: { search: UsersSearch }) {
     </div>
   );
 }
-
-function PageLink({
-  search,
-  label,
-  disabled,
-}: {
+type PageLinkProps = {
   search: UsersSearch;
   label: string;
   disabled: boolean;
-}) {
+};
+
+function PageLink({ search, label, disabled }: PageLinkProps) {
   if (disabled) {
     return (
       <Button disabled variant="outline">

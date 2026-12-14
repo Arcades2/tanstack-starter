@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { findEmail, uniqueAddress } from "@/test/mailpit";
 import {
   accountPassword,
@@ -6,6 +6,7 @@ import {
   signIn,
   useOwnClientAddress,
 } from "./accounts";
+import { test } from "./fixtures";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 
@@ -24,7 +25,6 @@ test("a visitor signs up, verifies their email, then signs out and in", async ({
     page.getByRole("heading", { name: "Check your email" }),
   ).toBeVisible();
 
-  // Not verified yet: signing in is refused, and sends a fresh link.
   await page.goto("/sign-in");
   await signIn(page, email, accountPassword);
   await expect(page.getByText("Verify your email first")).toBeVisible();
@@ -39,7 +39,6 @@ test("a visitor signs up, verifies their email, then signs out and in", async ({
   await expect(page).toHaveURL("/home");
   await expect(page.getByText("Signed in as Ada Lovelace.")).toBeVisible();
 
-  // A signed-in user has nothing to do on the auth pages.
   await page.goto("/sign-in");
   await expect(page).toHaveURL("/home");
 
@@ -47,14 +46,15 @@ test("a visitor signs up, verifies their email, then signs out and in", async ({
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
 
-  // Sent to sign in from a protected page, then brought back to it.
-  await page.goto("/home");
-  await expect(page).toHaveURL("/sign-in?redirect=%2Fhome");
+  await page.goto("/profile");
+  await expect(page).toHaveURL("/sign-in?redirect=%2Fprofile");
   await signIn(page, email, "wrong password");
   await expect(page.getByText("Wrong email or password.")).toBeVisible();
 
   await signIn(page, email, accountPassword);
-  await expect(page).toHaveURL("/home");
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL("/profile");
 });
 
 test("a visitor who opens a protected page is sent to sign in", async ({
@@ -104,7 +104,6 @@ test("a user who forgot their password resets it through the email", async ({
   await expect(page).toHaveURL("/sign-in");
   await expect(page.getByText("Your password is changed.")).toBeVisible();
 
-  // The link is single use.
   await page.goto(link ?? "");
   await expect(
     page.getByText("This link is invalid or has expired."),

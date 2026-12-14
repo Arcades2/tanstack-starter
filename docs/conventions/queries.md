@@ -203,3 +203,26 @@ export const publishPostFn = createServerFn({ method: "POST" })
     publishPost(tx, session.user.id, data),
   );
 ```
+
+## A write shows at once through the mutation's own state
+
+When the user should see a write before the server answers, the component that
+lists the data reads the pending mutations with `useMutationState` and renders
+their variables after the query's data, marked as pending. The entry of
+`<feature>Mutations` gets an exported key for it. Never write the expected
+result into the query cache (`setQueryData` in `onMutate`).
+
+Why: a refused mutation stops being pending and its item goes away by itself,
+with no snapshot to restore. `onSettled` returns the invalidation, so the
+mutation stays pending until the list has the real row.
+
+```tsx
+// src/domain/comments/mutations.ts
+export const addCommentKey = ["comments", "add"] as const;
+
+// src/components/comment-list.tsx
+const pending = useMutationState({
+  filters: { mutationKey: addCommentKey, status: "pending" },
+  select: ({ state }) => state.variables as AddCommentInput,
+}).filter((comment) => comment.postId === postId);
+```

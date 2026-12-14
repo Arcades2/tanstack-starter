@@ -136,8 +136,8 @@ make db-migrate
 
 `make db-seed` creates an admin to sign in with (`admin@example.com`,
 `admin password`) through better-auth's API, which hashes the password,
-made-up users from `drizzle-seed`, and the admin's posts of the Example (two
-published, one draft), the same on every run. It needs an empty
+made-up users from `drizzle-seed`, and the Example's content: the admin's
+posts (two published, one draft) and two comments, the same on every run. It needs an empty
 database (`make reset` first), and refuses any database outside compose.
 `scripts/db/seed.ts` loads `scripts/db/dev-data.ts` with Vite's module
 runner, so it runs the app's own `auth`. Tests never use it: they write their
@@ -219,3 +219,31 @@ previews context rather than show a button that fails.
 GOOGLE_CLIENT_ID=….apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=…
 ```
+
+## An external API is one file that only speaks HTTP
+
+A third-party API is `src/platform/<api>.server.ts`: its URL, exported for the
+mocks, and one function per call, which sets a timeout, parses the answer with
+Valibot and throws on anything unexpected. What a failure means for the user is
+decided in the domain, not here.
+
+Why: the mock and the caller share one URL, so MSW cannot miss a request; a
+slow API fails within seconds instead of holding the function; and one Feature
+may let the action through where another refuses it.
+
+```ts
+// src/platform/spam-check.server.ts
+export async function isSpam(text: string): Promise<boolean> {
+  const response = await fetch(spamCheckUrl, {
+    …,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) {
+    throw new Error(`The spam check answered ${response.status}.`);
+  }
+  return v.parse(verdictSchema, await response.json()).spam;
+}
+```
+
+A link that leaves the app (an email's) is built with `siteUrl(path)`
+(`@/platform/site-url.server`), never from the request.

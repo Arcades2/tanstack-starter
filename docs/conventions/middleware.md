@@ -91,7 +91,22 @@ export const publishPostFn = createServerFn({ method: "POST" })
 
 A mutation that must call an external service before writing skips the
 middleware and calls `runInTransaction` from `@/platform/db/transaction.server`
-after that call. A mutation that writes only through `auth.api` (`setRoleFn`)
+after that call:
+
+```ts
+// src/domain/comments/server-fns.ts
+export const addCommentFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware, requirePermission({ comment: ["create"] })])
+  .validator(validate(addCommentSchema))
+  .handler(async ({ context: { session }, data }) => {
+    await refuseSpam(data);
+    return runInTransaction((tx, afterCommit) =>
+      addComment(tx, afterCommit, session.user.id, data),
+    );
+  });
+```
+
+A mutation that writes only through `auth.api` (`setRoleFn`)
 skips it too: better-auth writes on its own connection, outside any `tx`,
 and `auth.api` must not run while one is open.
 

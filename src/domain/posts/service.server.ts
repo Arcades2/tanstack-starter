@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { AppError } from "@/lib/app-error";
 import type { Tx } from "@/platform/db/database.server";
 import { post } from "@/platform/db/schema/posts";
@@ -55,6 +55,15 @@ export async function deletePost(
     .where(authored(postId, authorId))
     .returning({ id: post.id });
   return orNotFound(deleted);
+}
+
+export async function markPostCommented(tx: Tx, postId: string) {
+  const [commented] = await tx
+    .update(post)
+    .set({ lastCommentedAt: sql`now()`, updatedAt: sql`${post.updatedAt}` })
+    .where(and(eq(post.id, postId), isNotNull(post.publishedAt)))
+    .returning({ id: post.id });
+  return orNotFound(commented);
 }
 
 function authored(postId: string, authorId: string) {

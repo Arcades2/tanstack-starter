@@ -161,3 +161,49 @@ await publishPost(tx, author.id, v.parse(postTargetSchema, { postId }));
 
 `now()` is the transaction's start: two writes of one transaction get the
 same date.
+
+## A use case writes on several Features in one transaction
+
+A write that touches two Features is `domain/use-cases/<action>.server.ts`,
+with a service's parameters: `tx`, `afterCommit`, the acting user's id, the
+branded input. It calls one service per Feature and registers the effects.
+The server function of the main Feature calls it.
+
+Why: both writes commit or roll back together, and neither service knows the
+other Feature's writes.
+
+```ts
+// src/domain/use-cases/add-comment.server.ts
+await markPostCommented(tx, input.postId);
+const { id: commentId } = await writeComment(tx, commenterId, input);
+…
+afterCommit(() => log.info("comments.comment_added", { postId, commentId }));
+```
+
+Write first on the row the others depend on: `markPostCommented` locks the
+post until the commit, so it cannot close between the check in `writeComment`
+and the insert.
+
+## An external call before a write is a service function without `tx`
+
+When the write depends on an outside answer, the service exports a function
+that takes the branded input and no `tx`, calls the API and throws the
+`AppError` of a refusal. It also decides what a failed call means, and logs
+it. The server function awaits it, then opens the transaction
+(`docs/conventions/middleware.md`).
+
+Why: with no `tx` in its parameters, it cannot run inside a transaction by
+habit, and the integration tests reach its rule with `mockServer.use(...)`.
+
+```ts
+// src/domain/comments/service.server.ts
+export async function refuseSpam({ postId, body }: AddComment) {
+  const spam = await isSpam(body).catch(() => {
+    log.warn("comments.spam_check_failed", { postId });
+    return false;
+  });
+  if (spam) {
+    throw new AppError("comments_error_spam");
+  }
+}
+```

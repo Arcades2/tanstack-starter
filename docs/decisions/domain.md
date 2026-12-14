@@ -10,3 +10,13 @@ Why the code does what its names cannot say, by file.
   not an invalid input.
 - `src/domain/posts/service.server.ts`: a published post keeps its first
   publication date when published again.
+- `src/platform/db/schema/posts.ts`: a post takes comments until `closedAt` is
+  set. `lastCommentedAt` dates the last comment written: deleting that comment
+  leaves it.
+- `src/domain/posts/service.server.ts`: `markPostCommented` keeps
+  `updatedAt`, which dates the author's edits.
+- `src/domain/use-cases/add-comment.server.ts`: an author commenting their own
+  post gets no email. The email's data comes from `getPostForEmail`, which no
+  server function returns: it holds the author's address.
+- `src/domain/comments/service.server.ts`: a spam check that fails lets the
+  comment through: losing a real comment is worse than showing a spam.

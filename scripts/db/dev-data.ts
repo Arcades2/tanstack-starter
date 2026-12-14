@@ -1,8 +1,12 @@
+import { eq } from "drizzle-orm";
 import { seed } from "drizzle-seed";
 import * as v from "valibot";
 import { auth } from "@/domain/auth/instance.server";
+import { addCommentSchema } from "@/domain/comments/schemas";
+import { listPublishedPosts } from "@/domain/posts/reader.server";
 import { postContentSchema, postTargetSchema } from "@/domain/posts/schemas";
 import { draftPost, publishPost } from "@/domain/posts/service.server";
+import { addComment } from "@/domain/use-cases/add-comment.server";
 import { db } from "@/platform/db/client.server";
 import { user } from "@/platform/db/schema/auth";
 
@@ -48,7 +52,39 @@ export async function seedDevData() {
       },
     },
   }));
+  await seedComments(admin.id);
   return devAdmin;
+}
+
+async function seedComments(adminId: string) {
+  const [published] = await listPublishedPosts(db);
+  const [reader] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.role, "user"))
+    .limit(1);
+  if (!(published && reader)) {
+    throw new Error("The seed wrote no published post, or no user.");
+  }
+  const comments = [
+    { authorId: reader.id, body: "Glad to find this blog." },
+    { authorId: adminId, body: "Welcome! Sign in to leave a comment too." },
+  ];
+  for (const { authorId, body } of comments) {
+    // biome-ignore lint/performance/noAwaitInLoops: in order, so the answer is dated after the comment.
+    await db.transaction((tx) =>
+      addComment(
+        tx,
+        dropEffects,
+        authorId,
+        v.parse(addCommentSchema, { postId: published.id, body }),
+      ),
+    );
+  }
+}
+
+function dropEffects() {
+  return;
 }
 
 const devAdmin = {

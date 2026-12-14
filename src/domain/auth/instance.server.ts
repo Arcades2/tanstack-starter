@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins/admin";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { renderAuthResetPassword } from "@/emails/auth-reset-password";
 import { renderAuthVerifyEmail } from "@/emails/auth-verify-email";
 import { getLocale } from "@/paraglide/runtime";
 import { runInBackground } from "@/platform/background.server";
@@ -12,6 +13,21 @@ import { log, redactEmails } from "@/platform/logger.server";
 import { sendEmail } from "@/platform/mailer.server";
 import { ac, defaultRole, roles } from "./permissions";
 import { passwordMinLength } from "./rules";
+
+// Google signs in only when both of its variables are set.
+const googleProvider =
+  env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+    ? {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        // A closed sign-up closes it to Google too: only an existing
+        // account, found by its address, signs in.
+        disableSignUp: !env.AUTH_SIGN_UP,
+      }
+    : undefined;
+
+// What the auth pages offer besides the email and password.
+export const authMethods = { google: googleProvider !== undefined };
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
@@ -29,7 +45,25 @@ export const auth = betterAuth({
     disableSignUp: !env.AUTH_SIGN_UP,
     requireEmailVerification: true,
     minPasswordLength: passwordMinLength,
+    // Whoever knew the old password is signed out everywhere, like after a
+    // change from the profile. The session cookie cache keeps their devices
+    // signed in for up to 5 minutes.
+    revokeSessionsOnPasswordReset: true,
+    // Called while the request runs, then left to backgroundTasks: the
+    // locale is read before the first await. Nobody learns whether the
+    // address has an account: better-auth answers the same either way.
+    sendResetPassword: async ({ user, url }) => {
+      const locale = getLocale();
+      const email = await renderAuthResetPassword({ url, locale });
+      await sendEmail({ ...email, to: user.email, userId: user.id });
+    },
   },
+  // An account created through Google takes the address as verified, as
+  // Google reports it: no verification email. Google is linked to an
+  // existing account with the same address only once that account verified
+  // it (better-auth's requireLocalEmailVerified), so nobody can sign up with
+  // someone's address and wait for them to arrive through Google.
+  socialProviders: googleProvider ? { google: googleProvider } : {},
   emailVerification: {
     sendOnSignUp: true,
     // Signing in before verifying sends a fresh link.

@@ -19,7 +19,8 @@ src/routes/_public/index.tsx   "/"
 A page for signed-in users goes under `src/routes/_protected/`: its
 `beforeLoad` sends a visitor to `/sign-in?redirect=<path>`, then back, and
 puts `session` in the route context. Sign-in, sign-up and their kin go under
-`src/routes/_public/_auth/`, which sends a signed-in user to `signedInHome`.
+`src/routes/_public/_auth/`, which sends a signed-in user to `signedInHome`
+and puts `authMethods` in the route context (whether Google is on).
 Both layouts set `robots: noindex`.
 
 Why: the guard comes from the folder. It is a convenience only: a server

@@ -7,10 +7,17 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  // Netlify sets CONTEXT during the build only: freeze it into the bundle so
-  // src/platform/env.ts can read it at runtime.
+  // Netlify sets CONTEXT, URL and DEPLOY_PRIME_URL during the build only:
+  // freeze them into the bundle so src/platform/env.server.ts can read them
+  // at runtime. SITE_URL is the primary domain in production, the deploy's
+  // own URL on previews and branch deploys.
   define: {
     "process.env.NETLIFY_CONTEXT": JSON.stringify(process.env.CONTEXT ?? ""),
+    "process.env.SITE_URL": JSON.stringify(
+      (process.env.CONTEXT === "production"
+        ? process.env.URL
+        : process.env.DEPLOY_PRIME_URL) ?? "",
+    ),
   },
   plugins: [
     // Compiles messages/*.json into src/paraglide, options in

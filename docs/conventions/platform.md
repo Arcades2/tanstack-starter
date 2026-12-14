@@ -23,10 +23,13 @@ suffix makes Start refuse the module in a client bundle.
 
 ## The deploy context is frozen at build time
 
-Netlify sets `CONTEXT` during the build only, and `NODE_ENV` is always
-`"production"` in a build. `vite.config.ts` freezes `CONTEXT` into the bundle
-as `process.env.NETLIFY_CONTEXT`; read it as `env.NETLIFY_CONTEXT`, or
-`isProduction`. Treat any other value, absent included, as not production.
+Netlify sets `CONTEXT`, `URL` and `DEPLOY_PRIME_URL` during the build only,
+and `NODE_ENV` is always `"production"` in a build. `vite.config.ts` freezes
+`CONTEXT` into the bundle as `process.env.NETLIFY_CONTEXT`; read it as
+`env.NETLIFY_CONTEXT`, or `isProduction`. Treat any other value, absent
+included, as not production. It freezes the app's public URL the same way, as
+`env.SITE_URL`: the primary domain in production, the deploy's own URL on a
+preview or a branch deploy, absent locally.
 
 Why: the runtime cannot tell a deploy preview from production otherwise, and
 failing closed keeps previews out of search engines and mocks out of
@@ -133,4 +136,19 @@ unaware of which one runs.
 # Netlify site settings, production and deploy previews
 RESEND_API_KEY=re_…
 MAIL_FROM="tanstack-starter <noreply@example.com>"
+```
+
+## Auth needs its secret in every context
+
+`BETTER_AUTH_SECRET` (32 characters or more, `openssl rand -base64 32`) signs
+better-auth's cookies and tokens: the app does not start without it. Set a
+different one per Netlify context; the compose sets a local one.
+`AUTH_SIGN_UP=false` closes sign-up.
+
+Why: a secret shared between a preview and production would let a cookie
+signed on one be trusted by the other.
+
+```sh
+# Netlify site settings, one value per context
+BETTER_AUTH_SECRET=…
 ```

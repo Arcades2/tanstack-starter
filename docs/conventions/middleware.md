@@ -46,6 +46,22 @@ that writes is therefore `method: "POST"`.
 Why: a mutating server function is a plain HTTP endpoint that the browser
 calls with the user's cookies.
 
+## A server function that needs a user lists `authMiddleware`
+
+`authMiddleware` (`src/middleware/auth.ts`) refuses an anonymous call with
+`AppError("UNAUTHENTICATED")`, puts `session` in the context and the user's
+id in every log line of the request. List it first, before
+`transactionMiddleware`. A public function omits it on purpose.
+
+Why: the `_protected` route guard only redirects in the browser; the server
+function is the real gate.
+
+```ts
+export const updateProfileFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware, transactionMiddleware])
+  .handler(({ context: { tx, session }, data }) => …);
+```
+
 ## A mutation lists `transactionMiddleware`
 
 Every server function or server route method that writes lists

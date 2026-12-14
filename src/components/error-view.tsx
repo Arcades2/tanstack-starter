@@ -1,15 +1,26 @@
 import { useQueryErrorResetBoundary } from "@tanstack/react-query";
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, Navigate, useRouter } from "@tanstack/react-router";
 import { AppError, errorCode, errorMessage } from "@/lib/app-error";
 import { m } from "@/paraglide/messages";
 import { Button, buttonVariants } from "@/ui/button";
 
 // The one page shown when a page cannot render: the router's
 // defaultErrorComponent and defaultNotFoundComponent, in the current layout.
-// NOT_FOUND and FORBIDDEN send the user home; anything else offers a retry
-// and the request id to quote.
+// UNAUTHENTICATED sends the user to sign in; NOT_FOUND and FORBIDDEN send
+// them home; anything else offers a retry and the request id to quote.
 export function ErrorView({ error }: { error: unknown }) {
+  const router = useRouter();
   const code = errorCode(error);
+  // The session ended: sign in, then come back to this page.
+  if (code === "UNAUTHENTICATED") {
+    return (
+      <Navigate
+        replace
+        search={{ redirect: router.state.location.href }}
+        to="/sign-in"
+      />
+    );
+  }
   if (code === "NOT_FOUND" || code === "FORBIDDEN") {
     return (
       <ErrorLayout

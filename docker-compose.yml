@@ -17,6 +17,8 @@ services:
       # Every email goes to Mailpit locally (http://localhost:8025).
       SMTP_URL: smtp://mailpit:1025
       MAILPIT_URL: http://mailpit:8025
+      # Local only: each Netlify context sets its own secret.
+      BETTER_AUTH_SECRET: local-secret-never-used-outside-compose
     depends_on:
       db:
         condition: service_healthy

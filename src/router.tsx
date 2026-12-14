@@ -10,6 +10,7 @@ import { routeTree } from "./routeTree.gen";
 export function getRouter() {
   setBrowserValidationLocale();
   const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: defaultStaleTimeMs } },
     mutationCache: new MutationCache({
       onError: (error) => {
         if (errorCode(error) === "UNAUTHENTICATED") {
@@ -34,6 +35,10 @@ export function getRouter() {
   setupRouterSsrQueryIntegration({ router, queryClient });
   return router;
 }
+
+// Long enough for a slow page to hydrate without reading again what the server
+// just read, short enough for a page left open to catch up on focus.
+const defaultStaleTimeMs = 30_000;
 
 declare module "@tanstack/react-router" {
   // biome-ignore lint/style/useConsistentTypeDefinitions: Register is the router's interface, extended by declaration merging.

@@ -1,33 +1,26 @@
 import { type BrowserContext, expect, type Page } from "@playwright/test";
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
 import type { Role } from "@/domain/auth/permissions";
 import { createPasswordAccount } from "@/test/account-factory";
 import { uniqueAddress } from "@/test/mailpit";
 import { createUser } from "@/test/user-factory";
-import { e2eDatabaseUrl } from "./database";
+import { inE2eTransaction } from "./database";
 
 export const accountPassword = "correct horse battery";
 
-export async function createAccount(
+export function createAccount(
   name = "Ada Lovelace",
   { role }: { role?: Role } = {},
 ) {
-  const pool = new pg.Pool({ connectionString: e2eDatabaseUrl });
-  try {
-    return await drizzle({ client: pool }).transaction(async (tx) => {
-      const user = await createUser(tx, {
-        name,
-        email: uniqueAddress(),
-        emailVerified: true,
-        role,
-      });
-      await createPasswordAccount(tx, user.id, accountPassword);
-      return user;
+  return inE2eTransaction(async (tx) => {
+    const user = await createUser(tx, {
+      name,
+      email: uniqueAddress(),
+      emailVerified: true,
+      role,
     });
-  } finally {
-    await pool.end();
-  }
+    await createPasswordAccount(tx, user.id, accountPassword);
+    return user;
+  });
 }
 
 export async function signIn(page: Page, email: string, password: string) {

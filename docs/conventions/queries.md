@@ -100,6 +100,17 @@ page.
 const { data: posts } = useSuspenseQuery(postQueries.listPublished());
 ```
 
+## Data is fresh for 30 seconds
+
+`src/router.tsx` gives every query a `staleTime` of 30 seconds. An entry sets
+its own only when its data needs another: `Number.POSITIVE_INFINITY` for what
+never changes while the app is open (`authQueries.methods()`). A mutation does
+not wait for it: `invalidateQueries` makes the data stale at once.
+
+Why: `useSuspenseQuery` alone keeps data fresh for 1 second. A page that takes
+longer to hydrate would read again what the server just sent, and every return
+to the window would read the page's data again.
+
 ## A read the loader does not await sits in a `<QueryBoundary>`
 
 When a route only starts a read

@@ -1,6 +1,8 @@
+import { setTimeout } from "node:timers/promises";
 import { expect, type Page } from "@playwright/test";
 import { createAccount, signInAs, useOwnClientAddress } from "./accounts";
 import { test } from "./fixtures";
+import { createPublishedPost } from "./published-post";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 
@@ -99,6 +101,37 @@ test("a user has no posts to write, and is refused them with a 403", async ({
   await expect(
     page.getByRole("heading", { name: "Access denied" }),
   ).toBeVisible();
+});
+
+// useSuspenseQuery never counts data under 1 s old as stale: the scripts must
+// take longer than that for the default staleTime to matter.
+const slowerThanSuspenseStaleTimeMs = 1500;
+
+test("a page that hydrates late keeps the data the server read", async ({
+  page,
+}) => {
+  const author = await createAccount("Ada Admin", { role: "admin" });
+  const published = await createPublishedPost(author.id);
+  const serverFnCalls: Array<string> = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/_serverFn/")) {
+      serverFnCalls.push(request.url());
+    }
+  });
+
+  await page.route("**/*.js", async (route) => {
+    await setTimeout(slowerThanSuspenseStaleTimeMs);
+    await route.continue();
+  });
+
+  await page.goto(`/posts/${published.id}`);
+  await page.waitForLoadState("networkidle");
+  expect(serverFnCalls).toHaveLength(0);
+
+  await page.getByRole("link", { name: "All posts" }).click();
+  await expect(page.getByRole("link", { name: published.title })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(serverFnCalls).toHaveLength(1);
 });
 
 async function postUrlOf(link: ReturnType<Page["getByRole"]>) {

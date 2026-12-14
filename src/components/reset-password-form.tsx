@@ -18,9 +18,11 @@ const resetPasswordSchema = v.object({
   ),
 });
 
+export type ResetPasswordFormProps = { token: string };
+
 // Sets the new password with the token of the reset password email, then
 // sends the user to sign in with it.
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const navigate = useNavigate();
   const resetPassword = useMutation(authMutations.resetPassword());
   const form = useAppForm({

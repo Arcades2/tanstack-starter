@@ -21,3 +21,18 @@ try {
 ```
 
 Check: `tooling/biome/no-destructuring-assignment.grit`.
+
+## A type is `type`, never `interface`
+
+Declare an object type with `type`. The one `interface` is one that extends
+a library's interface by declaration merging (the router's `Register`), with
+a `biome-ignore` saying so.
+
+Why: one form to read; an `interface` merges silently with another of the
+same name, which only a library's extension point wants.
+
+```ts
+type VersionSource = { file: string; pattern: RegExp };
+```
+
+Check: `useConsistentTypeDefinitions` (`style: "type"`) in `biome.jsonc`.

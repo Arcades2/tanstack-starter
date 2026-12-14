@@ -24,8 +24,10 @@ export function PostDraftEditor() {
   );
 }
 
+export type PostEditorProps = { postId: string };
+
 // Rewrites one of the author's posts, and stays on it.
-export function PostEditor({ postId }: { postId: string }) {
+export function PostEditor({ postId }: PostEditorProps) {
   const { data: post } = useSuspenseQuery(postQueries.getMine(postId));
   const edit = useMutation(postMutations.edit());
   return (

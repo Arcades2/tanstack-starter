@@ -3,10 +3,10 @@
 // exactly the keys of the base locale. Run by `make lint`.
 import { readFileSync } from "node:fs";
 
-interface Settings {
+type Settings = {
   baseLocale: string;
   locales: Array<string>;
-}
+};
 
 const settings = JSON.parse(
   readFileSync("project.inlang/settings.json", "utf8"),

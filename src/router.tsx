@@ -40,6 +40,7 @@ export function getRouter() {
 }
 
 declare module "@tanstack/react-router" {
+  // biome-ignore lint/style/useConsistentTypeDefinitions: Register is the router's interface, extended by declaration merging.
   interface Register {
     router: ReturnType<typeof getRouter>;
   }

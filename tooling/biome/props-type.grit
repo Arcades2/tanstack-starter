@@ -1,0 +1,11 @@
+// Checks that a component (a PascalCase function) never types its props
+// inline: it takes a named type, `<Component>Props`, declared above it.
+or {
+  JsFunctionDeclaration(id=$name, parameters=$params),
+  JsVariableDeclarator(id=$name, initializer=JsArrowFunctionExpression(parameters=$params)),
+  JsVariableDeclarator(id=$name, initializer=JsFunctionExpression(parameters=$params))
+} where {
+  $name <: r"^[A-Z][A-Za-z0-9]*$",
+  $params <: contains TsObjectType() as $type,
+  register_diagnostic(span=$type, message="Type a component's props with a named type, <Component>Props, declared above it.", severity="error")
+}

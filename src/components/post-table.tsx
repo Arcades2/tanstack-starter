@@ -44,8 +44,9 @@ export function PostTable() {
     </Table>
   );
 }
+type PostRowProps = { post: AuthoredPost };
 
-function PostRow({ post }: { post: AuthoredPost }) {
+function PostRow({ post }: PostRowProps) {
   const publish = useMutation(postMutations.publish());
   return (
     <TableRow>

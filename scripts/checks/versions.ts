@@ -3,16 +3,16 @@
 // docker-compose.yml and @playwright/test in package.json. Run by `make lint`.
 import { readFileSync } from "node:fs";
 
-interface VersionSource {
+type VersionSource = {
   file: string;
   pattern: RegExp;
-}
+};
 
-interface Pair {
+type Pair = {
   name: string;
   left: VersionSource;
   right: VersionSource;
-}
+};
 
 const pairs: Array<Pair> = [
   {

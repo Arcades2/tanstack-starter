@@ -4,9 +4,11 @@ import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldSeparator } from "@/ui/field";
 
+export type GoogleSignInProps = { callbackURL: string };
+
 // "Continue with Google", above the email and password form. It signs in an
 // account or creates one: Google lands back on `callbackURL`.
-export function GoogleSignIn({ callbackURL }: { callbackURL: string }) {
+export function GoogleSignIn({ callbackURL }: GoogleSignInProps) {
   const signIn = useMutation(authMutations.signInWithGoogle());
   return (
     <>

@@ -44,16 +44,13 @@ function Profile() {
     </main>
   );
 }
-
-function ProfileSection({
-  title,
-  description,
-  children,
-}: {
+type ProfileSectionProps = {
   title: string;
   description: string;
   children: ReactNode;
-}) {
+};
+
+function ProfileSection({ title, description, children }: ProfileSectionProps) {
   return (
     <Card>
       <CardHeader>

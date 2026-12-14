@@ -130,8 +130,9 @@ export function AppUserMenu() {
     </SidebarMenu>
   );
 }
+type UserAvatarProps = { user: SessionUser };
 
-function UserAvatar({ user: { name, image } }: { user: SessionUser }) {
+function UserAvatar({ user: { name, image } }: UserAvatarProps) {
   return (
     <Avatar className="size-8 rounded-md">
       {image ? <AvatarImage alt="" src={image} /> : null}
@@ -139,8 +140,9 @@ function UserAvatar({ user: { name, image } }: { user: SessionUser }) {
     </Avatar>
   );
 }
+type UserIdentityProps = { user: SessionUser };
 
-function UserIdentity({ user: { name, email } }: { user: SessionUser }) {
+function UserIdentity({ user: { name, email } }: UserIdentityProps) {
   return (
     <span className="grid flex-1 text-left text-sm leading-tight">
       <span className="truncate font-medium">{name}</span>

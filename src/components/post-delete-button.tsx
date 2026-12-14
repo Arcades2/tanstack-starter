@@ -16,13 +16,13 @@ import {
 } from "@/ui/alert-dialog";
 import { Button } from "@/ui/button";
 
+export type PostDeleteButtonProps = {
+  post: Pick<AuthoredPost, "id" | "title">;
+};
+
 // Deletes one of the author's posts, once they confirm: nothing brings it
 // back.
-export function PostDeleteButton({
-  post,
-}: {
-  post: Pick<AuthoredPost, "id" | "title">;
-}) {
+export function PostDeleteButton({ post }: PostDeleteButtonProps) {
   const deletePost = useMutation(postMutations.delete());
   return (
     <AlertDialog>

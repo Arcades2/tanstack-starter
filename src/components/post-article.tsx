@@ -4,9 +4,11 @@ import { postQueries } from "@/domain/posts/queries";
 import { m } from "@/paraglide/messages";
 import { PostByline } from "./post-byline";
 
+export type PostArticleProps = { postId: string };
+
 // One post, in full. Its paragraphs are the blocks of its text separated by
 // a blank line.
-export function PostArticle({ postId }: { postId: string }) {
+export function PostArticle({ postId }: PostArticleProps) {
   const { data: post } = useSuspenseQuery(postQueries.get(postId));
   return (
     <article className="flex flex-col gap-6">

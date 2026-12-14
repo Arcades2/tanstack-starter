@@ -8,9 +8,11 @@ import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
+export type SignInFormProps = { redirect: string | undefined };
+
 // `redirect` is the page the user was sent away from, already checked to be
 // a path of this app.
-export function SignInForm({ redirect }: { redirect: string | undefined }) {
+export function SignInForm({ redirect }: SignInFormProps) {
   const navigate = useNavigate();
   const signIn = useMutation(authMutations.signIn());
   const form = useAppForm({

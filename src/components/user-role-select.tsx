@@ -22,7 +22,6 @@ const roleLabels = {
   admin: m.auth_role_admin,
 } satisfies Record<Role, () => string>;
 
-// pas de typing inline pour les components. on fait et exporte un type pour les props. Plus globalement on utilise toujours les types plutos que les interfaces (sauf pour étendre les interfaces d'autres librairies)
 export type UserRoleSelectProps = {
   user: AdminUser;
   disabled: boolean;

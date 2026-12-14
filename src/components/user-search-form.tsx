@@ -9,8 +9,10 @@ const userSearchSchema = v.object({
   search: v.pipe(v.string(), v.trim()),
 });
 
+export type UserSearchFormProps = { search: string };
+
 // Filters the administration's list by email, from its first page.
-export function UserSearchForm({ search }: { search: string }) {
+export function UserSearchForm({ search }: UserSearchFormProps) {
   const navigate = useNavigate();
   const form = useAppForm({
     defaultValues: { search },

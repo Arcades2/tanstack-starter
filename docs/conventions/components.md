@@ -15,6 +15,29 @@ import { PostEditor } from "@/components/post-editor";
 Check: `noRestrictedImports` (`@/components/*/*`) and `noBarrelFile`, off only
 for `src/components/*/index.ts`, in `biome.jsonc`.
 
+## A component's props are a named `<Component>Props` type
+
+A component takes its props through a type named after it, declared right
+above it (above its comment), and exported with it. A component of no
+props takes none. A component its file keeps to itself keeps its type to
+itself too.
+
+Why: a page or a test that wraps the component names its props without
+`ComponentProps<typeof …>`, and the signature stays one line.
+
+```tsx
+export type UserRoleSelectProps = {
+  user: AdminUser;
+  disabled: boolean;
+};
+
+// The role of a user in the administration's list, …
+export function UserRoleSelect({ user, disabled }: UserRoleSelectProps) {
+```
+
+Check: `tooling/biome/props-type.grit`, on `src/components/`, `src/routes/`
+and the entry points.
+
 ## shadcn components go to `src/ui/` through the CLI
 
 Add a primitive with the shadcn CLI, then format it. `components.json` puts it

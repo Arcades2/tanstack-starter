@@ -16,11 +16,13 @@ import {
 } from "@/ui/table";
 import { UserRoleSelect } from "./user-role-select";
 
+export type UserListProps = { search: UsersSearch };
+
 // The administration's users, a page at a time, each with their role, which
 // a user allowed to set roles can change, their own excepted.
 //
 // Il faut qu'on fasse un ticket pour parler des tableaux. Je veux qu'on intègre tanstack table et qu'on se fasse un component datatable très complet.
-export function UserList({ search }: { search: UsersSearch }) {
+export function UserList({ search }: UserListProps) {
   const { data } = useSuspenseQuery(authQueries.users(search));
   const { data: session } = useSuspenseQuery(authQueries.session());
   if (!session) {
@@ -85,16 +87,13 @@ export function UserList({ search }: { search: UsersSearch }) {
     </div>
   );
 }
-
-function PageLink({
-  search,
-  label,
-  disabled,
-}: {
+type PageLinkProps = {
   search: UsersSearch;
   label: string;
   disabled: boolean;
-}) {
+};
+
+function PageLink({ search, label, disabled }: PageLinkProps) {
   if (disabled) {
     return (
       <Button disabled variant="outline">

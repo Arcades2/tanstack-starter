@@ -69,6 +69,10 @@
       },
       "style": {
         "noDefaultExport": "error",
+        "useConsistentTypeDefinitions": {
+          "level": "error",
+          "options": { "style": "type" }
+        },
         "noEnum": "error",
         "noInferrableTypes": "error",
         "noNegationElse": "error",
@@ -883,6 +887,15 @@
     {
       "includes": ["**/*.test.ts", "**/*.test.tsx", "src/test/**", "e2e/**"],
       "plugins": ["./tooling/biome/no-vi-mock.grit"]
+    },
+    // A component types its props with a named type.
+    {
+      "includes": [
+        "src/components/**/*.tsx",
+        "src/routes/**/*.tsx",
+        "src/*.tsx"
+      ],
+      "plugins": ["./tooling/biome/props-type.grit"]
     },
     // Code checks permissions, never role names.
     {

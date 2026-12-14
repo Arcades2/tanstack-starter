@@ -52,8 +52,9 @@ export const Route = createRootRouteWithContext<{
   // public one.
   notFoundComponent: RootNotFound,
 });
+type RootDocumentProps = { children: ReactNode };
 
-function RootDocument({ children }: { children: ReactNode }) {
+function RootDocument({ children }: RootDocumentProps) {
   // Says the page is interactive: e2e tests wait for it before they type, as
   // hydration resets a field filled before it.
   useEffect(() => {

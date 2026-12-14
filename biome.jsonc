@@ -285,11 +285,23 @@
         }
       }
     },
-    // ui/ imports lib/ only: no business code.
+    // ui/ imports lib/ only: no business code. Its files stay as the shadcn
+    // CLI writes them (docs/conventions/components.md), so the strict rules
+    // upstream breaks are off here.
     {
       "includes": ["src/ui/**"],
       "linter": {
         "rules": {
+          "a11y": {
+            "noLabelWithoutControl": "off",
+            "useSemanticElements": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off",
+            "noDoubleEquals": "off",
+            "noLeakedRender": "off",
+            "noUnnecessaryConditions": "off"
+          },
           "style": {
             "noRestrictedImports": {
               "level": "error",

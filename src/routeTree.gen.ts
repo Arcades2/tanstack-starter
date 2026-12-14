@@ -9,50 +9,134 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as PublicRouteImport } from './routes/_public'
+import { Route as ProtectedHomeRouteImport } from './routes/_protected/home'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as PublicAuthRouteImport } from './routes/_public/_auth'
+import { Route as PublicAuthCheckEmailRouteImport } from './routes/_public/_auth/check-email'
+import { Route as PublicAuthSignInRouteImport } from './routes/_public/_auth/sign-in'
+import { Route as PublicAuthSignUpRouteImport } from './routes/_public/_auth/sign-up'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
+const ProtectedRoute = ProtectedRouteImport.update({
+  id: '/_protected',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PublicRoute = PublicRouteImport.update({
   id: '/_public',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ProtectedHomeRoute = ProtectedHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => ProtectedRoute,
 } as any)
 const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => PublicRoute,
 } as any)
+const PublicAuthRoute = PublicAuthRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicAuthCheckEmailRoute = PublicAuthCheckEmailRouteImport.update({
+  id: '/check-email',
+  path: '/check-email',
+  getParentRoute: () => PublicAuthRoute,
+} as any)
+const PublicAuthSignInRoute = PublicAuthSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => PublicAuthRoute,
+} as any)
+const PublicAuthSignUpRoute = PublicAuthSignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => PublicAuthRoute,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
+  '/home': typeof ProtectedHomeRoute
+  '/check-email': typeof PublicAuthCheckEmailRoute
+  '/sign-in': typeof PublicAuthSignInRoute
+  '/sign-up': typeof PublicAuthSignUpRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
+  '/home': typeof ProtectedHomeRoute
+  '/check-email': typeof PublicAuthCheckEmailRoute
+  '/sign-in': typeof PublicAuthSignInRoute
+  '/sign-up': typeof PublicAuthSignUpRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/_protected': typeof ProtectedRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
+  '/_protected/home': typeof ProtectedHomeRoute
+  '/_public/_auth': typeof PublicAuthRouteWithChildren
   '/_public/': typeof PublicIndexRoute
+  '/_public/_auth/check-email': typeof PublicAuthCheckEmailRoute
+  '/_public/_auth/sign-in': typeof PublicAuthSignInRoute
+  '/_public/_auth/sign-up': typeof PublicAuthSignUpRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/home' | '/check-email' | '/sign-in' | '/sign-up' | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/_public' | '/_public/'
+  to: '/' | '/home' | '/check-email' | '/sign-in' | '/sign-up' | '/api/auth/$'
+  id:
+    | '__root__'
+    | '/_protected'
+    | '/_public'
+    | '/_protected/home'
+    | '/_public/_auth'
+    | '/_public/'
+    | '/_public/_auth/check-email'
+    | '/_public/_auth/sign-in'
+    | '/_public/_auth/sign-up'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  ProtectedRoute: typeof ProtectedRouteWithChildren
   PublicRoute: typeof PublicRouteWithChildren
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_protected': {
+      id: '/_protected'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ProtectedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_public': {
       id: '/_public'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof PublicRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_protected/home': {
+      id: '/_protected/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof ProtectedHomeRouteImport
+      parentRoute: typeof ProtectedRoute
     }
     '/_public/': {
       id: '/_public/'
@@ -61,14 +145,79 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicIndexRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_public/_auth': {
+      id: '/_public/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicAuthRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/_auth/check-email': {
+      id: '/_public/_auth/check-email'
+      path: '/check-email'
+      fullPath: '/check-email'
+      preLoaderRoute: typeof PublicAuthCheckEmailRouteImport
+      parentRoute: typeof PublicAuthRoute
+    }
+    '/_public/_auth/sign-in': {
+      id: '/_public/_auth/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof PublicAuthSignInRouteImport
+      parentRoute: typeof PublicAuthRoute
+    }
+    '/_public/_auth/sign-up': {
+      id: '/_public/_auth/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof PublicAuthSignUpRouteImport
+      parentRoute: typeof PublicAuthRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface ProtectedRouteChildren {
+  ProtectedHomeRoute: typeof ProtectedHomeRoute
+}
+
+const ProtectedRouteChildren: ProtectedRouteChildren = {
+  ProtectedHomeRoute: ProtectedHomeRoute,
+}
+
+const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
+  ProtectedRouteChildren,
+)
+
+interface PublicAuthRouteChildren {
+  PublicAuthCheckEmailRoute: typeof PublicAuthCheckEmailRoute
+  PublicAuthSignInRoute: typeof PublicAuthSignInRoute
+  PublicAuthSignUpRoute: typeof PublicAuthSignUpRoute
+}
+
+const PublicAuthRouteChildren: PublicAuthRouteChildren = {
+  PublicAuthCheckEmailRoute: PublicAuthCheckEmailRoute,
+  PublicAuthSignInRoute: PublicAuthSignInRoute,
+  PublicAuthSignUpRoute: PublicAuthSignUpRoute,
+}
+
+const PublicAuthRouteWithChildren = PublicAuthRoute._addFileChildren(
+  PublicAuthRouteChildren,
+)
+
 interface PublicRouteChildren {
+  PublicAuthRoute: typeof PublicAuthRouteWithChildren
   PublicIndexRoute: typeof PublicIndexRoute
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
+  PublicAuthRoute: PublicAuthRouteWithChildren,
   PublicIndexRoute: PublicIndexRoute,
 }
 
@@ -76,7 +225,9 @@ const PublicRouteWithChildren =
   PublicRoute._addFileChildren(PublicRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  ProtectedRoute: ProtectedRouteWithChildren,
   PublicRoute: PublicRouteWithChildren,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

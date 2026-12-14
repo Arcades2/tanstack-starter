@@ -44,6 +44,21 @@ export const env = createEnv({
     // The sender, "Name <address>"; a domain verified on Resend in
     // production. Required with RESEND_API_KEY.
     MAIL_FROM: v.optional(v.string()),
+    // Signs better-auth's cookies and tokens: 32 random bytes or more
+    // (`openssl rand -base64 32`), one per Netlify context.
+    BETTER_AUTH_SECRET: v.pipe(v.string(), v.minLength(32)),
+    // The app's public URL, frozen into the bundle by vite.config.ts from
+    // Netlify's build variables: the links of auth emails point there.
+    // Absent locally, where any localhost port is accepted.
+    SITE_URL: v.optional(v.pipe(v.string(), v.url())),
+    // "false" closes sign-up: only existing accounts can sign in.
+    AUTH_SIGN_UP: v.optional(
+      v.pipe(
+        v.picklist(["true", "false"]),
+        v.transform((value) => value === "true"),
+      ),
+      "true",
+    ),
   },
   runtimeEnvStrict: {
     NETLIFY_CONTEXT: process.env.NETLIFY_CONTEXT,
@@ -53,6 +68,9 @@ export const env = createEnv({
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     SMTP_URL: process.env.SMTP_URL,
     MAIL_FROM: process.env.MAIL_FROM,
+    BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+    SITE_URL: process.env.SITE_URL,
+    AUTH_SIGN_UP: process.env.AUTH_SIGN_UP,
   },
   emptyStringAsUndefined: true,
 });

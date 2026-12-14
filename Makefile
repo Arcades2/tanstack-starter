@@ -41,11 +41,11 @@ test:
 test-unit:
 	$(RUN) pnpm test:unit
 
-# Builds for production, serves the build and drives the browsers of the
-# playwright service.
+# Builds for production, serves the build on its own database and drives the
+# browsers of the playwright service. Emails land in Mailpit.
 test-e2e:
 	$(COMPOSE) up --detach --wait playwright
-	$(RUN) pnpm test:e2e
+	$(RUN_DB) pnpm test:e2e
 
 # Regenerates better-auth's tables, then writes a migration for whatever the
 # schema changed. Never `drizzle-kit push`.

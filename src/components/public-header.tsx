@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { siteConfig } from "@/lib/site-config";
+import { m } from "@/paraglide/messages";
+import { buttonVariants } from "@/ui/button";
 import { LocaleSwitcher } from "./locale-switcher";
 import { ThemeSwitcher } from "./theme-switcher";
 
@@ -13,6 +15,9 @@ export function PublicHeader() {
         <div className="flex items-center gap-1">
           <LocaleSwitcher />
           <ThemeSwitcher />
+          <Link className={buttonVariants({ variant: "ghost" })} to="/sign-in">
+            {m.auth_sign_in_link()}
+          </Link>
         </div>
       </div>
     </header>

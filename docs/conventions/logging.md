@@ -33,6 +33,11 @@ log.info("auth.user_signed_up", { email: user.email });
 log.info("auth.user_signed_up", { userId: user.id });
 ```
 
+One exception: better-auth's own log sentences go out as a `message` field
+(`auth.library_reported`), with every email address replaced by
+`redactEmails`. Its messages are written by the library, not typed by a user,
+and some carry the user's address.
+
 Check: none, it is an Invariant held by review. `redact` in the logger blanks
 `password`, `token`, `secret`, `authorization`, `cookie`, `email` and
 `headers.*` as a safety net only.

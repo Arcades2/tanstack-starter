@@ -21,7 +21,7 @@ export function PostArticle({ postId }: PostArticleProps) {
         <PostByline post={post} />
       </header>
       {post.body.split(/\n\s*\n/).map((paragraph, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: see above.
+        // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs have no ids, and keep their order while the post is shown.
         <p className="whitespace-pre-line" key={index}>
           {paragraph}
         </p>

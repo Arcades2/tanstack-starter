@@ -17,7 +17,7 @@ export async function seedDevData() {
     body: { ...devAdmin, role: "admin", data: { emailVerified: true } },
   });
   for (const { published, ...content } of devPosts) {
-    // biome-ignore lint/performance/noAwaitInLoops: see above.
+    // biome-ignore lint/performance/noAwaitInLoops: in order, so each post is published after the one before.
     await db.transaction(async (tx) => {
       const post = await draftPost(
         tx,

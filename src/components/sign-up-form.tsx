@@ -2,15 +2,15 @@ import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
-import { signUpMutationOptions } from "@/domain/auth/api";
-import { passwordMinLength } from "@/domain/auth/rules";
+import { passwordMinLength } from "@/domain/auth/constants";
+import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
 import { FormTextField } from "./form-text-field";
 
 // The form's own schema: its input is what the fields hold, its output what
-// signUpMutationOptions takes.
+// authMutations.signUp() takes.
 const signUpSchema = v.object({
   name: v.pipe(
     v.string(),
@@ -32,7 +32,7 @@ const signUpSchema = v.object({
 
 export function SignUpForm() {
   const navigate = useNavigate();
-  const signUp = useMutation(signUpMutationOptions);
+  const signUp = useMutation(authMutations.signUp());
   const form = useForm({
     defaultValues: { name: "", email: "", password: "" },
     validationLogic: revalidateLogic(),

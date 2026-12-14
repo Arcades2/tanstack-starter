@@ -1,11 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import {
-  draftPostMutationOptions,
-  editPostMutationOptions,
-  myPostQueryOptions,
-} from "@/domain/posts/api";
+import { postMutations } from "@/domain/posts/mutations";
+import { postQueries } from "@/domain/posts/queries";
 import { m } from "@/paraglide/messages";
 import { PostForm } from "./post-form";
 
@@ -14,7 +11,7 @@ const emptyPost = { title: "", body: "" };
 // Writes a new draft, then lists the author's posts, where it shows.
 export function PostDraftEditor() {
   const navigate = useNavigate();
-  const draft = useMutation(draftPostMutationOptions);
+  const draft = useMutation(postMutations.draft());
   return (
     <PostForm
       initial={emptyPost}
@@ -31,8 +28,8 @@ export function PostDraftEditor() {
 
 // Rewrites one of the author's posts, and stays on it.
 export function PostEditor({ postId }: { postId: string }) {
-  const { data: post } = useQuery(myPostQueryOptions(postId));
-  const edit = useMutation(editPostMutationOptions);
+  const { data: post } = useQuery(postQueries.getMine(postId));
+  const edit = useMutation(postMutations.edit());
   if (!post) {
     return null;
   }

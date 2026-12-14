@@ -4,6 +4,7 @@ import {
   defaultStatements,
   userAc,
 } from "better-auth/plugins/admin/access";
+import { pageError } from "@/lib/page-error";
 
 // Every permission the app knows, by resource: better-auth's admin plugin
 // reads `user` and `session`. A Feature adds its resource here.
@@ -26,6 +27,9 @@ export const roles = {
 };
 
 export type Role = keyof typeof roles;
+
+// Every role, in the order the administration offers them.
+export const roleNames = Object.keys(roles) as Array<Role>;
 
 // The role a new user gets.
 export const defaultRole: Role = "user";
@@ -53,4 +57,17 @@ export function hasPermission(
 // Whether a value names one of the roles above.
 export function isRole(value: string | null | undefined): value is Role {
   return typeof value === "string" && Object.hasOwn(roles, value);
+}
+
+// Refuses a page to a user whose roles lack the permissions: the ErrorView's
+// access denied, with status 403 during SSR. Call it in the page's
+// beforeLoad. A convenience, like the _protected guard: the page's server
+// functions check the same permissions themselves (requirePermission).
+export function requirePagePermission(
+  user: { role?: string | null | undefined },
+  permissions: Permissions,
+): void {
+  if (!hasPermission(user, permissions)) {
+    throw pageError("FORBIDDEN");
+  }
 }

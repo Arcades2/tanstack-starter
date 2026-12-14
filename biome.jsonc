@@ -203,7 +203,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/components/*/*"],
@@ -239,7 +239,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/components/*/*"],
@@ -276,7 +276,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   }
                 ]
               }
@@ -356,7 +356,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   }
                 ]
               }
@@ -425,7 +425,7 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/domain/*/service.server"],
@@ -434,10 +434,14 @@
                   {
                     "group": [
                       "@/domain/use-cases/**",
-                      "@/domain/*/api",
-                      "./api"
+                      "@/domain/*/server-fns",
+                      "@/domain/*/queries",
+                      "@/domain/*/mutations",
+                      "./server-fns",
+                      "./queries",
+                      "./mutations"
                     ],
-                    "message": "A service imports only readers from domain/."
+                    "message": "A service imports only readers and schemas from domain/."
                   },
                   {
                     "group": ["@/platform/db/client.server"],
@@ -451,9 +455,9 @@
         }
       }
     },
-    // api.ts imports its own feature's service, never another feature's.
+    // server-fns.ts imports its own feature's service, never another feature's.
     {
-      "includes": ["src/domain/*/api.ts"],
+      "includes": ["src/domain/*/server-fns.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -474,11 +478,36 @@
                   },
                   {
                     "group": ["@/domain/auth/client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/domain/*/service.server"],
-                    "message": "api.ts imports only its own feature's service, as ./service.server; another feature's writes go through a use case."
+                    "message": "server-fns.ts imports only its own feature's service, as ./service.server; another feature's writes go through a use case."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    // domain/auth/mutations.ts is the one file that imports the better-auth client.
+    {
+      "includes": ["src/domain/auth/mutations.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/hooks/**", "@/mocks/**", "@/test/**"],
+                    "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
+                  },
+                  {
+                    "group": ["@/domain/auth/client"],
+                    "message": "Import the better-auth client as ./client."
                   }
                 ]
               }
@@ -510,15 +539,19 @@
                   },
                   {
                     "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/api.ts imports the better-auth client; use domain/auth/api.ts."
+                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
                     "group": ["@/domain/use-cases/**", "./*"],
                     "message": "A use case never imports another use case."
                   },
                   {
-                    "group": ["@/domain/*/api"],
-                    "message": "A use case imports only services and readers from domain/."
+                    "group": [
+                      "@/domain/*/server-fns",
+                      "@/domain/*/queries",
+                      "@/domain/*/mutations"
+                    ],
+                    "message": "A use case imports only services, readers and schemas from domain/."
                   },
                   {
                     "group": ["@/platform/db/client.server"],

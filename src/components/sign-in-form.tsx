@@ -2,7 +2,8 @@ import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
-import { signedInHome, signInMutationOptions } from "@/domain/auth/api";
+import { signedInHome } from "@/domain/auth/constants";
+import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
@@ -12,7 +13,7 @@ import { FormTextField } from "./form-text-field";
 // a path of this app.
 export function SignInForm({ redirect }: { redirect: string | undefined }) {
   const navigate = useNavigate();
-  const signIn = useMutation(signInMutationOptions);
+  const signIn = useMutation(authMutations.signIn());
   const form = useForm({
     defaultValues: { email: "", password: "" },
     validationLogic: revalidateLogic(),
@@ -65,7 +66,7 @@ export function SignInForm({ redirect }: { redirect: string | undefined }) {
 }
 
 // globalement plutot mettre en bas les choses secondaires par rapport au fichier en cours. Ici c'est SignInForm que l'on veut voir en premier par exemple et non le schema. La règle est applicable ailleurs
-// The form's own schema: its output is what signInMutationOptions takes.
+// The form's own schema: its output is what authMutations.signIn() takes.
 const signInSchema = v.object({
   email: v.pipe(
     v.string(),

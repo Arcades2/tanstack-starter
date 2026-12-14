@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { signedInHome } from "@/domain/auth/api";
+import { signedInHome } from "@/domain/auth/constants";
 import { siteConfig } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import {

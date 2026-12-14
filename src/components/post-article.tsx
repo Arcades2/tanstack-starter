@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { postQueryOptions } from "@/domain/posts/api";
+import { postQueries } from "@/domain/posts/queries";
 import { m } from "@/paraglide/messages";
 import { PostByline } from "./post-byline";
 
 // One post, in full. Its paragraphs are the blocks of its text separated by
 // a blank line.
 export function PostArticle({ postId }: { postId: string }) {
-  const { data: post } = useQuery(postQueryOptions(postId));
+  const { data: post } = useQuery(postQueries.get(postId));
   if (!post) {
     return null;
   }

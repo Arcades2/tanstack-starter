@@ -2,10 +2,8 @@ import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as v from "valibot";
-import {
-  sessionQueryOptions,
-  updateNameMutationOptions,
-} from "@/domain/auth/api";
+import { authMutations } from "@/domain/auth/mutations";
+import { authQueries } from "@/domain/auth/queries";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
@@ -21,8 +19,8 @@ const profileNameSchema = v.object({
 
 // The user's name, as the app shows it, and the form to change it.
 export function ProfileNameForm() {
-  const { data: session } = useQuery(sessionQueryOptions);
-  const updateName = useMutation(updateNameMutationOptions);
+  const { data: session } = useQuery(authQueries.session());
+  const updateName = useMutation(authMutations.updateName());
   const form = useForm({
     defaultValues: { name: session?.user.name ?? "" },
     validationLogic: revalidateLogic(),

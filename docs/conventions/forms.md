@@ -4,7 +4,7 @@
 
 The form's Valibot schema lives in the form's component, next to its fields.
 Its input is what the fields hold (strings), its output what the mutation of
-the feature's `api.ts` takes. The server function validates that output with
+the feature's `<feature>Mutations` entry takes. The server function validates that output with
 its own schema, in `.validator()`. Never share one schema between the two.
 
 Why: the output of the form's schema is the input of the server function's.
@@ -20,11 +20,13 @@ const postFormSchema = v.object({
   readingMinutes: v.pipe(v.string(), v.toNumber(), v.integer()),
 });
 
-// src/domain/posts/api.ts
-const publishPostSchema = v.object({
+// src/domain/posts/schemas.ts
+export const publishPostSchema = v.object({
   title: v.pipe(v.string(), v.nonEmpty()),
   readingMinutes: v.pipe(v.number(), v.integer()),
 });
+
+// src/domain/posts/server-fns.ts
 export const publishPostFn = createServerFn({ method: "POST" })
   .validator(validate(publishPostSchema))
   …

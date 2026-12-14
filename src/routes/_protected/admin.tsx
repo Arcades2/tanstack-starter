@@ -2,7 +2,8 @@ import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import * as v from "valibot";
 import { UserList } from "@/components/user-list";
 import { UserSearchForm } from "@/components/user-search-form";
-import { requirePagePermission, usersQueryOptions } from "@/domain/auth/api";
+import { requirePagePermission } from "@/domain/auth/permissions";
+import { authQueries } from "@/domain/auth/queries";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/_protected/admin")({
   },
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) =>
-    context.queryClient.ensureQueryData(usersQueryOptions(deps)),
+    context.queryClient.ensureQueryData(authQueries.users(deps)),
   head: () => ({ meta: [{ title: pageTitle(m.auth_admin_title()) }] }),
   component: Admin,
 });

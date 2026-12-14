@@ -1,7 +1,7 @@
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import * as v from "valibot";
-import { requestPasswordResetMutationOptions } from "@/domain/auth/api";
+import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
@@ -18,7 +18,7 @@ const forgotPasswordSchema = v.object({
 // Asks for the reset password email, then says it is sent in place of the
 // form, without telling whether the address has an account.
 export function ForgotPasswordForm() {
-  const requestReset = useMutation(requestPasswordResetMutationOptions);
+  const requestReset = useMutation(authMutations.requestPasswordReset());
   const form = useForm({
     defaultValues: { email: "" },
     validationLogic: revalidateLogic(),

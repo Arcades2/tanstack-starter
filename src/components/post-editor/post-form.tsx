@@ -1,7 +1,10 @@
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import * as v from "valibot";
 import { FormTextField } from "@/components/form-text-field";
-import { type PostContentInput, postTitleMaxLength } from "@/domain/posts/api";
+import {
+  type PostContentInput,
+  postTitleMaxLength,
+} from "@/domain/posts/schemas";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";

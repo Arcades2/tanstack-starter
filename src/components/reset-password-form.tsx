@@ -3,8 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import * as v from "valibot";
-import { resetPasswordMutationOptions } from "@/domain/auth/api";
-import { passwordMinLength } from "@/domain/auth/rules";
+import { passwordMinLength } from "@/domain/auth/constants";
+import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
@@ -23,7 +23,7 @@ const resetPasswordSchema = v.object({
 // sends the user to sign in with it.
 export function ResetPasswordForm({ token }: { token: string }) {
   const navigate = useNavigate();
-  const resetPassword = useMutation(resetPasswordMutationOptions);
+  const resetPassword = useMutation(authMutations.resetPassword());
   const form = useForm({
     defaultValues: { newPassword: "" },
     validationLogic: revalidateLogic(),

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PostArticle } from "@/components/post-article";
-import { postQueryOptions } from "@/domain/posts/api";
+import { postQueries } from "@/domain/posts/queries";
 import { excerpt } from "@/lib/excerpt";
 import { pageTitle } from "@/lib/site-config";
 
@@ -9,7 +9,7 @@ import { pageTitle } from "@/lib/site-config";
 export const Route = createFileRoute("/_public/posts/$postId")({
   loader: async ({ context, params }) => {
     const post = await context.queryClient.ensureQueryData(
-      postQueryOptions(params.postId),
+      postQueries.get(params.postId),
     );
     return { title: post.title, description: excerpt(post.body) };
   },

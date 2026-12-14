@@ -11,8 +11,8 @@ import * as schema from "@/platform/db/schema/auth";
 import { env } from "@/platform/env.server";
 import { log, redactEmails } from "@/platform/logger.server";
 import { sendEmail } from "@/platform/mailer.server";
+import { passwordMinLength } from "./constants";
 import { ac, defaultRole, roles } from "./permissions";
-import { passwordMinLength } from "./rules";
 
 // Google signs in only when both of its variables are set.
 const googleProvider =

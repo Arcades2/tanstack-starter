@@ -2,8 +2,8 @@ import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as v from "valibot";
-import { changePasswordMutationOptions } from "@/domain/auth/api";
-import { passwordMinLength } from "@/domain/auth/rules";
+import { passwordMinLength } from "@/domain/auth/constants";
+import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import { FieldGroup } from "@/ui/field";
@@ -26,7 +26,7 @@ const emptyPasswords = { currentPassword: "", newPassword: "" };
 
 // Changes the password; every other device is signed out.
 export function PasswordChangeForm() {
-  const changePassword = useMutation(changePasswordMutationOptions);
+  const changePassword = useMutation(authMutations.changePassword());
   const form = useForm({
     defaultValues: emptyPasswords,
     validationLogic: revalidateLogic(),

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { SignUpForm } from "@/components/sign-up-form";
-import { signedInHome } from "@/domain/auth/api";
+import { signedInHome } from "@/domain/auth/constants";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";

@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { publishedPostsQueryOptions } from "@/domain/posts/api";
+import { postQueries } from "@/domain/posts/queries";
 import { excerpt } from "@/lib/excerpt";
 import { m } from "@/paraglide/messages";
 import { PostByline } from "./post-byline";
 
 // The published posts, newest first, each with its start.
 export function PostList() {
-  const { data: posts } = useQuery(publishedPostsQueryOptions);
+  const { data: posts } = useQuery(postQueries.listPublished());
 
   // abcence de data à améliorer. Soit gérer les loadings state soit d'utiliser useSuspenceQuery. Vu notre gestion du preload au niveau des pages, on peut partir sur useSuspenceQuery par défaut j'ai l'impression. Le truc que j'aime moins avec useSuspenseQuery est la gestion des erreurs. Si on ne met pas d' error boundary autour, ça va remonter aux boundary de la page et ce n'est jamais bien de casser toute la page juste parce que un component qu'elle contient ne marche pas. A discuter de tout ça peut-être
   if (!posts) {

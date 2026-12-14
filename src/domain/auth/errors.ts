@@ -1,4 +1,4 @@
-import { AppError } from "@/lib/app-error";
+import { AppError, errorMessage } from "@/lib/app-error";
 
 // What the better-auth client returns instead of throwing.
 export type AuthClientError = { status: number; code?: string | undefined };
@@ -52,4 +52,9 @@ export function socialSignInAppError(code: string): AppError {
     default:
       return new AppError("auth_error_google_failed");
   }
+}
+
+// What the sign-in page says when Google sent the user back with `?error=`.
+export function googleSignInErrorMessage(code: string): string {
+  return errorMessage(socialSignInAppError(code));
 }

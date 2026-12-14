@@ -1,4 +1,4 @@
-import type { ReadablePost } from "@/domain/posts/api";
+import type { ReadablePost } from "@/domain/posts/server-fns";
 import { formatDate } from "@/lib/format";
 import { m } from "@/paraglide/messages";
 

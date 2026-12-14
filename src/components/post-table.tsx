@@ -1,11 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import {
-  type AuthoredPost,
-  myPostsQueryOptions,
-  publishPostMutationOptions,
-} from "@/domain/posts/api";
+import { postMutations } from "@/domain/posts/mutations";
+import { postQueries } from "@/domain/posts/queries";
+import type { AuthoredPost } from "@/domain/posts/server-fns";
 import { formatDate } from "@/lib/format";
 import { m } from "@/paraglide/messages";
 import { Button, buttonVariants } from "@/ui/button";
@@ -22,7 +20,7 @@ import { PostDeleteButton } from "./post-delete-button";
 // The signed-in author's posts, newest first, each with what the author can
 // do with it.
 export function PostTable() {
-  const { data: posts } = useQuery(myPostsQueryOptions);
+  const { data: posts } = useQuery(postQueries.listMine());
   if (!posts) {
     return null;
   }
@@ -51,7 +49,7 @@ export function PostTable() {
 }
 
 function PostRow({ post }: { post: AuthoredPost }) {
-  const publish = useMutation(publishPostMutationOptions);
+  const publish = useMutation(postMutations.publish());
   return (
     <TableRow>
       <TableCell className="font-medium">{post.title}</TableCell>

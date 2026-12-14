@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
 import { HouseIcon, type LucideIcon, NewspaperIcon } from "lucide-react";
-import { sessionQueryOptions } from "@/domain/auth/api";
 import { hasPermission, type Permissions } from "@/domain/auth/permissions";
+import { authQueries } from "@/domain/auth/queries";
 import { m } from "@/paraglide/messages";
 import {
   SidebarGroup,
@@ -38,7 +38,7 @@ const navItems: Array<NavItem> = [
 export function AppNav() {
   const matchRoute = useMatchRoute();
   const { setOpenMobile } = useSidebar();
-  const { data: session } = useQuery(sessionQueryOptions);
+  const { data: session } = useQuery(authQueries.session());
   const items = navItems.filter(
     ({ permissions }) =>
       !permissions || (session && hasPermission(session.user, permissions)),

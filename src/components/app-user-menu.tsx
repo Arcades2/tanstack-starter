@@ -8,12 +8,10 @@ import {
   SunMoonIcon,
   UserIcon,
 } from "lucide-react";
-import {
-  type SessionUser,
-  sessionQueryOptions,
-  signOutMutationOptions,
-} from "@/domain/auth/api";
+import { authMutations } from "@/domain/auth/mutations";
 import { hasPermission } from "@/domain/auth/permissions";
+import { authQueries } from "@/domain/auth/queries";
+import type { SessionUser } from "@/domain/auth/server-fns";
 import { m } from "@/paraglide/messages";
 import { locales } from "@/paraglide/runtime";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
@@ -42,10 +40,10 @@ import { ThemeRadioGroup } from "./theme-switcher";
 // administration if they may list users, theme, language, sign out. It
 // reads the session itself, so a new name shows as soon as it is saved.
 export function AppUserMenu() {
-  const { data: session } = useQuery(sessionQueryOptions);
+  const { data: session } = useQuery(authQueries.session());
   const { isMobile, setOpenMobile } = useSidebar();
   const navigate = useNavigate();
-  const signOut = useMutation(signOutMutationOptions);
+  const signOut = useMutation(authMutations.signOut());
   if (!session) {
     return null;
   }

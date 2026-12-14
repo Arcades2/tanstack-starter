@@ -1,12 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  sessionQueryOptions,
-  type UsersSearch,
-  usersPageSize,
-  usersQueryOptions,
-} from "@/domain/auth/api";
+import { usersPageSize } from "@/domain/auth/constants";
 import { hasPermission } from "@/domain/auth/permissions";
+import { authQueries } from "@/domain/auth/queries";
+import type { UsersSearch } from "@/domain/auth/schemas";
 import { m } from "@/paraglide/messages";
 import { Button } from "@/ui/button";
 import {
@@ -24,8 +21,8 @@ import { UserRoleSelect } from "./user-role-select";
 //
 // Il faut qu'on fasse un ticket pour parler des tableaux. Je veux qu'on intègre tanstack table et qu'on se fasse un component datatable très complet.
 export function UserList({ search }: { search: UsersSearch }) {
-  const { data } = useQuery(usersQueryOptions(search));
-  const { data: session } = useQuery(sessionQueryOptions);
+  const { data } = useQuery(authQueries.users(search));
+  const { data: session } = useQuery(authQueries.session());
   if (!(data && session)) {
     return null;
   }

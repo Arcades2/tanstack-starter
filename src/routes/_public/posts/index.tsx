@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PostList } from "@/components/post-list";
-import { publishedPostsQueryOptions } from "@/domain/posts/api";
+import { postQueries } from "@/domain/posts/queries";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 
 // The published posts, for anyone.
 export const Route = createFileRoute("/_public/posts/")({
   loader: ({ context }) =>
-    context.queryClient.ensureQueryData(publishedPostsQueryOptions),
+    context.queryClient.ensureQueryData(postQueries.listPublished()),
   head: () => ({ meta: [{ title: pageTitle(m.posts_list_title()) }] }),
   component: Posts,
 });

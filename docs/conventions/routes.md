@@ -128,7 +128,8 @@ src/routes/_protected/my-posts/$postId.tsx
 ## A route preloads; its components read
 
 A route declares itself, reads its params and mounts Smart components. Its
-loader fills the cache with the options of `api.ts` those components read:
+loader fills the cache with the `<feature>Queries` entries those components
+read:
 `ensureQueryData` for what the page cannot render without (a missing post
 must be the 404 before anything renders), `prefetchQuery` for what can
 arrive later. The component reads the data itself with `useQuery`, never
@@ -140,7 +141,7 @@ up to date when a mutation invalidates it (`docs/conventions/queries.md`).
 ```tsx
 export const Route = createFileRoute("/_protected/my-posts/$postId")({
   loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(myPostQueryOptions(params.postId)),
+    context.queryClient.ensureQueryData(postQueries.getMine(params.postId)),
   component: EditPost,
 });
 
@@ -162,7 +163,7 @@ Why: `head()` runs before the components and cannot read the query cache;
 ```tsx
 loader: async ({ context, params }) => {
   const post = await context.queryClient.ensureQueryData(
-    postQueryOptions(params.postId),
+    postQueries.get(params.postId),
   );
   return { title: post.title, description: excerpt(post.body) };
 },

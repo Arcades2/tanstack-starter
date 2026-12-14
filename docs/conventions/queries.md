@@ -62,6 +62,10 @@ Each entry of `<feature>Mutations` refreshes the feature's queries in
 `invalidateQueries` for data, `removeQueries` when the data must not be
 shown again (the session, after signing in or out).
 
+A mutation that changes nothing its feature reads has no `onSettled`:
+signing up (the account waits for its email to be verified), asking for the
+reset password email, leaving for Google.
+
 Why: success or failure, the server may have changed; the page that called
 the mutation does not have to know which queries to refresh.
 
@@ -125,7 +129,7 @@ one is gone at once.
 ```ts
 updateName: () =>
   mutationOptions({
-    onSettled: refreshSession, // invalidateQueries({ queryKey: authQueries.all() })
+    onSettled: refreshAuth, // invalidateQueries({ queryKey: authQueries.all() })
     mutationFn: async (input: UpdateNameInput) =>
       unwrap(await authClient.updateUser(input)),
   }),

@@ -3,8 +3,8 @@ import { signedInHome } from "@/domain/auth/constants";
 import { authQueries } from "@/domain/auth/queries";
 
 // The auth pages, in a centered column. A signed-in user has nothing to do
-// here. The pages read from the context what they offer besides the email
-// and password (authMethods).
+// here. The pages read what they offer besides the email and password
+// (authQueries.methods()), loaded here.
 export const Route = createFileRoute("/_public/_auth")({
   beforeLoad: async ({ context }) => {
     const session = await context.queryClient.ensureQueryData(
@@ -13,10 +13,7 @@ export const Route = createFileRoute("/_public/_auth")({
     if (session) {
       throw redirect({ to: signedInHome });
     }
-    const authMethods = await context.queryClient.ensureQueryData(
-      authQueries.methods(),
-    );
-    return { authMethods };
+    await context.queryClient.ensureQueryData(authQueries.methods());
   },
   head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
   component: AuthLayout,

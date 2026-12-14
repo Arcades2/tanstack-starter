@@ -40,6 +40,7 @@ export const getPostFn = createServerFn()
     return post;
   });
 
+// A post as its page shows it, with its author's name.
 export type ReadablePost = Awaited<ReturnType<typeof getPostFn>>;
 
 // The signed-in author's own posts, drafts included.
@@ -49,8 +50,11 @@ export const listMyPostsFn = createServerFn()
     listAuthoredPosts(db, session.user.id),
   );
 
+// One of the author's posts, as their list shows it.
 export type AuthoredPost = Awaited<ReturnType<typeof listMyPostsFn>>[number];
 
+// One of the signed-in author's posts, draft or published, to edit; another
+// author's post is missing: the 404.
 export const getMyPostFn = createServerFn()
   .middleware([authMiddleware, requirePermission({ post: ["create"] })])
   .validator(validate(readPostSchema))
@@ -62,6 +66,8 @@ export const getMyPostFn = createServerFn()
     return post;
   });
 
+// The writes: each one on a post of the signed-in author, behind its
+// permission, in one transaction.
 export const draftPostFn = createServerFn({ method: "POST" })
   .middleware([
     authMiddleware,

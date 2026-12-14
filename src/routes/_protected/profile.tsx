@@ -44,6 +44,7 @@ function Profile() {
     </main>
   );
 }
+
 type ProfileSectionProps = {
   title: string;
   description: string;

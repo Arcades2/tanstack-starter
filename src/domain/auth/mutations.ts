@@ -83,7 +83,7 @@ export const authMutations = {
     }),
   updateName: () =>
     mutationOptions({
-      onSettled: refreshSession,
+      onSettled: refreshAuth,
       mutationFn: async (input: UpdateNameInput) =>
         unwrap(await authClient.updateUser(input)),
     }),
@@ -91,7 +91,7 @@ export const authMutations = {
   // device gets a new session.
   changePassword: () =>
     mutationOptions({
-      onSettled: refreshSession,
+      onSettled: refreshAuth,
       mutationFn: async (input: ChangePasswordInput) =>
         unwrap(
           await authClient.changePassword({
@@ -108,7 +108,7 @@ export const authMutations = {
     }),
   setRole: () =>
     mutationOptions({
-      onSettled: refreshSession,
+      onSettled: refreshAuth,
       mutationFn: (input: SetRoleInput) => setRoleFn({ data: input }),
     }),
 };
@@ -124,8 +124,9 @@ type ResetPasswordInput = { token: string; newPassword: string };
 // adds `?token=` to a valid link only.
 const resetPasswordPath = "/reset-password";
 
-// The session's user changed: the pages that show it read it again.
-function refreshSession(
+// What auth shows changed (the session's user, a role in the users list):
+// the pages that show it read it again.
+function refreshAuth(
   _data: unknown,
   _error: unknown,
   _variables: unknown,

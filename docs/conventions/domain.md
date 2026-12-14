@@ -4,13 +4,13 @@
 
 - A reader (`reader.server.ts`) imports no `domain/` file.
 - A service (`service.server.ts`) imports readers, never another service.
-- A use case (`use-cases/<action>.server.ts`) imports services and readers,
-  never another use case.
+- A use case (`use-cases/<action>.server.ts`) imports services, readers and
+  schemas, never another use case.
 - `server-fns.ts` imports its own feature's reader and service (as
   `./reader.server`, `./service.server`), any reader, use cases and
   `middleware/`, never another feature's service.
-- `schemas.ts` is imported by `server-fns.ts`, `mutations.ts` and the
-  service; `queries.ts` and `mutations.ts` import `server-fns.ts`.
+- `schemas.ts` is imported by any file of its feature but the reader, and
+  by use cases; `queries.ts` and `mutations.ts` import `server-fns.ts`.
 - Only `domain/auth/mutations.ts` imports `domain/auth/client.ts`, as
   `./client`. Auth's files beyond the fixed names (ADR 0003, ADR 0005) are
   `instance.server.ts`, `errors.ts`, `constants.ts` and `permissions.ts`,

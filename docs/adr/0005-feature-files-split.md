@@ -1,6 +1,6 @@
 # A Feature's `api.ts` splits into four files
 
-Amends [ADR 0003](0003-domain-layer-auth-and-app-shell.md) and the decision
+Amends [ADR 0002](0002-layered-flat-layout.md), [ADR 0003](0003-domain-layer-auth-and-app-shell.md) and the decision
 of issue #20.
 
 ADR 0003 gave each Feature `api.ts`, holding its query keys, Valibot schemas,

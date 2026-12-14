@@ -1,6 +1,3 @@
-// better-auth's CLI writes Drizzle 0.x relations (`relations()` from
-// "drizzle-orm"), which Drizzle 1.0 no longer exports. Its adapter does not
-// need them, so `make db-generate` drops them from the generated schema.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const file = "src/platform/db/schema/auth.ts";

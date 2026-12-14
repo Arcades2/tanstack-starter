@@ -3,8 +3,6 @@ import { env } from "@/platform/env.server";
 import { log } from "@/platform/logger.server";
 import { type MockedApi, mockedApis } from "./apis";
 
-// Starts MSW with the handlers of the enabled APIs, when the deploy context
-// allows it. Requests no handler answers reach the network.
 export function startMocks({
   context = env.NETLIFY_CONTEXT,
   apis = mockedApis,
@@ -26,8 +24,6 @@ export function startMocks({
   return server;
 }
 
-// The Netlify deploy contexts that mock third-party APIs. Fail-closed: any
-// other value, absent or unknown included, reaches the real APIs.
 const mockedContexts: ReadonlyArray<string> = [
   "deploy-preview",
   "branch-deploy",

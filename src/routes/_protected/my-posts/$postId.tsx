@@ -4,7 +4,6 @@ import { postQueries } from "@/domain/posts/queries";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 
-// One of the author's posts, to rewrite. Another author's post is the 404.
 export const Route = createFileRoute("/_protected/my-posts/$postId")({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(postQueries.getMine(params.postId)),

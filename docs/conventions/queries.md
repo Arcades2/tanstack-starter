@@ -185,3 +185,10 @@ export const publishPostFn = createServerFn({ method: "POST" })
     publishPost(tx, session.user.id, data),
   );
 ```
+
+## Decisions held by the code
+
+What the code does that its names cannot say, by file.
+
+- `src/components/app-user-menu.tsx`: the user menu reads the session
+  itself, so a new name shows as soon as it is saved.

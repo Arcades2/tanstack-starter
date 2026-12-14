@@ -12,9 +12,6 @@ import {
   useSidebar,
 } from "@/ui/sidebar";
 
-// The app's pages in the sidebar, those the user may open. The page shown,
-// or one under it, is highlighted; following a link closes the drawer on
-// mobile.
 export function AppNav() {
   const matchRoute = useMatchRoute();
   const { setOpenMobile } = useSidebar();
@@ -50,12 +47,9 @@ type NavItem = {
   to: NonNullable<LinkProps["to"]>;
   label: () => string;
   icon: LucideIcon;
-  // What the page requires: the link shows only to users granted it.
   permissions?: Permissions;
 };
 
-// The pages of the sidebar, in order. A Feature adds its pages here, by URL:
-// the Core never imports the Example.
 const navItems: Array<NavItem> = [
   { to: "/home", label: m.ui_nav_home, icon: HouseIcon },
   {

@@ -7,14 +7,9 @@ import { Button } from "@/ui/button";
 
 export type QueryBoundaryProps = {
   children: ReactNode;
-  // What shows while the data loads; nothing by default.
   fallback?: ReactNode;
 };
 
-// Around a component whose read its route's loader does not await
-// (docs/conventions/queries.md): it shows `fallback` while the data loads,
-// and if the read fails, the error and a retry in its place, so the rest of
-// the page stays.
 export function QueryBoundary({
   children,
   fallback = null,

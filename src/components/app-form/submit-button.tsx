@@ -7,8 +7,6 @@ export type SubmitButtonProps = Omit<
   "disabled" | "type"
 >;
 
-// The form's submit button, disabled while onSubmit runs: an onSubmit that
-// awaits its mutation keeps it disabled until the server answers.
 export function SubmitButton(props: SubmitButtonProps) {
   const form = useFormContext();
   return (

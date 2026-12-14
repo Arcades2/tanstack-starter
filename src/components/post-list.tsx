@@ -5,7 +5,6 @@ import { excerpt } from "@/lib/excerpt";
 import { m } from "@/paraglide/messages";
 import { PostByline } from "./post-byline";
 
-// The published posts, newest first, each with its start.
 export function PostList() {
   const { data: posts } = useSuspenseQuery(postQueries.listPublished());
   if (posts.length === 0) {

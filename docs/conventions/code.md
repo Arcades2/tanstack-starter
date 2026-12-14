@@ -59,9 +59,56 @@ export function SignInForm({ redirect }: SignInFormProps) { … }
 // ✅
 export function SignInForm({ redirect }: SignInFormProps) { … }
 
-// The form's own schema: its output is what authMutations.signIn() takes.
 const signInSchema = v.object({ … });
 ```
 
 No tool checks the order; `tsc` catches a `const` read at load time only when
 the module reads it directly, so run the tests after moving one.
+
+## Code carries no comments
+
+Code says what it does through its names, its types and its tests. Why it
+does it, when no name can say it, goes in `docs/conventions/`: in the zone's
+doc, as a rule with its Why, or under its "Decisions held by the code". A
+comment is allowed only for:
+
+- a directive a tool reads: `biome-ignore` (with its reason), `@ts-…`,
+  `@__PURE__`;
+- a note on the line of a regex or a number other than 0 and 1, which no
+  name can explain (`5 * 60`, a status code, a pattern).
+
+Why: a comment is not checked by anything, so it goes stale the day the code
+changes and keeps saying what is no longer true. A comment also lets a hack
+pass as explained: a workaround is an issue to fix, not a note to keep.
+
+```ts
+// ❌
+// The published posts, newest first.
+export function listPublishedPosts(executor: Db | Tx) { … }
+
+// ✅ the name says it
+export function listPublishedPosts(executor: Db | Tx) { … }
+
+// ✅ a magic value
+// The session is read from a signed cookie for 5 minutes before the
+// database is asked again: a revoked session lives that long at most.
+cookieCache: { enabled: true, maxAge: 5 * 60 },
+```
+
+Check: `scripts/checks/comments.ts`, run by `make lint`, a ratchet. No file
+may hold more comments than `scripts/checks/comments-baseline.json` allows
+(none, today), and a file with fewer fails until the baseline is lowered:
+`node scripts/checks/comments.ts --update` in the app container. `--list`
+prints every comment it counts. `src/ui/` (shadcn) and generated files are
+out of its reach. To sweep comments again, run `/delete-comment`.
+
+## Decisions held by the code
+
+What the code does that its names cannot say, by file.
+
+- `scripts/checks/messages.ts`: every message key is flat snake_case with
+  a prefix (`auth_sign_in_title`), and every locale has exactly the keys of
+  the base locale. Run by `make lint`.
+- `scripts/checks/versions.ts`: versions declared in two places agree: the
+  Node of the Dockerfile image and of `netlify.toml`, and the Playwright
+  image of `docker-compose.yml` and `@playwright/test`. Run by `make lint`.

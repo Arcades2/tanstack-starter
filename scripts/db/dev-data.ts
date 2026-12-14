@@ -13,13 +13,10 @@ export async function seedDevData() {
       "The database already has users: run `make reset`, then `make db-seed`.",
     );
   }
-  // Through better-auth, which hashes the password as sign-in expects.
   const { user: admin } = await auth.api.createUser({
     body: { ...devAdmin, role: "admin", data: { emailVerified: true } },
   });
   for (const { published, ...content } of devPosts) {
-    // One transaction per post, in order: publishPost dates a post with the
-    // transaction's now(), so each one is published after the one before.
     // biome-ignore lint/performance/noAwaitInLoops: see above.
     await db.transaction(async (tx) => {
       const post = await draftPost(
@@ -54,8 +51,6 @@ export async function seedDevData() {
   return devAdmin;
 }
 
-// The account to sign in with locally. Development only: scripts/db/seed.ts
-// refuses any database outside compose.
 const devAdmin = {
   name: "Ada Admin",
   email: "admin@example.com",
@@ -66,8 +61,6 @@ const devAdmin = {
 // the administration has a list to page through. They have no password.
 const userCount = 45;
 
-// The Example's posts, by the admin: published ones for /posts, and a draft
-// only the admin reads.
 const devPosts = [
   {
     title: "Notes on the Analytical Engine",

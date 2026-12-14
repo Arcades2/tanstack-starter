@@ -20,8 +20,6 @@ export type PostDeleteButtonProps = {
   post: Pick<AuthoredPost, "id" | "title">;
 };
 
-// Deletes one of the author's posts, once they confirm: nothing brings it
-// back.
 export function PostDeleteButton({ post }: PostDeleteButtonProps) {
   const deletePost = useMutation(postMutations.delete());
   return (

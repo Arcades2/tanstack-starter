@@ -6,8 +6,6 @@ import {
   listPublishedPostsFn,
 } from "./server-fns";
 
-// Every read of the feature. Each key starts with `all()`: a mutation
-// refreshes them all.
 export const postQueries = {
   all: () => ["posts"] as const,
   listPublished: () =>

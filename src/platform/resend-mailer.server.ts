@@ -1,8 +1,5 @@
 import type { Mailer } from "./mailer.server";
 
-// Sends through Resend's HTTP API: Netlify Functions cannot open outbound
-// SMTP connections. The message is already rendered; Resend's `react` prop
-// is never used, so what Mailpit shows locally is what Resend sends.
 export function createResendMailer({
   apiKey,
   from,

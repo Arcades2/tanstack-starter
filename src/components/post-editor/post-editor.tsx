@@ -6,7 +6,6 @@ import { postQueries } from "@/domain/posts/queries";
 import { m } from "@/paraglide/messages";
 import { PostForm } from "./post-form";
 
-// Writes a new draft, then lists the author's posts, where it shows.
 export function PostDraftEditor() {
   const navigate = useNavigate();
   const draft = useMutation(postMutations.draft());
@@ -24,7 +23,6 @@ export function PostDraftEditor() {
 
 export type PostEditorProps = { postId: string };
 
-// Rewrites one of the author's posts, and stays on it.
 export function PostEditor({ postId }: PostEditorProps) {
   const { data: post } = useSuspenseQuery(postQueries.getMine(postId));
   const edit = useMutation(postMutations.edit());

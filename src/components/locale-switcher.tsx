@@ -11,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
 
-// Hidden while the app has a single locale.
 export function LocaleSwitcher() {
   if (locales.length < 2) {
     return null;
@@ -37,8 +36,6 @@ export function LocaleSwitcher() {
   );
 }
 
-// The choice of locale, in any dropdown menu: the switcher's, and the user
-// menu's. setLocale writes the cookie and reloads the page.
 export function LocaleRadioGroup() {
   return (
     <DropdownMenuRadioGroup

@@ -16,7 +16,6 @@ export function createLog({
   const logger = pino(
     {
       level,
-      // pid and hostname mean nothing in a Netlify Function.
       base: null,
       messageKey: "event",
       formatters: { level: (label) => ({ level: label }) },
@@ -52,7 +51,6 @@ async function stdout(): Promise<DestinationStream> {
   return pino.destination({ sync: true });
 }
 
-// A safety net: the Invariant is to log ids only, never what a user typed.
 const sensitiveKeys = [
   "password",
   "token",
@@ -76,6 +74,5 @@ export const log = createLog({
   level: env.LOG_LEVEL,
 });
 
-// "<feature>.<what happened, past tense>": "comments.comment_added".
 type LogEvent = `${string}.${string}`;
 type LogFields = Record<string, unknown>;

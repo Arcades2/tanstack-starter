@@ -11,8 +11,6 @@ import { FieldGroup } from "@/ui/field";
 
 export type ResetPasswordFormProps = { token: string };
 
-// Sets the new password with the token of the reset password email, then
-// sends the user to sign in with it.
 export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const navigate = useNavigate();
   const resetPassword = useMutation(authMutations.resetPassword());
@@ -23,7 +21,6 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     onSubmit: async ({ value }) => {
       const { newPassword } = v.parse(resetPasswordSchema, value);
       await resetPassword.mutateAsync({ token, newPassword });
-      // The sign-in page does not show that the password changed.
       toast.success(m.auth_reset_password_done());
       await navigate({ to: "/sign-in" });
     },

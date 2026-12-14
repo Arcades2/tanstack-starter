@@ -6,8 +6,6 @@ import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-// Asks for the reset password email, then says it is sent in place of the
-// form, without telling whether the address has an account.
 export function ForgotPasswordForm() {
   const requestReset = useMutation(authMutations.requestPasswordReset());
   const form = useAppForm({

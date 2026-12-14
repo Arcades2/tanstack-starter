@@ -1,6 +1,3 @@
-// Checks the message files of project.inlang: every key is flat snake_case
-// with a prefix (`auth_sign_in_title`, `ui_theme_label`), and every locale has
-// exactly the keys of the base locale. Run by `make lint`.
 import { readFileSync } from "node:fs";
 
 type Settings = {

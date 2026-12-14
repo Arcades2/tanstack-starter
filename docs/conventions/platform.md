@@ -219,3 +219,55 @@ previews context rather than show a button that fails.
 GOOGLE_CLIENT_ID=….apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=…
 ```
+
+## Decisions held by the code
+
+What the code does that its names cannot say, by file.
+
+- `src/lib/site-config.ts`: the site name is what a Derived app renames
+  first: it shows in the header, the footer and the page title, and is not
+  translated.
+- `src/middleware/noindex.ts`: everything but production stays out of search
+  engines (deploy previews, branch deploys, local builds). Fail-safe: an
+  unknown context is not production.
+- `src/platform/background.server.ts`: a task runs after the response;
+  Netlify keeps the function alive until it settles (within the function's
+  60 s). Outside a Netlify request (vite dev, tests) there is no context to
+  wait on, so the task just runs. The task handles its own errors.
+- `src/platform/db/client.server.ts`: the pool lives as long as the function
+  instance and is never closed: a warm instance reuses its connections. A
+  script that loads it (the seed) ends with `process.exit`.
+- `src/platform/db/database.server.ts`: one adapter everywhere: Neon over
+  HTTP for queries and over WebSocket for transactions in production
+  (`serverless`), node-postgres against the compose Postgres locally and in
+  tests (`server`).
+- `src/platform/env.server.ts`, the variables:
+  - `DATABASE_URL`: set by Netlify Database in production; the compose
+    Postgres locally.
+  - `DATABASE_DRIVER`: `server` switches the adapter to node-postgres,
+    required against a plain Postgres. Netlify leaves it unset: Neon's
+    serverless driver.
+  - `RESEND_API_KEY`: picks the mailer: Resend when set (Netlify), else SMTP
+    (Mailpit in the compose).
+  - `EMAIL_FROM`: the sender, `Name <address>`; a domain verified on Resend
+    in production. Required with `RESEND_API_KEY`.
+  - `SITE_URL`: the app's public URL, frozen into the bundle by
+    `vite.config.ts` from Netlify's build variables; the links of auth emails
+    point there. Absent locally, where any localhost port is accepted.
+  - `AUTH_SIGN_UP`: `false` closes sign-up; only existing accounts sign in.
+  - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: both set turn on "Continue
+    with Google": an OAuth client of the Google Cloud console, whose
+    redirect URI is `<SITE_URL>/api/auth/callback/google`.
+- `scripts/db/reset.ts` drops and recreates the local database, and
+  `make reset` replays every migration; `scripts/db/seed.ts` fills it
+  (`make db-seed`). Both refuse any database but the compose one, so they
+  never run in production.
+- The seed goes through the app's own better-auth instance, which hashes the
+  password as sign-in expects, and which only Vite can load (the `@/`
+  alias, `.tsx` email templates). It writes one transaction per post, in
+  order: `publishPost` dates a post with the transaction's `now()`, so each
+  one is published after the one before.
+- `scripts/db/strip-auth-relations.ts`: better-auth's CLI writes Drizzle 0.x
+  relations (`relations()` from `drizzle-orm`), which Drizzle 1.0 no longer
+  exports. Its adapter does not need them, so `make db-generate` drops them
+  from the generated schema.

@@ -22,8 +22,6 @@ export type UserRoleSelectProps = {
   disabled: boolean;
 };
 
-// The role of a user in the administration's list, and the control that
-// changes it. The change signs them out everywhere.
 export function UserRoleSelect({ user, disabled }: UserRoleSelectProps) {
   const setRole = useMutation(authMutations.setRole());
   const items = roleNames.map((role) => ({

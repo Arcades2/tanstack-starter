@@ -101,7 +101,6 @@ test("a user has no posts to write, and is refused them with a 403", async ({
   ).toBeVisible();
 });
 
-// The path of the post a link leads to.
 async function postUrlOf(link: ReturnType<Page["getByRole"]>) {
   const href = await link.getAttribute("href");
   if (!href) {

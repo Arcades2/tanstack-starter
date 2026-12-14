@@ -44,12 +44,15 @@ Each one fails `make lint`, unless marked otherwise.
   (`docs/conventions/i18n.md`).
 - Code checks permissions, never role names (`docs/conventions/permissions.md`).
 - Tests never mock a module (`docs/conventions/tests.md`).
+- Code carries no comments, save tool directives and notes on a magic value;
+  a ratchet on `scripts/checks/comments-baseline.json` (`docs/conventions/code.md`).
 - Logs carry ids, never what a user typed; not tooled (`docs/conventions/logging.md`).
 
 ## Conventions
 
 Read the file of each zone you touch, before writing code there.
 
+- `docs/conventions/auth.md`: when changing `src/domain/auth/`, the auth pages or how users sign in
 - `docs/conventions/code.md`: when writing TypeScript anywhere
 - `docs/conventions/components.md`: when adding or splitting a file in `src/components/` or `src/ui/`, or styling one
 - `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`

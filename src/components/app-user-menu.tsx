@@ -36,9 +36,6 @@ import {
 import { LocaleRadioGroup } from "./locale-switcher";
 import { ThemeRadioGroup } from "./theme-switcher";
 
-// The signed-in user at the foot of the sidebar, and their menu: profile,
-// administration if they may list users, theme, language, sign out. It
-// reads the session itself, so a new name shows as soon as it is saved.
 export function AppUserMenu() {
   const { data: session } = useSuspenseQuery(authQueries.session());
   const { isMobile, setOpenMobile } = useSidebar();
@@ -151,7 +148,6 @@ function UserIdentity({ user: { name, email } }: UserIdentityProps) {
   );
 }
 
-// "Ada Lovelace" → "AL": the first letter of the first two words.
 function initials(name: string): string {
   return name
     .split(/\s+/)

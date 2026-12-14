@@ -6,8 +6,6 @@ import { PostByline } from "./post-byline";
 
 export type PostArticleProps = { postId: string };
 
-// One post, in full. Its paragraphs are the blocks of its text separated by
-// a blank line.
 export function PostArticle({ postId }: PostArticleProps) {
   const { data: post } = useSuspenseQuery(postQueries.get(postId));
   return (
@@ -23,8 +21,6 @@ export function PostArticle({ postId }: PostArticleProps) {
         <PostByline post={post} />
       </header>
       {post.body.split(/\n\s*\n/).map((paragraph, index) => (
-        // The text has no ids of its own, and a post's paragraphs keep their
-        // order while it is shown.
         // biome-ignore lint/suspicious/noArrayIndexKey: see above.
         <p className="whitespace-pre-line" key={index}>
           {paragraph}

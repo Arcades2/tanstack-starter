@@ -4,8 +4,6 @@ import { postQueries } from "@/domain/posts/queries";
 import { excerpt } from "@/lib/excerpt";
 import { pageTitle } from "@/lib/site-config";
 
-// One post: a published one for anyone, a draft for its author only. Any
-// other post is the 404.
 export const Route = createFileRoute("/_public/posts/$postId")({
   loader: async ({ context, params }) => {
     const post = await context.queryClient.ensureQueryData(

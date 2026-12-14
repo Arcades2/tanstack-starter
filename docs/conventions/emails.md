@@ -77,3 +77,16 @@ const to = uniqueAddress();
 await mailer.send({ to, subject, html, text });
 expect(await findEmail(to)).toMatchObject({ Subject: subject });
 ```
+
+## Decisions held by the code
+
+What the code does that its names cannot say, by file.
+
+- `src/emails/render-email.ts`: we render HTML and text ourselves, never
+  through Resend's `react` prop, so Mailpit shows exactly what production
+  sends.
+- `src/emails/auth-reset-password.tsx`: the link leads to the reset password
+  page, for one hour.
+- `src/platform/mailer.server.ts`: a message carries `template` and
+  `userId` for the log; the address never goes to the log. The type mirrors
+  `RenderedEmail`, which `platform/` cannot import from `emails/`.

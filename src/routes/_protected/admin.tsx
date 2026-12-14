@@ -7,8 +7,6 @@ import { authQueries } from "@/domain/auth/queries";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 
-// The first page of every user, which the URL leaves out. A malformed page
-// or search in the URL falls back to it.
 const defaultSearch = { page: 1, search: "" };
 
 const adminSearchSchema = v.object({
@@ -25,7 +23,6 @@ const adminSearchSchema = v.object({
   ),
 });
 
-// The users and their roles, for whoever may list them.
 export const Route = createFileRoute("/_protected/admin")({
   validateSearch: adminSearchSchema,
   search: { middlewares: [stripSearchParams(defaultSearch)] },

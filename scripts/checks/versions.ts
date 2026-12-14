@@ -1,6 +1,3 @@
-// Checks that versions declared in two places agree: the Node of the
-// Dockerfile image and of netlify.toml, and the Playwright image of
-// docker-compose.yml and @playwright/test in package.json. Run by `make lint`.
 import { readFileSync } from "node:fs";
 
 type VersionSource = {

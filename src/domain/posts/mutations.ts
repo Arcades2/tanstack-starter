@@ -15,7 +15,6 @@ import {
   publishPostFn,
 } from "./server-fns";
 
-// Every write of the feature. Each refreshes every read of posts.
 export const postMutations = {
   draft: () =>
     mutationOptions({
@@ -39,7 +38,6 @@ export const postMutations = {
     }),
 };
 
-// Every page that shows posts reads them again.
 function refreshPosts(
   _data: unknown,
   _error: unknown,

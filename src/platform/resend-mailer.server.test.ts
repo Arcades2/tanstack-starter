@@ -5,8 +5,6 @@ import { createResendMailer } from "./resend-mailer.server";
 
 type Received = { method?: string; url?: string; auth?: string; body: unknown };
 
-// A stand-in for Resend's API on a random local port: it records each request
-// and answers with `status`.
 async function startResend(status: number, body: unknown) {
   const received: Array<Received> = [];
   const server = createServer(async (request, response) => {

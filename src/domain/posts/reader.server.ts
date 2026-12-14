@@ -4,7 +4,6 @@ import type { Db, Tx } from "@/platform/db/database.server";
 import { user } from "@/platform/db/schema/auth";
 import { post } from "@/platform/db/schema/posts";
 
-// The published posts, newest first.
 export function listPublishedPosts(executor: Db | Tx) {
   return executor
     .select(postWithAuthor)
@@ -14,13 +13,8 @@ export function listPublishedPosts(executor: Db | Tx) {
     .orderBy(desc(post.publishedAt));
 }
 
-// Ids come from URLs: one that is no UUID names no post, and must not reach
-// Postgres, which would refuse the cast.
 const postIdSchema = v.pipe(v.string(), v.uuid());
 
-// One post, if `readerId` may read it: a published post, or a draft they
-// wrote. Null otherwise: another author's draft is as absent as a missing
-// post. `readerId` is null for a visitor.
 export async function getReadablePost(
   executor: Db | Tx,
   id: string,
@@ -40,7 +34,6 @@ export async function getReadablePost(
   return found ?? null;
 }
 
-// Every post the author wrote, drafts included, newest first.
 export function listAuthoredPosts(executor: Db | Tx, authorId: string) {
   return executor
     .select()
@@ -49,7 +42,6 @@ export function listAuthoredPosts(executor: Db | Tx, authorId: string) {
     .orderBy(desc(post.createdAt));
 }
 
-// One post, if `authorId` wrote it; null otherwise.
 export async function getAuthoredPost(
   executor: Db | Tx,
   id: string,
@@ -65,7 +57,6 @@ export async function getAuthoredPost(
   return found ?? null;
 }
 
-// What a reader sees of a post: the post and its author's name.
 const postWithAuthor = {
   id: post.id,
   authorId: post.authorId,

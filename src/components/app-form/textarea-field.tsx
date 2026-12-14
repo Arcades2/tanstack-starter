@@ -7,8 +7,6 @@ export type TextareaFieldProps = {
   className?: string;
 };
 
-// A labelled textarea bound to its TanStack Form field, with its validation
-// errors under it. It grows with its text.
 export function TextareaField({ label, className }: TextareaFieldProps) {
   const field = useFieldContext<string>();
   const showErrors = field.state.meta.errors.length > 0;

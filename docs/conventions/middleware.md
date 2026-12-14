@@ -97,3 +97,15 @@ and `auth.api` must not run while one is open.
 
 Checked while building (TanStack Start 1.169): a server function runs its
 middlewares in the order listed, function and request middlewares alike.
+
+## Decisions held by the code
+
+What the code does that its names cannot say, by file.
+
+- `src/middleware/csrf.ts`: a request that writes (a mutating server
+  function, a server route's POST) from another site is refused, judged by
+  `Sec-Fetch-Site`, then `Origin`, then `Referer`. Reads stay open: a link
+  from another site must load the page.
+- `src/middleware/transaction.ts`: the transaction commits when the handler
+  succeeds or throws a redirect, and rolls back on any other error and on a
+  server route response that is neither ok nor a redirect.

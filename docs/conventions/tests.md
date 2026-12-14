@@ -32,7 +32,8 @@ apart.
 
 A test that needs a signed-in user creates one with `createAccount()` (a
 verified user with a password, written to `app_e2e` by the factories of
-`src/test/`) and signs in with `signInAs(page, user.email)`. Only
+`src/test/`; `createAccount(name, { role: "admin" })` for another role) and
+signs in with `signInAs(page, user.email)`. Only
 `auth.spec.ts` goes through sign-up and the verification email.
 
 ```ts

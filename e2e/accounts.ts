@@ -1,6 +1,7 @@
 import { type BrowserContext, expect, type Page } from "@playwright/test";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
+import type { Role } from "@/domain/auth/permissions";
 import { createPasswordAccount } from "@/test/account-factory";
 import { uniqueAddress } from "@/test/mailpit";
 import { createUser } from "@/test/user-factory";
@@ -10,8 +11,12 @@ export const accountPassword = "correct horse battery";
 
 // A user with a verified address and a password, unique to the test, written
 // straight to the e2e database: a test that needs someone signed in skips
-// the sign-up journey, which auth.spec.ts covers.
-export async function createAccount(name = "Ada Lovelace") {
+// the sign-up journey, which auth.spec.ts covers. Without a role, the user
+// has the default one.
+export async function createAccount(
+  name = "Ada Lovelace",
+  { role }: { role?: Role } = {},
+) {
   const pool = new pg.Pool({ connectionString: e2eDatabaseUrl });
   try {
     return await drizzle({ client: pool }).transaction(async (tx) => {
@@ -19,6 +24,7 @@ export async function createAccount(name = "Ada Lovelace") {
         name,
         email: uniqueAddress(),
         emailVerified: true,
+        role,
       });
       await createPasswordAccount(tx, user.id, accountPassword);
       return user;
@@ -49,4 +55,16 @@ export async function useOwnClientAddress(context: BrowserContext) {
   await context.setExtraHTTPHeaders({
     "x-nf-client-connection-ip": `10.${byte()}.${byte()}.${byte()}`,
   });
+}
+
+// Opens the user menu of the sidebar. Right after signing in, the menu
+// renders again once the session is read, which can swallow a first click.
+export async function openUserMenu(page: Page, name: string) {
+  const menu = page.getByRole("menu");
+  await expect(async () => {
+    if (!(await menu.isVisible())) {
+      await page.getByRole("button", { name: new RegExp(name) }).click();
+    }
+    await expect(menu).toBeVisible({ timeout: 1000 });
+  }).toPass();
 }

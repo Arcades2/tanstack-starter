@@ -15,6 +15,7 @@
     "db:generate": "auth generate --config src/domain/auth/instance.server.ts --output src/platform/db/schema/auth.ts --yes && node scripts/db/strip-auth-relations.ts && biome format --write src/platform/db/schema/auth.ts && drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:reset": "node scripts/db/reset.ts && drizzle-kit migrate",
+    "db:seed": "pnpm i18n && node scripts/db/seed.ts",
     "test:unit": "pnpm i18n && vitest run --project unit",
     "i18n": "paraglide-js compile --project ./project.inlang --silent"
   },
@@ -63,6 +64,7 @@
     "@vitejs/plugin-react": "6.3.0",
     "auth": "1.7.29",
     "drizzle-kit": "1.0.0-rc.6",
+    "drizzle-seed": "1.0.0-rc.5",
     "pino-pretty": "13.2.0",
     "shadcn": "4.24.0",
     "tailwindcss": "4.3.5",

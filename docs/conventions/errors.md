@@ -66,11 +66,10 @@ Why: the router only knows 200, 404 and 500; `pageError` sets the status
 with `setResponseStatus` on the server and does nothing in the browser.
 
 ```ts
-beforeLoad: ({ context }) => {
-  if (!canManageUsers(context.session)) {
-    throw pageError("FORBIDDEN");
-  }
-},
+// src/domain/auth/api.ts: requirePagePermission, which a page calls
+if (!hasPermission(user, permissions)) {
+  throw pageError("FORBIDDEN");
+}
 ```
 
 ## Unexpected errors never reach the client

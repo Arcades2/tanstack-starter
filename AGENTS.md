@@ -5,13 +5,13 @@ command runs in the `app` container through `make`.
 
 ## Commands
 
-- `make dev`: install dependencies, then start the app on http://localhost:3000 with Postgres
+- `make dev`: install dependencies, then start the app on http://localhost:3000 with Postgres, and Mailpit on http://localhost:8025 (every email sent locally)
 - `make down`: stop the containers
 - `make install`: install dependencies from the lockfile
 - `make lint`: Biome (lint and format check) and the versions check, as CI runs them
 - `make format`: apply Biome's fixes
 - `make typecheck`: TypeScript
-- `make test`: Vitest, unit and integration (on the compose Postgres)
+- `make test`: Vitest, unit and integration (on the compose Postgres and Mailpit)
 - `make test-unit`: Vitest, unit tests only, without the database
 - `make test-e2e`: Playwright on a local production build
 - `make build`: production build for Netlify
@@ -52,6 +52,7 @@ Read the file of each zone you touch, before writing code there.
 - `docs/conventions/code.md`: when writing TypeScript anywhere
 - `docs/conventions/components.md`: when adding or splitting a file in `src/components/` or `src/ui/`, or styling one
 - `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`
+- `docs/conventions/emails.md`: when adding or changing a file in `src/emails/`, or sending an email
 - `docs/conventions/errors.md`: when throwing or catching an error, or showing one to the user
 - `docs/conventions/i18n.md`: when writing text a user reads, formatting a date or number, or sending an email
 - `docs/conventions/imports.md`: when adding a file to `src/` or an import from another folder of `src/`

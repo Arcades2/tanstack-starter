@@ -56,8 +56,9 @@ Check: `tooling/biome/no-vi-mock.grit` (`vi.mock`, `vi.doMock`).
 
 ## Integration tests run in a transaction that rolls back
 
-Tests of `src/domain/` and `src/platform/db/` form the `integration` Vitest
-project; every other test is `unit` (no database, `make test-unit`). An
+Tests of `src/domain/` and `src/platform/db/`, and the SMTP mailer's test
+(on Mailpit), form the `integration` Vitest project (`vitest.config.ts`);
+every other test is `unit` (no compose service, `make test-unit`). An
 integration test takes `tx` from the `test` of `@/test/database`, passes it to
 the operations it tests, and creates its rows with the factories of
 `src/test/` (`createUser(tx)`). Everything is rolled back after the test.

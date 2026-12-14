@@ -14,8 +14,13 @@ services:
       # The adapter's node-postgres driver, against the db service.
       NETLIFY_DB_URL: postgres://app:app@db:5432/app
       NETLIFY_DB_DRIVER: server
+      # Every email goes to Mailpit locally (http://localhost:8025).
+      SMTP_URL: smtp://mailpit:1025
+      MAILPIT_URL: http://mailpit:8025
     depends_on:
       db:
+        condition: service_healthy
+      mailpit:
         condition: service_healthy
 
   # Same major as Netlify Database (Neon) in production.
@@ -31,6 +36,18 @@ services:
       - db-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  # Catches every email sent locally: SMTP on 1025, its UI and REST API on
+  # http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    ports:
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
       interval: 2s
       timeout: 5s
       retries: 15

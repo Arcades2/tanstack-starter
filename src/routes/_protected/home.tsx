@@ -4,7 +4,6 @@ import { authQueries } from "@/domain/auth/queries";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 
-// Where a user lands once signed in.
 export const Route = createFileRoute("/_protected/home")({
   head: () => ({ meta: [{ title: pageTitle(m.ui_home_title()) }] }),
   component: Home,

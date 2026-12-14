@@ -14,8 +14,6 @@ export type PostFormProps = {
   onSubmit: (content: PostContentInput) => Promise<unknown>;
 };
 
-// The title and the text of a post, validated, handed to `onSubmit`, which
-// keeps the submit button disabled until it settles.
 export function PostForm({ initial, submitLabel, onSubmit }: PostFormProps) {
   const form = useAppForm({
     defaultValues: initial,

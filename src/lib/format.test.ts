@@ -6,7 +6,6 @@ import {
   formatRelative,
 } from "./format";
 
-// Noon UTC: the same calendar day in every time zone the tests may run in.
 const releaseDay = new Date("2026-03-09T12:00:00Z");
 
 describe("formatDate", () => {
@@ -49,8 +48,6 @@ describe("formatRelative", () => {
   });
 });
 
-// French groups digits with a narrow no-break space (U+202F) and puts a
-// no-break space (U+00A0) before %.
 describe("formatNumber", () => {
   test("groups digits and writes decimals the locale's way", () => {
     expect(formatNumber(1234.5, "decimal", "en")).toBe("1,234.5");

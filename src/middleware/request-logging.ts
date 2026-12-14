@@ -2,8 +2,6 @@ import { createMiddleware } from "@tanstack/react-start";
 import { log } from "@/platform/logger.server";
 import { runWithRequestContext } from "@/platform/request-context.server";
 
-// Gives every log line of a request its request id, and logs one
-// http.request line per request. Netlify sets x-nf-request-id.
 export const requestLoggingMiddleware = createMiddleware().server(
   ({ request, next }) => {
     const requestId =

@@ -13,8 +13,6 @@ import { user } from "./auth";
 // the server functions' schemas check first.
 export const postTitleMaxLength = 120;
 
-// The Example's blog. A post is a draft until `publishedAt` is set; only its
-// author sees a draft. Deleting the author deletes their posts.
 export const post = snakeCase.table(
   "post",
   {

@@ -25,7 +25,6 @@ test("a visitor signs up, verifies their email, then signs out and in", async ({
     page.getByRole("heading", { name: "Check your email" }),
   ).toBeVisible();
 
-  // Not verified yet: signing in is refused, and sends a fresh link.
   await page.goto("/sign-in");
   await signIn(page, email, accountPassword);
   await expect(page.getByText("Verify your email first")).toBeVisible();
@@ -40,7 +39,6 @@ test("a visitor signs up, verifies their email, then signs out and in", async ({
   await expect(page).toHaveURL("/home");
   await expect(page.getByText("Signed in as Ada Lovelace.")).toBeVisible();
 
-  // A signed-in user has nothing to do on the auth pages.
   await page.goto("/sign-in");
   await expect(page).toHaveURL("/home");
 
@@ -48,8 +46,6 @@ test("a visitor signs up, verifies their email, then signs out and in", async ({
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
 
-  // Sent to sign in from a protected page other than the signed-in home,
-  // then brought back to it, and kept there.
   await page.goto("/profile");
   await expect(page).toHaveURL("/sign-in?redirect=%2Fprofile");
   await signIn(page, email, "wrong password");
@@ -108,7 +104,6 @@ test("a user who forgot their password resets it through the email", async ({
   await expect(page).toHaveURL("/sign-in");
   await expect(page.getByText("Your password is changed.")).toBeVisible();
 
-  // The link is single use.
   await page.goto(link ?? "");
   await expect(
     page.getByText("This link is invalid or has expired."),

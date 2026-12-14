@@ -8,7 +8,6 @@ import { authMutations } from "@/domain/auth/mutations";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-// Changes the password; every other device is signed out.
 export function PasswordChangeForm() {
   const changePassword = useMutation(authMutations.changePassword());
   const form = useAppForm({

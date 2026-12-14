@@ -7,7 +7,6 @@ import { m } from "@/paraglide/messages";
 
 export type UserSearchFormProps = { search: string };
 
-// Filters the administration's list by email, from its first page.
 export function UserSearchForm({ search }: UserSearchFormProps) {
   const navigate = useNavigate();
   const form = useAppForm({

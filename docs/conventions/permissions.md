@@ -84,3 +84,15 @@ Why: the cookie cache spares a database read on every request; better-auth
 cannot revoke a cookie it has already signed. Gating every privileged
 server function with `requirePermission` is what makes a removed permission
 immediate.
+
+## Decisions held by the code
+
+What the code does that its names cannot say, by file.
+
+- `src/domain/auth/permissions.ts`: `hasPermission` decides as
+  better-auth does: the role field may list several roles, comma-separated,
+  and a user with none has the default role.
+- `src/domain/auth/server-fns.ts`: `setRoleFn` revokes the user's sessions
+  after changing the role. better-auth writes outside our transaction, so no
+  `transactionMiddleware`. An admin cannot change their own role, so the
+  last admin cannot lock everyone out.

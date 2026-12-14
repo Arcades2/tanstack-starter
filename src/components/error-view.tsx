@@ -6,14 +6,9 @@ import { Button, buttonVariants } from "@/ui/button";
 
 export type ErrorViewProps = { error: unknown };
 
-// The one page shown when a page cannot render: the router's
-// defaultErrorComponent and defaultNotFoundComponent, in the current layout.
-// UNAUTHENTICATED sends the user to sign in; NOT_FOUND and FORBIDDEN send
-// them home; anything else offers a retry and the request id to quote.
 export function ErrorView({ error }: ErrorViewProps) {
   const router = useRouter();
   const code = errorCode(error);
-  // The session ended: sign in, then come back to this page.
   if (code === "UNAUTHENTICATED") {
     return (
       <Navigate
@@ -71,7 +66,6 @@ function ErrorLayout({ title, children }: ErrorLayoutProps) {
   );
 }
 
-// Clears the failed queries, then reloads the page's data.
 function RetryButton() {
   const router = useRouter();
   const queryErrorResetBoundary = useQueryErrorResetBoundary();

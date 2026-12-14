@@ -3,9 +3,6 @@ import { Body, Container, Head, Html, Preview, Text } from "react-email";
 import { siteConfig } from "@/lib/site-config";
 import type { Locale } from "@/paraglide/runtime";
 
-// The frame of every email: the locale's lang, the preview line inboxes show
-// next to the subject, and the site name below the content. Styles are
-// inline: mail clients ignore the app's stylesheet and Tailwind.
 export function EmailLayout({
   locale,
   preview,
@@ -49,7 +46,6 @@ const footer = {
   marginTop: "32px",
 };
 
-// The call to action of a template, and its small print.
 export const emailButton = {
   backgroundColor: "#171717",
   borderRadius: "6px",

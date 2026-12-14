@@ -8,8 +8,6 @@ export type TextFieldProps = {
   autoComplete?: string;
 };
 
-// A labelled input bound to its TanStack Form field, with its validation
-// errors under it.
 export function TextField({
   label,
   type = "text",

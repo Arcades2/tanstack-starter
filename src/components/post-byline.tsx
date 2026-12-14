@@ -6,7 +6,6 @@ export type PostBylineProps = {
   post: Pick<ReadablePost, "authorName" | "publishedAt">;
 };
 
-// Who wrote the post, and when it was published; a draft says it is one.
 export function PostByline({ post }: PostBylineProps) {
   if (post.publishedAt === null) {
     return (

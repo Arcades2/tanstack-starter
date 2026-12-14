@@ -8,10 +8,6 @@ const storageKey = "theme";
 
 const darkQuery = "(prefers-color-scheme: dark)";
 
-// parseTheme, resolveTheme, applyTheme and applyStoredTheme also run in the
-// inline script, serialized with toString(): they reference nothing outside
-// themselves.
-
 export function parseTheme(value: string | null): Theme {
   return value === "light" || value === "dark" ? value : "system";
 }
@@ -43,15 +39,12 @@ function applyStoredTheme(
     try {
       return localStorage.getItem(key);
     } catch {
-      // Storage blocked (privacy settings): fall back to system.
       return null;
     }
   })();
   apply(resolve(parse(stored), matchMedia(query).matches));
 }
 
-// Runs in <head> before the first paint, so the page never flashes the wrong
-// theme. The functions are passed as arguments, so minified names still match.
 export const themeScript = `(${applyStoredTheme})(${JSON.stringify(storageKey)},${JSON.stringify(darkQuery)},${parseTheme},${resolveTheme},${applyTheme})`;
 
 const listeners = new Set<() => void>();
@@ -77,10 +70,6 @@ function onStorage(event: StorageEvent) {
   }
 }
 
-// One set of browser listeners for every subscriber: added with the first,
-// removed with the last. Another tab changes the theme (storage), or the OS
-// switches while on system (media).
-// matchMedia returns a new list on each call: keep the one listened to.
 const media: { list: MediaQueryList | null } = { list: null };
 
 function subscribe(listener: () => void) {
@@ -104,15 +93,12 @@ export function setTheme(theme: Theme) {
   try {
     localStorage.setItem(storageKey, theme);
   } catch {
-    // Storage blocked: the choice lasts until the page reloads.
     applyTheme(resolveTheme(theme, matchMedia(darkQuery).matches));
     return;
   }
   syncTheme();
 }
 
-// The server cannot read localStorage: it renders "system" and the client
-// re-renders with the stored theme after hydration.
 export function useTheme(): Theme {
   return useSyncExternalStore(subscribe, readTheme, () => "system");
 }

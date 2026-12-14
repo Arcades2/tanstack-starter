@@ -3,9 +3,6 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { e2eDatabaseUrl } from "./database";
 
-// Recreates the e2e database and applies the migrations production runs,
-// once per run. Tests never reset it: each one creates its own data with
-// unique values and looks only at it.
 // biome-ignore lint/style/noDefaultExport: Playwright loads globalSetup as the default export.
 export default async function globalSetup() {
   const url = new URL(e2eDatabaseUrl);

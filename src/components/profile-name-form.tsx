@@ -8,7 +8,6 @@ import { authQueries } from "@/domain/auth/queries";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-// The user's name, as the app shows it, and the form to change it.
 export function ProfileNameForm() {
   const { data: session } = useSuspenseQuery(authQueries.session());
   const updateName = useMutation(authMutations.updateName());

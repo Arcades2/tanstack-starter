@@ -57,8 +57,6 @@ export function SignUpForm() {
   );
 }
 
-// The form's own schema: its input is what the fields hold, its output what
-// authMutations.signUp() takes.
 const signUpSchema = v.object({
   name: v.pipe(
     v.string(),

@@ -7,8 +7,6 @@ import { createUser } from "@/test/user-factory";
 import type { Tx } from "./database.server";
 import { createTransactionRunner } from "./transaction.server";
 
-// The runner opens savepoints in the test's transaction, so what it commits
-// is still rolled back after each test.
 function setup(tx: Tx) {
   const tasks: Array<Promise<unknown>> = [];
   const { log, lines } = captureLog();

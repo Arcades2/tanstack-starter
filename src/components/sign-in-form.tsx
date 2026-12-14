@@ -10,8 +10,6 @@ import { FieldGroup } from "@/ui/field";
 
 export type SignInFormProps = { redirect: string | undefined };
 
-// `redirect` is the page the user was sent away from, already checked to be
-// a path of this app.
 export function SignInForm({ redirect }: SignInFormProps) {
   const navigate = useNavigate();
   const signIn = useMutation(authMutations.signIn());
@@ -55,7 +53,6 @@ export function SignInForm({ redirect }: SignInFormProps) {
   );
 }
 
-// The form's own schema: its output is what authMutations.signIn() takes.
 const signInSchema = v.object({
   email: v.pipe(
     v.string(),

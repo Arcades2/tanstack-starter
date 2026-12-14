@@ -24,9 +24,6 @@ export type AppShellProps = {
   children: ReactNode;
 };
 
-// The frame of signed-in pages: a sidebar that collapses to icons (a drawer
-// on mobile) with the app's pages and the user's menu, and the page beside
-// it. `sidebarOpen` is the state the user left it in.
 export function AppShell({ sidebarOpen, children }: AppShellProps) {
   return (
     <SidebarProvider defaultOpen={sidebarOpen}>

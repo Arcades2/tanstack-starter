@@ -4,7 +4,6 @@ import { postQueries } from "@/domain/posts/queries";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 
-// The published posts, for anyone.
 export const Route = createFileRoute("/_public/posts/")({
   loader: ({ context }) =>
     context.queryClient.ensureQueryData(postQueries.listPublished()),

@@ -17,8 +17,6 @@ import {
 } from "@/ui/table";
 import { PostDeleteButton } from "./post-delete-button";
 
-// The signed-in author's posts, newest first, each with what the author can
-// do with it.
 export function PostTable() {
   const { data: posts } = useSuspenseQuery(postQueries.listMine());
   return (

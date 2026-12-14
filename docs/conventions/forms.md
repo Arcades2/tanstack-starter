@@ -136,3 +136,10 @@ src/components/post-editor/index.ts            PostDraftEditor, PostEditor
 src/components/post-editor/post-editor.tsx     the two Smart components
 src/components/post-editor/post-form.tsx       fields and schema
 ```
+
+## Decisions held by the code
+
+What the code does that its names cannot say, by file.
+
+- `src/components/reset-password-form.tsx`: the form toasts before opening
+  the sign-in page, which does not show that the password changed.

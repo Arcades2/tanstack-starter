@@ -4,8 +4,6 @@ import type { Locale } from "@/paraglide/runtime";
 import { EmailLayout, emailButton, emailMuted } from "./email-layout";
 import { renderEmail } from "./render-email";
 
-// Sent from the forgot password page: the link leads to the reset password
-// page, for one hour.
 export function renderAuthResetPassword({
   url,
   locale,

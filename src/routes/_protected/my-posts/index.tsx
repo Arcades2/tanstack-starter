@@ -5,7 +5,6 @@ import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 import { buttonVariants } from "@/ui/button";
 
-// The author's posts, drafts included, to edit, publish or delete.
 export const Route = createFileRoute("/_protected/my-posts/")({
   loader: ({ context }) =>
     context.queryClient.ensureQueryData(postQueries.listMine()),

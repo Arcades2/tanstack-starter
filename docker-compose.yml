@@ -11,6 +11,9 @@ services:
       - "3000:3000"
     command: pnpm dev
     environment:
+      # The Netlify deploy context a local run stands for: vite.config.ts
+      # freezes it into the bundle, and it turns MSW on (src/mocks/).
+      CONTEXT: dev
       # The adapter's node-postgres driver, against the db service.
       NETLIFY_DB_URL: postgres://app:app@db:5432/app
       NETLIFY_DB_DRIVER: server

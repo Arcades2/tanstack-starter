@@ -1,3 +1,5 @@
+import { bypass } from "msw";
+
 // biome-ignore lint/style/noProcessEnv: where the compose runs Mailpit, read by tests only.
 const mailpitUrl = process.env.MAILPIT_URL ?? "http://mailpit:8025";
 const timeoutMs = 5000;
@@ -37,7 +39,8 @@ export function findEmail(to: string): Promise<MailpitMessage> {
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${mailpitUrl}${path}`);
+  // bypass: Mailpit is test infrastructure, never an API a test mocks.
+  const response = await fetch(bypass(`${mailpitUrl}${path}`));
   if (!response.ok) {
     throw new Error(`Mailpit answered ${response.status} to ${path}`);
   }

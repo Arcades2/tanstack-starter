@@ -27,6 +27,7 @@ export default defineConfig({
           name: "integration",
           include: integration,
           globalSetup: ["src/test/global-setup.ts"],
+          setupFiles: ["src/test/mock-server.ts"],
         },
       },
     ],

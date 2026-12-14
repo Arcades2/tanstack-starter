@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { postMutations } from "@/domain/posts/mutations";
@@ -28,11 +28,8 @@ export function PostDraftEditor() {
 
 // Rewrites one of the author's posts, and stays on it.
 export function PostEditor({ postId }: { postId: string }) {
-  const { data: post } = useQuery(postQueries.getMine(postId));
+  const { data: post } = useSuspenseQuery(postQueries.getMine(postId));
   const edit = useMutation(postMutations.edit());
-  if (!post) {
-    return null;
-  }
   return (
     <PostForm
       initial={{ title: post.title, body: post.body }}

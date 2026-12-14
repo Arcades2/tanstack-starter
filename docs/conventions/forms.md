@@ -99,7 +99,7 @@ The form (fields, schema, submit button) is one component that takes its
 initial values and an `onSubmit`. Each use is a Smart component of the same
 folder that owns its mutation and what follows it: the draft editor opens
 the list it lands on, the editor of an existing post reads the post with
-`useQuery` and stays with a toast. The folder's `index.ts` exports only the
+`useSuspenseQuery` and stays with a toast. The folder's `index.ts` exports only the
 Smart components.
 
 Why: the fields and their rules are written once, and the editor of an

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { postQueries } from "@/domain/posts/queries";
 import { m } from "@/paraglide/messages";
@@ -7,10 +7,7 @@ import { PostByline } from "./post-byline";
 // One post, in full. Its paragraphs are the blocks of its text separated by
 // a blank line.
 export function PostArticle({ postId }: { postId: string }) {
-  const { data: post } = useQuery(postQueries.get(postId));
-  if (!post) {
-    return null;
-  }
+  const { data: post } = useSuspenseQuery(postQueries.get(postId));
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronsUpDownIcon,
@@ -40,7 +40,7 @@ import { ThemeRadioGroup } from "./theme-switcher";
 // administration if they may list users, theme, language, sign out. It
 // reads the session itself, so a new name shows as soon as it is saved.
 export function AppUserMenu() {
-  const { data: session } = useQuery(authQueries.session());
+  const { data: session } = useSuspenseQuery(authQueries.session());
   const { isMobile, setOpenMobile } = useSidebar();
   const navigate = useNavigate();
   const signOut = useMutation(authMutations.signOut());

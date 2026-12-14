@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { usersPageSize } from "@/domain/auth/constants";
 import { hasPermission } from "@/domain/auth/permissions";
@@ -21,9 +21,9 @@ import { UserRoleSelect } from "./user-role-select";
 //
 // Il faut qu'on fasse un ticket pour parler des tableaux. Je veux qu'on intègre tanstack table et qu'on se fasse un component datatable très complet.
 export function UserList({ search }: { search: UsersSearch }) {
-  const { data } = useQuery(authQueries.users(search));
-  const { data: session } = useQuery(authQueries.session());
-  if (!(data && session)) {
+  const { data } = useSuspenseQuery(authQueries.users(search));
+  const { data: session } = useSuspenseQuery(authQueries.session());
+  if (!session) {
     return null;
   }
   // Without the permission, the roles show but cannot change.

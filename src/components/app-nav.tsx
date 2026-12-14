@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
 import { HouseIcon, type LucideIcon, NewspaperIcon } from "lucide-react";
 import { hasPermission, type Permissions } from "@/domain/auth/permissions";
@@ -38,7 +38,7 @@ const navItems: Array<NavItem> = [
 export function AppNav() {
   const matchRoute = useMatchRoute();
   const { setOpenMobile } = useSidebar();
-  const { data: session } = useQuery(authQueries.session());
+  const { data: session } = useSuspenseQuery(authQueries.session());
   const items = navItems.filter(
     ({ permissions }) =>
       !permissions || (session && hasPermission(session.user, permissions)),

@@ -129,11 +129,10 @@ src/routes/_protected/my-posts/$postId.tsx
 
 A route declares itself, reads its params and mounts Smart components. Its
 loader fills the cache with the `<feature>Queries` entries those components
-read:
-`ensureQueryData` for what the page cannot render without (a missing post
-must be the 404 before anything renders), `prefetchQuery` for what can
-arrive later. The component reads the data itself with `useQuery`, never
-from the route.
+read: `ensureQueryData` for what the page cannot render without (a missing
+post must be the 404 before anything renders), `prefetchQuery` for what can
+arrive later, whose component sits in a `<QueryBoundary>`. The component
+reads the data itself with `useSuspenseQuery`, never from the route.
 
 Why: the server renders the page with its data, and the component stays
 up to date when a mutation invalidates it (`docs/conventions/queries.md`).

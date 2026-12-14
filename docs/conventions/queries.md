@@ -71,24 +71,44 @@ onSettled: (_data, _error, _variables, _result, { client }) => {
 },
 ```
 
-## What a mutation can change on screen is read with `useQuery`
+## A component reads with `useSuspenseQuery`
 
-A component that shows data a mutation can change while it is on screen
-reads it with `useQuery(<feature>Queries.<entry>())`, never from the route
+A component that shows server data reads it with
+`useSuspenseQuery(<feature>Queries.<entry>())`, never from the route
 context. The route's `beforeLoad` or loader fills the cache first
 (`ensureQueryData`), so the component finds the data there, already rendered
-by the server.
+by the server, and never checks for missing data.
 
 Why: the route context is computed when the route loads and ignores
-`invalidateQueries`. The user's name in the sidebar would stay the old one
-after the profile saves the new one.
+`invalidateQueries`: the user's name in the sidebar would stay the old one
+after the profile saves the new one. `useSuspenseQuery` types the data as
+present, and throws only when the query has no data yet: a refetch that
+fails after a mutation keeps the data on screen instead of breaking the
+page.
 
 ```tsx
-// src/components/app-user-menu.tsx
-const { data: session } = useQuery(authQueries.session());
-if (!session) {
-  return null;
-}
+// src/components/post-list.tsx
+const { data: posts } = useSuspenseQuery(postQueries.listPublished());
+```
+
+## A read the loader does not await sits in a `<QueryBoundary>`
+
+When a route only starts a read (`prefetchQuery`, or no preload at all), the
+component that reads it sits in `<QueryBoundary>`
+(`src/components/query-boundary.tsx`): it shows a `fallback` while the data
+loads and, if the read fails, the error and a retry in the component's
+place. A read the loader awaits needs none: its failure is the route's
+error page.
+
+Why: without it, the component suspends the whole page and its error
+replaces the whole page, for a part the page could do without.
+
+```tsx
+// a route that prefetches the comments without awaiting them
+<PostArticle postId={postId} />
+<QueryBoundary fallback={<Skeleton className="h-24" />}>
+  <CommentList postId={postId} />
+</QueryBoundary>
 ```
 
 ## A mutation of the session's user refreshes the session

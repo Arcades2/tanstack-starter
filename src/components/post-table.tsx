@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { postMutations } from "@/domain/posts/mutations";
@@ -20,10 +20,7 @@ import { PostDeleteButton } from "./post-delete-button";
 // The signed-in author's posts, newest first, each with what the author can
 // do with it.
 export function PostTable() {
-  const { data: posts } = useQuery(postQueries.listMine());
-  if (!posts) {
-    return null;
-  }
+  const { data: posts } = useSuspenseQuery(postQueries.listMine());
   return (
     <Table>
       <TableHeader>

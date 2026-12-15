@@ -28,6 +28,8 @@ export const post = snakeCase.table(
       .defaultNow()
       .$onUpdate(() => new Date()),
     publishedAt: timestamp({ withTimezone: true }),
+    closedAt: timestamp({ withTimezone: true }),
+    lastCommentedAt: timestamp({ withTimezone: true }),
   },
   (table) => [index().on(table.authorId), index().on(table.publishedAt)],
 );

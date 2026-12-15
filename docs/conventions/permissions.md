@@ -15,10 +15,15 @@ and a permission moves between roles in one file, with no migration.
 const statement = {
   ...defaultStatements,
   post: ["create", "update", "publish", "delete"],
+  comment: ["create", "delete-any"],
 } as const;
 export const roles = {
-  user: ac.newRole({ ...userAc.statements }),
-  admin: ac.newRole({ ...adminAc.statements, post: [...statement.post] }),
+  user: ac.newRole({ ...userAc.statements, comment: ["create"] }),
+  admin: ac.newRole({
+    ...adminAc.statements,
+    post: [...statement.post],
+    comment: [...statement.comment],
+  }),
 };
 ```
 
@@ -84,3 +89,24 @@ Why: the cookie cache spares a database read on every request; better-auth
 cannot revoke a cookie it has already signed. Gating every privileged
 server function with `requirePermission` is what makes a removed permission
 immediate.
+
+## Acting on one's own and on anyone's are two server functions
+
+When a user may act on what they own and some roles on anyone's, write two
+server functions and two services: one filters on the owner and needs no
+permission beyond being signed in, the other lists `requirePermission` with a
+`<action>-any` permission. The component picks one.
+
+Why: a single function would have to check the permission inside the handler,
+on the cached session, where a removed role still holds for 5 minutes.
+
+```ts
+// src/domain/comments/server-fns.ts
+export const deleteOwnCommentFn = … // where id = … and author_id = …
+export const deleteAnyCommentFn = createServerFn({ method: "POST" })
+  .middleware([
+    authMiddleware,
+    requirePermission({ comment: ["delete-any"] }),
+    transactionMiddleware,
+  ])
+```

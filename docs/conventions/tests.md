@@ -100,8 +100,8 @@ Check: `tooling/biome/no-vi-mock.grit` (`vi.mock`, `vi.doMock`).
 
 ## Integration tests run in a transaction that rolls back
 
-Tests of `src/domain/` and `src/platform/db/`, and the SMTP mailer's test
-(on Mailpit), form the `integration` Vitest project (`vitest.config.ts`);
+Tests of `src/domain/` and `src/platform/db/`, the SMTP mailer's test (on
+Mailpit) and the spam check's (on `mockServer`) form the `integration` Vitest project (`vitest.config.ts`);
 every other test is `unit` (no compose service, `make test-unit`). An
 integration test takes `tx` from the `test` of `@/test/database`, passes it to
 the operations it tests, and creates its rows with the factories of
@@ -121,4 +121,17 @@ test("publishes the post", async ({ tx }) => {
 });
 ```
 
-A transaction the tested code opens becomes a savepoint of the test's.
+A transaction the tested code opens becomes a savepoint of the test's. To test
+a rollback, call the operation in `tx.transaction(...)`, expect the rejection,
+then read with `tx`.
+
+An operation that takes `afterCommit` gets the one of `collectAfterCommit()`
+(`@/test/after-commit`); `commit()` runs the effects it registered, and an
+email they send is read back with `findEmail`.
+
+```ts
+const { afterCommit, commit } = collectAfterCommit();
+await addComment(tx, afterCommit, commenter.id, input);
+await commit();
+expect((await findEmail(author.email)).Subject).toBe("New comment on “Notes”");
+```

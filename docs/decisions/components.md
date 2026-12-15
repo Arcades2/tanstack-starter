@@ -21,3 +21,5 @@ Why the code does what its names cannot say, by file.
   `matchMedia` returns a new list on each call, so the store keeps the one it
   listens to. The server cannot read `localStorage`: it renders `system`, and
   the client re-renders with the stored theme after hydration.
+- `src/components/comment-section.tsx`: a draft has no comments section; the
+  session and the comments arrive after the post, in one `QueryBoundary`.

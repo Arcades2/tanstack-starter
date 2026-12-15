@@ -33,6 +33,7 @@ test("a user comments a post: it shows at once, and its author gets an email", a
   await expect(comment).toContainText("Charles Babbage");
 
   await expect(comment).not.toContainText("Sending…");
+  await expect(page.getByText("Your comment is published.")).toBeVisible();
   await expect(page.getByLabel("Your comment")).toHaveValue("");
   await page.reload();
   await expect(comment).toHaveCount(1);
@@ -40,6 +41,24 @@ test("a user comments a post: it shows at once, and its author gets an email", a
   const email = await findEmail(author.email);
   expect(email.Subject).toBe(`New comment on “${post.title}”`);
   expect(email.Text).toContain("Charles Babbage");
+});
+
+test("what a user types while a comment is sent stays in the form", async ({
+  page,
+}) => {
+  const author = await createAccount("Ada Admin", { role: "admin" });
+  const post = await createPublishedPost(author.id);
+  const commenter = await createAccount();
+  await signInAs(page, commenter.email);
+  await page.goto(`/posts/${post.id}`);
+
+  await page.getByLabel("Your comment").fill("First thought.");
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  await expect(page.getByText("Sending…")).toBeVisible();
+  await page.getByLabel("Your comment").fill("Second thought.");
+
+  await expect(page.getByText("Your comment is published.")).toBeVisible();
+  await expect(page.getByLabel("Your comment")).toHaveValue("Second thought.");
 });
 
 test("a comment refused as spam goes away, and keeps its text in the form", async ({

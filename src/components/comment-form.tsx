@@ -1,5 +1,6 @@
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
 import * as v from "valibot";
 import { useAppForm } from "@/components/app-form";
 import { commentMutations } from "@/domain/comments/mutations";
@@ -17,7 +18,10 @@ export function CommentForm({ postId }: CommentFormProps) {
     validators: { onDynamic: commentFormSchema },
     onSubmit: async ({ value, formApi }) => {
       await add.mutateAsync({ ...v.parse(commentFormSchema, value), postId });
-      formApi.reset(emptyComment);
+      if (formApi.state.values.body === value.body) {
+        formApi.reset(emptyComment);
+      }
+      toast.success(m.comments_added());
     },
   });
   return (

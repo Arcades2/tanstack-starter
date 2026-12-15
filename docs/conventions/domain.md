@@ -21,7 +21,7 @@ transaction and the composition has one home.
 
 ```ts
 // src/domain/comments/service.server.ts
-import { getPost } from "@/domain/posts/reader.server";
+import { getReadablePost } from "@/domain/posts/reader.server";
 ```
 
 Check: the `src/domain/*` overrides in `biome.jsonc`, which also forbid the
@@ -161,6 +161,14 @@ await publishPost(tx, author.id, v.parse(postTargetSchema, { postId }));
 
 `now()` is the transaction's start: two writes of one transaction get the
 same date.
+
+Two services leave a parameter out. One whose rule does not depend on who acts
+takes no user id: `deleteAnyComment`, gated by `comment:delete-any`. One that
+only a use case calls takes ids of what the use case has already validated, not
+a schema's output: `markPostCommented(tx, postId)`.
+
+A service turns a row that did not match into the refusal with `orNotFound`
+(`@/lib/or-not-found`).
 
 ## A use case writes on several Features in one transaction
 

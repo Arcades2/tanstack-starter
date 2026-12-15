@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { getReadablePost } from "@/domain/posts/reader.server";
 import { AppError } from "@/lib/app-error";
+import { orNotFound } from "@/lib/or-not-found";
 import type { Tx } from "@/platform/db/database.server";
 import { comment } from "@/platform/db/schema/comments";
 import { log } from "@/platform/logger.server";
@@ -57,11 +58,4 @@ export async function deleteAnyComment(tx: Tx, { commentId }: CommentTarget) {
     .where(eq(comment.id, commentId))
     .returning({ id: comment.id });
   return orNotFound(deleted);
-}
-
-function orNotFound<T>(row: T | undefined): T {
-  if (row === undefined) {
-    throw new AppError("NOT_FOUND");
-  }
-  return row;
 }

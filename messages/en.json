@@ -145,6 +145,7 @@
   "comments_body_too_long": "Keep the comment to {max} characters or fewer.",
   "comments_add_submit": "Comment",
   "comments_sign_in_link": "Sign in to comment",
+  "comments_added": "Your comment is published.",
   "comments_pending": "Sending…",
   "comments_delete_button": "Delete",
   "comments_delete_label": "Delete the comment by {author}",

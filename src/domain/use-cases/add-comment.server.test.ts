@@ -3,6 +3,9 @@ import { describe, expect } from "vitest";
 import { listComments } from "@/domain/comments/reader.server";
 import { addCommentSchema } from "@/domain/comments/schemas";
 import { getAuthoredPost } from "@/domain/posts/reader.server";
+import { paraglideMiddleware } from "@/paraglide/server";
+import { createTransactionRunner } from "@/platform/db/transaction.server";
+import { log } from "@/platform/logger.server";
 import { collectAfterCommit } from "@/test/after-commit";
 import { test } from "@/test/database";
 import { findEmail, uniqueAddress } from "@/test/mailpit";
@@ -49,6 +52,72 @@ describe("addComment", () => {
     expect(email.Text).toContain("Charles Babbage");
     expect(email.Text).toContain("Splendid notes.");
     expect(email.Text).toContain(`/posts/${post.id}`);
+  });
+
+  test("writes the email in the locale of the request", async ({ tx }) => {
+    const author = await createUser(tx, { email: uniqueAddress() });
+    const post = await createPost(tx, {
+      authorId: author.id,
+      title: "Notes",
+      publishedAt: new Date(),
+    });
+    const commenter = await createUser(tx);
+    const { afterCommit, commit } = collectAfterCommit();
+    const request = new Request("http://localhost:3000/", {
+      headers: { cookie: "PARAGLIDE_LOCALE=fr" },
+    });
+
+    await paraglideMiddleware(request, async () => {
+      await addComment(tx, afterCommit, commenter.id, commentOn(post.id));
+      return new Response();
+    });
+    await commit();
+
+    expect((await findEmail(author.email)).Subject).toBe(
+      "Nouveau commentaire sur « Notes »",
+    );
+  });
+
+  test("a rollback after the comment drops it and its email", async ({
+    tx,
+  }) => {
+    const post = await createPost(tx, { publishedAt: new Date() });
+    const commenter = await createUser(tx);
+    const background: Array<Promise<unknown>> = [];
+    const runInTransaction = createTransactionRunner(
+      (fn) => tx.transaction(fn),
+      { background: (task) => background.push(task), log },
+    );
+
+    await expect(
+      runInTransaction(async (inner, afterCommit) => {
+        await addComment(inner, afterCommit, commenter.id, commentOn(post.id));
+        throw new Error("The request fails after the comment.");
+      }),
+    ).rejects.toThrow("The request fails after the comment.");
+
+    expect(await listComments(tx, post.id)).toEqual([]);
+    expect(background).toEqual([]);
+  });
+
+  test("keeps a later date of the last comment", async ({ tx }) => {
+    const lastCommentedAt = new Date(Date.now() + 60_000);
+    const post = await createPost(tx, {
+      publishedAt: new Date(),
+      lastCommentedAt,
+    });
+    const commenter = await createUser(tx);
+
+    await addComment(
+      tx,
+      collectAfterCommit().afterCommit,
+      commenter.id,
+      commentOn(post.id),
+    );
+
+    expect(await getAuthoredPost(tx, post.id, post.authorId)).toMatchObject({
+      lastCommentedAt,
+    });
   });
 
   test("sends no email to an author commenting their own post", async ({

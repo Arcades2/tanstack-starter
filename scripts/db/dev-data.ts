@@ -62,6 +62,7 @@ async function seedComments(adminId: string) {
     .select({ id: user.id })
     .from(user)
     .where(eq(user.role, "user"))
+    .orderBy(user.email)
     .limit(1);
   if (!(published && reader)) {
     throw new Error("The seed wrote no published post, or no user.");

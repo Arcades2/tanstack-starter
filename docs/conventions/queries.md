@@ -182,7 +182,8 @@ export const getPostFn = createServerFn()
 
 The server function, in `server-fns.ts`, is `method: "POST"`, lists
 `authMiddleware`, `requirePermission({...})` and `transactionMiddleware` in
-that order (`docs/conventions/middleware.md`), validates with a schema of
+that order (`docs/conventions/middleware.md`; acting on one's own data needs no
+permission, `docs/conventions/permissions.md`), validates with a schema of
 `schemas.ts` and hands `tx`, the user's id and `data` to one service or use
 case. Its `<feature>Mutations` entry takes the input of that schema and
 calls the function with `{ data }`.

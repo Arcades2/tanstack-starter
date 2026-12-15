@@ -14,7 +14,8 @@ Why the code does what its names cannot say, by file.
   set. `lastCommentedAt` dates the last comment written: deleting that comment
   leaves it.
 - `src/domain/posts/service.server.ts`: `markPostCommented` keeps
-  `updatedAt`, which dates the author's edits.
+  `updatedAt`, which dates the author's edits, and never moves `lastCommentedAt` back: a
+  transaction that started first may commit last.
 - `src/domain/use-cases/add-comment.server.ts`: an author commenting their own
   post gets no email. The email's data comes from `getPostForEmail`, which no
   server function returns: it holds the author's address.

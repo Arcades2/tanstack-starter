@@ -1,5 +1,5 @@
 import { and, eq, isNotNull, sql } from "drizzle-orm";
-import { AppError } from "@/lib/app-error";
+import { orNotFound } from "@/lib/or-not-found";
 import type { Tx } from "@/platform/db/database.server";
 import { post } from "@/platform/db/schema/posts";
 import type { EditPost, PostContent, PostTarget } from "./schemas";
@@ -60,7 +60,10 @@ export async function deletePost(
 export async function markPostCommented(tx: Tx, postId: string) {
   const [commented] = await tx
     .update(post)
-    .set({ lastCommentedAt: sql`now()`, updatedAt: sql`${post.updatedAt}` })
+    .set({
+      lastCommentedAt: sql`greatest(${post.lastCommentedAt}, now())`,
+      updatedAt: sql`${post.updatedAt}`,
+    })
     .where(and(eq(post.id, postId), isNotNull(post.publishedAt)))
     .returning({ id: post.id });
   return orNotFound(commented);
@@ -68,11 +71,4 @@ export async function markPostCommented(tx: Tx, postId: string) {
 
 function authored(postId: string, authorId: string) {
   return and(eq(post.id, postId), eq(post.authorId, authorId));
-}
-
-function orNotFound<T>(row: T | undefined): T {
-  if (row === undefined) {
-    throw new AppError("NOT_FOUND");
-  }
-  return row;
 }

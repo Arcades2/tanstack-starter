@@ -145,6 +145,7 @@
   "comments_body_too_long": "Le commentaire doit faire au plus {max} caractères.",
   "comments_add_submit": "Commenter",
   "comments_sign_in_link": "Se connecter pour commenter",
+  "comments_added": "Votre commentaire est publié.",
   "comments_pending": "Envoi…",
   "comments_delete_button": "Supprimer",
   "comments_delete_label": "Supprimer le commentaire de {author}",

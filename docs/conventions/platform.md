@@ -245,5 +245,14 @@ export async function isSpam(text: string): Promise<boolean> {
 }
 ```
 
-A link that leaves the app (an email's) is built with `siteUrl(path)`
-(`@/platform/site-url.server`), never from the request.
+## A link that leaves the app is built with `siteUrl`
+
+The link of an email is `siteUrl(path)` (`@/platform/site-url.server`), never
+read from the request. Locally it points at `make dev`'s port.
+
+Why: an `afterCommit` effect has no request left, and a forged `Host` header
+must not end up in someone's inbox.
+
+```ts
+siteUrl(`/posts/${post.id}`);
+```

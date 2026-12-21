@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { hasPermission } from "./permissions";
+import { canImpersonate, hasPermission } from "./permissions";
 
 describe("hasPermission", () => {
   test("a user cannot list users", () => {
@@ -33,5 +33,34 @@ describe("hasPermission", () => {
     expect(hasPermission({ role: "user,admin" }, { user: ["list"] })).toBe(
       true,
     );
+  });
+});
+
+describe("canImpersonate", () => {
+  const admin = { role: "admin" };
+
+  test("an admin impersonates a user", () => {
+    expect(canImpersonate(admin, { role: "user", banned: false })).toBe(true);
+  });
+
+  test("an admin impersonates a user without a role", () => {
+    expect(canImpersonate(admin, { role: null, banned: null })).toBe(true);
+  });
+
+  test.each(["admin", "user,admin"])(
+    "nobody impersonates a user whose role is %s",
+    (role) => {
+      expect(canImpersonate(admin, { role, banned: false })).toBe(false);
+    },
+  );
+
+  test("nobody impersonates a banned user", () => {
+    expect(canImpersonate(admin, { role: "user", banned: true })).toBe(false);
+  });
+
+  test("a user impersonates nobody", () => {
+    expect(
+      canImpersonate({ role: "user" }, { role: "user", banned: false }),
+    ).toBe(false);
   });
 });

@@ -12,6 +12,9 @@ describe("authAppError", () => {
     [400, "INVALID_EMAIL", "VALIDATION"],
     [400, "PASSWORD_TOO_SHORT", "VALIDATION"],
     [400, "INVALID_TOKEN", "auth_error_reset_link_invalid"],
+    [403, "YOU_CANNOT_IMPERSONATE_ADMINS", "FORBIDDEN"],
+    [403, "BANNED_USER", "FORBIDDEN"],
+    [404, "USER_NOT_FOUND", "NOT_FOUND"],
   ])("maps a %i %s to %s", (status, code, expected) => {
     const error = authAppError({ status, code });
 
@@ -23,6 +26,10 @@ describe("authAppError", () => {
     expect(authAppError({ status: 429 }).code).toBe(
       "auth_error_too_many_attempts",
     );
+  });
+
+  test("maps a 401 without a code to UNAUTHENTICATED", () => {
+    expect(authAppError({ status: 401 }).code).toBe("UNAUTHENTICATED");
   });
 
   test("maps anything else to INTERNAL", () => {

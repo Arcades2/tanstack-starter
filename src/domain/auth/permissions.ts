@@ -29,6 +29,8 @@ export const roleNames = Object.keys(roles) as Array<Role>;
 
 export const defaultRole: Role = "user";
 
+export const adminRoles: Array<Role> = ["admin"];
+
 export type Permissions = {
   [Resource in keyof typeof statement]?: Array<
     (typeof statement)[Resource][number]
@@ -39,9 +41,24 @@ export function hasPermission(
   user: { role?: string | null | undefined },
   permissions: Permissions,
 ): boolean {
-  return (user.role ?? defaultRole)
-    .split(",")
-    .some((role) => isRole(role) && roles[role].authorize(permissions).success);
+  return rolesOf(user).some(
+    (role) => roles[role].authorize(permissions).success,
+  );
+}
+
+export function canImpersonate(
+  user: { role?: string | null | undefined },
+  target: { role: string | null; banned: boolean | null },
+): boolean {
+  if (target.banned || !hasPermission(user, { user: ["impersonate"] })) {
+    return false;
+  }
+  const targetIsAdmin = rolesOf(target).some((role) =>
+    adminRoles.includes(role),
+  );
+  return (
+    !targetIsAdmin || hasPermission(user, { user: ["impersonate-admins"] })
+  );
 }
 
 export function isRole(value: string | null | undefined): value is Role {
@@ -55,4 +72,8 @@ export function requirePagePermission(
   if (!hasPermission(user, permissions)) {
     throw pageError("FORBIDDEN");
   }
+}
+
+function rolesOf(user: { role?: string | null | undefined }): Array<Role> {
+  return (user.role ?? defaultRole).split(",").filter(isRole);
 }

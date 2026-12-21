@@ -10,8 +10,8 @@ Why the code does what its names cannot say, by file.
   the page on `window.location` whenever an answer says `redirect: true`,
   which an email sign-in does as soon as it carries a `callbackURL`. The
   router then navigates and the reload lands on top, losing `?redirect=`.
-  Pages navigate with the router; `mutations.ts` leaves the app itself only
-  where it must (Google).
+  Pages navigate with the router; `mutations.ts` leaves the page itself only
+  where it must (Google, impersonation).
 
 ### `src/domain/auth/mutations.ts`
 
@@ -25,6 +25,12 @@ Why the code does what its names cannot say, by file.
   (`googleSignInErrorMessage`), still set to return to `callbackURL`.
   better-auth answers with Google's URL and the client has no redirect
   plugin, so the mutation leaves the app itself.
+- `impersonate` and `stopImpersonating` load the next page as a new document:
+  the query cache and the router's loader data belong to the previous user,
+  and none of it may show under the next one.
+- `stopImpersonating` drops the cached session when it fails: once the
+  impersonation has expired, the sign-in page would otherwise see a signed-in
+  user and send them back.
 - `changePassword` signs out every other device, so whoever knew the old
   password is out; this device gets a new session.
 - The reset password email leads to `/reset-password` through better-auth,
@@ -39,8 +45,9 @@ Why the code does what its names cannot say, by file.
 - A refusal of better-auth becomes the `AppError` the UI shows, as a toast
   of the `MutationCache`. The forms check what better-auth would reject as
   invalid, so `VALIDATION` means they disagree with it.
-- `UNAUTHORIZED` means the session ended (revoked from another device,
-  expired): sign in again, then come back.
+- A 401 with no code of its own means the session ended (revoked from another
+  device, expired): sign in again, then come back. better-auth does not always
+  send a code with it, so the status decides, as it does for a 403.
 - Google sends the user back to the sign-in page with `?error=`.
   `unable_to_link_account` means an account has the address but never
   verified it: better-auth links Google only to a verified one. Any other
@@ -67,6 +74,15 @@ Why the code does what its names cannot say, by file.
   account with the same address only once that account verified it
   (`requireLocalEmailVerified`), so nobody can sign up with someone's address
   and wait for them to arrive through Google.
+- `hooks.before` refuses an impersonating admin what would take the account
+  from its user. `/change-email` and `/delete-user` are off in the Starter,
+  and listed for the Derived app that turns them on.
+- `hooks.after` logs who starts and stops impersonating whom. `session` is
+  the session the request came with, `newSession` the one it leaves with, so
+  the admin is the first when starting and the second when stopping. An
+  impersonation that expires, or ends by signing out, logs no stop.
+- An impersonation lasts one hour (better-auth's default) and is never
+  extended. Then the admin signs in again.
 - The rate limit is stored in the database, so every function instance
   counts the same attempts. It counts by Netlify's client address header;
   locally there is none, and every request shares one bucket.
@@ -78,6 +94,8 @@ Why the code does what its names cannot say, by file.
 - `src/components/forgot-password-form.tsx`: the form says the email is
   sent in place of the form, without telling whether the address has an
   account.
+- `src/routes/_protected/profile.tsx`: an impersonating admin sees neither
+  the password nor the sessions, which the server refuses them.
 - `src/components/user-role-select.tsx`: changing a user's role from the
   administration signs them out everywhere.
 - `src/routes/_public/_auth/sign-in.tsx`: the sign-in page returns only to a path of this app, never another site

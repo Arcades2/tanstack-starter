@@ -3,7 +3,7 @@ import {
   mutationOptions,
 } from "@tanstack/react-query";
 import { authClient } from "./client";
-import { signedInHome } from "./constants";
+import { adminHome, signedInHome } from "./constants";
 import { type AuthClientError, authAppError } from "./errors";
 import { authQueries } from "./queries";
 import type { SetRoleInput } from "./schemas";
@@ -94,6 +94,23 @@ export const authMutations = {
       onSettled: refreshAuth,
       mutationFn: (input: SetRoleInput) => setRoleFn({ data: input }),
     }),
+  impersonate: () =>
+    mutationOptions({
+      mutationFn: async (input: ImpersonateInput) => {
+        unwrap(await authClient.admin.impersonateUser(input));
+        window.location.assign(signedInHome);
+      },
+    }),
+  stopImpersonating: () =>
+    mutationOptions({
+      onError: (_error, _variables, _onMutateResult, { client }) => {
+        client.removeQueries({ queryKey: authQueries.session().queryKey });
+      },
+      mutationFn: async () => {
+        unwrap(await authClient.admin.stopImpersonating());
+        window.location.assign(adminHome);
+      },
+    }),
 };
 
 type SignUpInput = { name: string; email: string; password: string };
@@ -101,6 +118,7 @@ type SignInInput = { email: string; password: string };
 type UpdateNameInput = { name: string };
 type ChangePasswordInput = { currentPassword: string; newPassword: string };
 type RequestPasswordResetInput = { email: string };
+type ImpersonateInput = { userId: string };
 type ResetPasswordInput = { token: string; newPassword: string };
 
 const resetPasswordPath = "/reset-password";

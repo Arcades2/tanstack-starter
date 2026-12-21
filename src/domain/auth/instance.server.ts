@@ -1,5 +1,11 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+  isAPIError,
+} from "better-auth/api";
 import { admin } from "better-auth/plugins/admin";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { renderAuthResetPassword } from "@/emails/auth-reset-password";
@@ -13,7 +19,7 @@ import { log, redactEmails } from "@/platform/logger.server";
 import { sendEmail } from "@/platform/mailer.server";
 import { localSiteUrl } from "@/platform/site-url.server";
 import { passwordMinLength } from "./constants";
-import { ac, defaultRole, roles } from "./permissions";
+import { ac, adminRoles, defaultRole, roles } from "./permissions";
 
 const googleProvider =
   env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
@@ -23,6 +29,15 @@ const googleProvider =
         disableSignUp: !env.AUTH_SIGN_UP,
       }
     : undefined;
+
+const pathsForbiddenWhileImpersonating = new Set([
+  "/change-password",
+  "/revoke-session",
+  "/revoke-sessions",
+  "/revoke-other-sessions",
+  "/change-email",
+  "/delete-user",
+]);
 
 export const authMethods = { google: googleProvider !== undefined };
 
@@ -78,12 +93,51 @@ export const auth = betterAuth({
       log[level]("auth.library_reported", fields);
     },
   },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (!pathsForbiddenWhileImpersonating.has(ctx.path)) {
+        return;
+      }
+      const current = await getSessionFromCtx(ctx);
+      if (current?.session.impersonatedBy) {
+        throw new APIError("FORBIDDEN", {
+          code: "FORBIDDEN_WHILE_IMPERSONATING",
+          message: "Not allowed while impersonating a user.",
+        });
+      }
+    }),
+    after: createAuthMiddleware((ctx) => {
+      const { returned, session: previous, newSession: next } = ctx.context;
+      if (previous && next && !isAPIError(returned)) {
+        logImpersonation(ctx.path, previous.user.id, next.user.id);
+      }
+      return Promise.resolve();
+    }),
+  },
   advanced: {
     database: { generateId: "uuid" },
     ipAddress: { ipAddressHeaders: ["x-nf-client-connection-ip"] },
     backgroundTasks: { handler: runInBackground },
   },
-  plugins: [admin({ ac, roles, defaultRole }), tanstackStartCookies()],
+  plugins: [
+    admin({ ac, roles, defaultRole, adminRoles }),
+    tanstackStartCookies(),
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;
+
+function logImpersonation(path: string, fromUserId: string, toUserId: string) {
+  if (path === "/admin/impersonate-user") {
+    log.info("auth.impersonation_started", {
+      adminId: fromUserId,
+      userId: toUserId,
+    });
+  }
+  if (path === "/admin/stop-impersonating") {
+    log.info("auth.impersonation_stopped", {
+      adminId: toUserId,
+      userId: fromUserId,
+    });
+  }
+}

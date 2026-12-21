@@ -100,7 +100,8 @@ The better-auth client returns its errors instead of throwing.
 `domain/auth/mutations.ts` unwraps each result and throws `authAppError(error)`
 (`domain/auth/errors.ts`): a wrong password is
 `auth_error_invalid_credentials`, the rate limit (429) is
-`auth_error_too_many_attempts`, an unknown code is `INTERNAL`. The toast of the
+`auth_error_too_many_attempts`; an unknown code is `UNAUTHENTICATED` on a 401,
+`FORBIDDEN` on a 403, else `INTERNAL`. The toast of the
 `MutationCache` shows it, like any mutation error. A new better-auth code the
 UI must explain gets its `auth_error_*` message and its case there.
 

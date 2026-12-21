@@ -14,7 +14,10 @@ export const authMiddleware = createMiddleware({ type: "function" }).server(
     if (!session) {
       throw new AppError("UNAUTHENTICATED");
     }
-    setRequestUser({ userId: session.user.id });
+    setRequestUser({
+      userId: session.user.id,
+      impersonatorId: session.session.impersonatedBy ?? undefined,
+    });
     return next({ context: { session } });
   },
 );
@@ -26,10 +29,22 @@ export const optionalAuthMiddleware = createMiddleware({
     headers: getRequestHeaders(),
   });
   if (session) {
-    setRequestUser({ userId: session.user.id });
+    setRequestUser({
+      userId: session.user.id,
+      impersonatorId: session.session.impersonatedBy ?? undefined,
+    });
   }
   return next({ context: { session } });
 });
+
+export const forbidImpersonation = createMiddleware({ type: "function" })
+  .middleware([authMiddleware])
+  .server(({ context: { session }, next }) => {
+    if (session.session.impersonatedBy) {
+      throw new AppError("FORBIDDEN");
+    }
+    return next();
+  });
 
 export function requirePermission(permissions: Permissions) {
   return createMiddleware({ type: "function" }).server(async ({ next }) => {

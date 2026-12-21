@@ -21,3 +21,9 @@ Why the code does what its names cannot say, by file.
   server function returns: it holds the author's address.
 - `src/domain/comments/service.server.ts`: a spam check that fails lets the
   comment through: losing a real comment is worse than showing a spam.
+- `src/domain/use-cases/close-post.server.ts`: any holder of `post:close`
+  closes any published post, their own or not. `writeComment` refuses a post
+  already closed, so it runs before `markPostClosed`. The closing comment
+  skips the spam check and sends no email.
+- `src/domain/posts/service.server.ts`: `markPostClosed` keeps `updatedAt`,
+  as `markPostCommented` does.

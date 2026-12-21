@@ -62,6 +62,9 @@ Each entry of `<feature>Mutations` refreshes the feature's queries in
 `invalidateQueries` for data, `removeQueries` when the data must not be
 shown again (the session, after signing in or out).
 
+A mutation whose use case writes on several features refreshes each of them:
+`postMutations.close()` invalidates the posts and the comments.
+
 A mutation that changes nothing its feature reads has no `onSettled`:
 signing up (the account waits for its email to be verified), asking for the
 reset password email, leaving for Google.

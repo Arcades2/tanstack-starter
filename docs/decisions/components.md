@@ -23,3 +23,6 @@ Why the code does what its names cannot say, by file.
   the client re-renders with the stored theme after hydration.
 - `src/components/comment-section.tsx`: a draft has no comments section; the
   session and the comments arrive after the post, in one `QueryBoundary`.
+- `src/components/comment-section.tsx`: a closed post shows since when in place
+  of the comment form. A form opened before the closing stays, with its text,
+  when the server refuses the comment.

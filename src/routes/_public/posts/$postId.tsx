@@ -1,12 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CommentSection } from "@/components/comment-section";
 import { PostArticle } from "@/components/post-article";
+import { authQueries } from "@/domain/auth/queries";
+import { commentQueries } from "@/domain/comments/queries";
 import { postQueries } from "@/domain/posts/queries";
 import { excerpt } from "@/lib/excerpt";
 import { pageTitle } from "@/lib/site-config";
 
 export const Route = createFileRoute("/_public/posts/$postId")({
   loader: async ({ context, params }) => {
-    const post = await context.queryClient.query({
+    const { queryClient } = context;
+    void queryClient
+      .query(commentQueries.list(params.postId))
+      .catch(() => undefined);
+    void queryClient.query(authQueries.session()).catch(() => undefined);
+    const post = await queryClient.query({
       ...postQueries.get(params.postId),
       staleTime: "static",
     });
@@ -32,6 +40,7 @@ function Post() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <PostArticle postId={postId} />
+      <CommentSection postId={postId} />
     </main>
   );
 }

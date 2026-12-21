@@ -9,15 +9,17 @@ import { pageError } from "@/lib/page-error";
 const statement = {
   ...defaultStatements,
   post: ["create", "update", "publish", "delete"],
+  comment: ["create", "delete-any"],
 } as const;
 
 export const ac = createAccessControl(statement);
 
 export const roles = {
-  user: ac.newRole({ ...userAc.statements }),
+  user: ac.newRole({ ...userAc.statements, comment: ["create"] }),
   admin: ac.newRole({
     ...adminAc.statements,
     post: [...statement.post],
+    comment: [...statement.comment],
   }),
 };
 

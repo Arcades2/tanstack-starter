@@ -3,7 +3,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { auth } from "@/domain/auth/instance.server";
 import type { Permissions } from "@/domain/auth/permissions";
 import { AppError } from "@/lib/app-error";
-import { setRequestUser } from "@/platform/request-context.server";
+import { identifyRequest } from "./identify-request.server";
 import { userHasPermission } from "./user-has-permission.server";
 
 export const authMiddleware = createMiddleware({ type: "function" }).server(
@@ -14,7 +14,7 @@ export const authMiddleware = createMiddleware({ type: "function" }).server(
     if (!session) {
       throw new AppError("UNAUTHENTICATED");
     }
-    setRequestUser({ userId: session.user.id });
+    identifyRequest(session);
     return next({ context: { session } });
   },
 );
@@ -26,10 +26,19 @@ export const optionalAuthMiddleware = createMiddleware({
     headers: getRequestHeaders(),
   });
   if (session) {
-    setRequestUser({ userId: session.user.id });
+    identifyRequest(session);
   }
   return next({ context: { session } });
 });
+
+export const forbidImpersonation = createMiddleware({ type: "function" })
+  .middleware([authMiddleware])
+  .server(({ context: { session }, next }) => {
+    if (session.session.impersonatedBy) {
+      throw new AppError("FORBIDDEN");
+    }
+    return next();
+  });
 
 export function requirePermission(permissions: Permissions) {
   return createMiddleware({ type: "function" }).server(async ({ next }) => {

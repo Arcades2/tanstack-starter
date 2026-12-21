@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import {
   createAccount,
   openUserMenu,
@@ -6,6 +6,7 @@ import {
   useOwnClientAddress,
 } from "./accounts";
 import { test } from "./fixtures";
+import { searchUser } from "./user-search";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 
@@ -34,12 +35,12 @@ test("an admin makes a user admin", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Administration" }).click();
   await expect(page).toHaveURL("/admin");
 
-  await searchFor(page, admin.email);
+  await searchUser(page, admin.email);
   await expect(
     page.getByRole("combobox", { name: "Role of Ada Admin" }),
   ).toBeDisabled();
 
-  await searchFor(page, user.email);
+  await searchUser(page, user.email);
   const role = page.getByRole("combobox", { name: "Role of Grace Hopper" });
   await expect(role).toContainText("User");
   await role.click();
@@ -55,9 +56,3 @@ test("an admin makes a user admin", async ({ page }) => {
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
 });
-
-async function searchFor(page: Page, email: string) {
-  await page.getByRole("searchbox", { name: "Search by email" }).fill(email);
-  await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByRole("row")).toHaveCount(2);
-}

@@ -35,11 +35,12 @@ export const listUsersFn = createServerFn()
     });
     return {
       total: result.total,
-      users: result.users.map(({ id, name, email, role }) => ({
+      users: result.users.map(({ id, name, email, role, banned }) => ({
         id,
         name,
         email,
         role: role ?? null,
+        banned: banned ?? false,
       })),
     };
   });

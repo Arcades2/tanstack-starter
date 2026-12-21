@@ -1,5 +1,11 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+  isAPIError,
+} from "better-auth/api";
 import { admin } from "better-auth/plugins/admin";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { renderAuthResetPassword } from "@/emails/auth-reset-password";
@@ -13,7 +19,7 @@ import { log, redactEmails } from "@/platform/logger.server";
 import { sendEmail } from "@/platform/mailer.server";
 import { localSiteUrl } from "@/platform/site-url.server";
 import { passwordMinLength } from "./constants";
-import { ac, defaultRole, roles } from "./permissions";
+import { ac, adminRoles, defaultRole, roles } from "./permissions";
 
 const googleProvider =
   env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
@@ -78,12 +84,74 @@ export const auth = betterAuth({
       log[level]("auth.library_reported", fields);
     },
   },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const forbidden = pathsForbiddenWhileImpersonating.has(ctx.path);
+      if (!forbidden && ctx.path !== "/sign-out") {
+        return;
+      }
+      const current = await getSessionFromCtx(ctx);
+      if (forbidden && current?.session.impersonatedBy) {
+        throw new APIError("FORBIDDEN", {
+          code: "FORBIDDEN_WHILE_IMPERSONATING",
+          message: "Not allowed while impersonating a user.",
+        });
+      }
+    }),
+    after: createAuthMiddleware((ctx) => {
+      const { returned, session, newSession } = ctx.context;
+      if (isAPIError(returned)) {
+        return Promise.resolve();
+      }
+      if (ctx.path === "/admin/impersonate-user") {
+        logImpersonation("auth.impersonation_started", newSession);
+      }
+      if (pathsEndingImpersonation.has(ctx.path)) {
+        logImpersonation("auth.impersonation_stopped", session);
+      }
+      return Promise.resolve();
+    }),
+  },
   advanced: {
     database: { generateId: "uuid" },
     ipAddress: { ipAddressHeaders: ["x-nf-client-connection-ip"] },
     backgroundTasks: { handler: runInBackground },
   },
-  plugins: [admin({ ac, roles, defaultRole }), tanstackStartCookies()],
+  plugins: [
+    admin({ ac, roles, defaultRole, adminRoles }),
+    tanstackStartCookies(),
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;
+
+const pathsForbiddenWhileImpersonating = new Set([
+  "/change-password",
+  "/revoke-session",
+  "/revoke-sessions",
+  "/revoke-other-sessions",
+  "/change-email",
+  "/delete-user",
+]);
+
+const pathsEndingImpersonation = new Set([
+  "/admin/stop-impersonating",
+  "/sign-out",
+]);
+
+function logImpersonation(
+  event: "auth.impersonation_started" | "auth.impersonation_stopped",
+  impersonation: ImpersonationSession | null,
+) {
+  if (impersonation?.session.impersonatedBy) {
+    log.info(event, {
+      adminId: impersonation.session.impersonatedBy,
+      userId: impersonation.user.id,
+    });
+  }
+}
+
+type ImpersonationSession = {
+  session: Record<string, unknown>;
+  user: { id: string };
+};

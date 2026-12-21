@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { usersPageSize } from "@/domain/auth/constants";
-import { hasPermission } from "@/domain/auth/permissions";
+import { canImpersonate, hasPermission } from "@/domain/auth/permissions";
 import { authQueries } from "@/domain/auth/queries";
 import type { UsersSearch } from "@/domain/auth/schemas";
 import { m } from "@/paraglide/messages";
@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/table";
+import { UserImpersonateButton } from "./user-impersonate-button";
 import { UserRoleSelect } from "./user-role-select";
 
 export type UserListProps = { search: UsersSearch };
@@ -37,12 +38,13 @@ export function UserList({ search }: UserListProps) {
             <TableHead>{m.auth_admin_column_name()}</TableHead>
             <TableHead>{m.auth_admin_column_email()}</TableHead>
             <TableHead>{m.auth_admin_column_role()}</TableHead>
+            <TableHead>{m.auth_admin_column_actions()}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {data.users.length === 0 ? (
             <TableRow>
-              <TableCell className="text-muted-foreground" colSpan={3}>
+              <TableCell className="text-muted-foreground" colSpan={4}>
                 {m.auth_admin_no_users()}
               </TableCell>
             </TableRow>
@@ -56,6 +58,11 @@ export function UserList({ search }: UserListProps) {
                     disabled={!canSetRole || user.id === session.user.id}
                     user={user}
                   />
+                </TableCell>
+                <TableCell>
+                  {canImpersonate(session.user, user) ? (
+                    <UserImpersonateButton user={user} />
+                  ) : null}
                 </TableCell>
               </TableRow>
             ))

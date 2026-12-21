@@ -141,6 +141,10 @@ rewritten the session cookie, and the session is read again. A mutation that
 ends the session (sign out, sign out everywhere) uses `removeQueries`, so
 nothing shows the old user.
 
+A mutation that swaps the session for another user's (starting and stopping an
+impersonation) loads the next page with `window.location.assign` instead:
+every query in the cache was read as the previous user.
+
 Why: an invalidated query keeps showing its data while it reloads; a removed
 one is gone at once.
 

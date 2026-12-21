@@ -20,7 +20,7 @@ export function getRequestContext(): RequestContext | undefined {
 
 type RequestUser = {
   userId: string;
-  impersonatorId?: string;
+  impersonatorId?: string | undefined;
 };
 
 type RequestContext = { requestId: string } & Partial<RequestUser>;

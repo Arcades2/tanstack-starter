@@ -9,7 +9,7 @@ export const accountPassword = "correct horse battery";
 
 export function createAccount(
   name = "Ada Lovelace",
-  { role }: { role?: Role } = {},
+  { role, banned }: { role?: Role; banned?: boolean } = {},
 ) {
   return inE2eTransaction(async (tx) => {
     const user = await createUser(tx, {
@@ -17,6 +17,7 @@ export function createAccount(
       email: uniqueAddress(),
       emailVerified: true,
       role,
+      banned,
     });
     await createPasswordAccount(tx, user.id, accountPassword);
     return user;

@@ -16,8 +16,8 @@ export function authAppError(error: AuthClientError): AppError {
       return new AppError("auth_error_sign_up_closed");
     case "INVALID_PASSWORD":
       return new AppError("auth_error_wrong_current_password");
-    case "UNAUTHORIZED":
-      return new AppError("UNAUTHENTICATED");
+    case "USER_NOT_FOUND":
+      return new AppError("NOT_FOUND");
     case "INVALID_TOKEN":
       return new AppError("auth_error_reset_link_invalid");
     case "INVALID_EMAIL":
@@ -25,7 +25,7 @@ export function authAppError(error: AuthClientError): AppError {
     case "PASSWORD_TOO_LONG":
       return new AppError("VALIDATION");
     default:
-      return new AppError("INTERNAL");
+      return refusalByStatus(error.status);
   }
 }
 
@@ -42,4 +42,15 @@ export function socialSignInAppError(code: string): AppError {
 
 export function googleSignInErrorMessage(code: string): string {
   return errorMessage(socialSignInAppError(code));
+}
+
+function refusalByStatus(status: number): AppError {
+  switch (status) {
+    case 401: // Unauthorized
+      return new AppError("UNAUTHENTICATED");
+    case 403: // Forbidden
+      return new AppError("FORBIDDEN");
+    default:
+      return new AppError("INTERNAL");
+  }
 }

@@ -14,6 +14,7 @@ export function getRouter() {
     mutationCache: new MutationCache({
       onError: (error) => {
         if (errorCode(error) === "UNAUTHENTICATED") {
+          queryClient.removeQueries();
           void router.navigate({
             to: "/sign-in",
             search: { redirect: router.state.location.href },

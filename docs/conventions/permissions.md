@@ -110,3 +110,24 @@ export const deleteAnyCommentFn = createServerFn({ method: "POST" })
     transactionMiddleware,
   ])
 ```
+
+## What would take over an account is refused while impersonating
+
+An impersonating admin does what the user does, except what would take the
+account from them: password, email, sessions, deletion. A server function
+that does such a thing lists `forbidImpersonation` (`src/middleware/auth.ts`)
+right after `authMiddleware`; a better-auth endpoint goes in
+`pathsForbiddenWhileImpersonating` (`src/domain/auth/instance.server.ts`).
+Both refuse with `FORBIDDEN`. The UI hides the matching button when
+`session.session.impersonatedBy` is set.
+
+Why: during an impersonation the session is the user's, so no permission
+tells the admin apart from them.
+
+```ts
+export const deleteMyDataFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware, forbidImpersonation, transactionMiddleware])
+  .handler(({ context: { tx, session } }) => deleteData(tx, session.user.id));
+```
+
+Check: none, held by review.

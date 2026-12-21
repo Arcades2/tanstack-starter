@@ -1,4 +1,6 @@
 import { expect } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import { session } from "@/platform/db/schema/auth";
 import {
   accountPassword,
   createAccount,
@@ -6,6 +8,7 @@ import {
   signInAs,
   useOwnClientAddress,
 } from "./accounts";
+import { inE2eTransaction } from "./database";
 import { test } from "./fixtures";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
@@ -76,4 +79,23 @@ test("a user signs out everywhere, this device included", async ({ page }) => {
   await expect(page).toHaveURL("/sign-in");
   await page.goto("/home");
   await expect(page).toHaveURL("/sign-in?redirect=%2Fhome");
+});
+
+test("a user whose session has ended signs in again, then comes back", async ({
+  page,
+}) => {
+  const user = await createAccount();
+  await signInAs(page, user.email);
+  await page.goto("/profile");
+  await inE2eTransaction((tx) =>
+    tx.delete(session).where(eq(session.userId, user.id)),
+  );
+  await page.context().clearCookies({ name: /session_data/ });
+
+  await page.getByLabel("Name").fill("Ada King");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect(page).toHaveURL("/sign-in?redirect=%2Fprofile");
+  await signIn(page, user.email, accountPassword);
+  await expect(page).toHaveURL("/profile");
 });

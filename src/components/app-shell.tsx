@@ -18,6 +18,7 @@ import {
 } from "@/ui/sidebar";
 import { AppNav } from "./app-nav";
 import { AppUserMenu } from "./app-user-menu";
+import { ImpersonationBanner } from "./impersonation-banner";
 
 export type AppShellProps = {
   sidebarOpen: boolean;
@@ -55,6 +56,7 @@ export function AppShell({ sidebarOpen, children }: AppShellProps) {
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
+        <ImpersonationBanner />
         <header className="flex h-14 shrink-0 items-center border-b px-4">
           <SidebarTrigger aria-label={m.ui_sidebar_toggle()} />
         </header>

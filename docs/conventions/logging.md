@@ -53,7 +53,10 @@ Why: one id ties every line of a request together, and to the request in the
 Netlify UI.
 
 ```ts
-setRequestUser({ userId: session.user.id, impersonatorId });
+setRequestUser({
+  userId: session.user.id,
+  impersonatorId: session.session.impersonatedBy ?? undefined,
+});
 ```
 
 ## Pick the level by who must act

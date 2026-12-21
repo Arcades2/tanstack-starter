@@ -28,9 +28,6 @@ Why the code does what its names cannot say, by file.
 - `impersonate` and `stopImpersonating` load the next page as a new document:
   the query cache and the router's loader data belong to the previous user,
   and none of it may show under the next one.
-- `stopImpersonating` drops the cached session when it fails: once the
-  impersonation has expired, the sign-in page would otherwise see a signed-in
-  user and send them back.
 - `changePassword` signs out every other device, so whoever knew the old
   password is out; this device gets a new session.
 - The reset password email leads to `/reset-password` through better-auth,
@@ -78,9 +75,10 @@ Why the code does what its names cannot say, by file.
   from its user. `/change-email` and `/delete-user` are off in the Starter,
   and listed for the Derived app that turns them on.
 - `hooks.after` logs who starts and stops impersonating whom. `session` is
-  the session the request came with, `newSession` the one it leaves with, so
-  the admin is the first when starting and the second when stopping. An
-  impersonation that expires, or ends by signing out, logs no stop.
+  the session the request came with, `newSession` the one it leaves with.
+  Signing out ends an impersonation too: `/sign-out` does not read the
+  session, so `hooks.before` reads it while it still exists. An impersonation
+  that expires logs no stop: nothing runs at that moment.
 - An impersonation lasts one hour (better-auth's default) and is never
   extended. Then the admin signs in again.
 - The rate limit is stored in the database, so every function instance

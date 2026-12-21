@@ -30,15 +30,6 @@ const googleProvider =
       }
     : undefined;
 
-const pathsForbiddenWhileImpersonating = new Set([
-  "/change-password",
-  "/revoke-session",
-  "/revoke-sessions",
-  "/revoke-other-sessions",
-  "/change-email",
-  "/delete-user",
-]);
-
 export const authMethods = { google: googleProvider !== undefined };
 
 export const auth = betterAuth({
@@ -95,11 +86,12 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
-      if (!pathsForbiddenWhileImpersonating.has(ctx.path)) {
+      const forbidden = pathsForbiddenWhileImpersonating.has(ctx.path);
+      if (!forbidden && ctx.path !== "/sign-out") {
         return;
       }
       const current = await getSessionFromCtx(ctx);
-      if (current?.session.impersonatedBy) {
+      if (forbidden && current?.session.impersonatedBy) {
         throw new APIError("FORBIDDEN", {
           code: "FORBIDDEN_WHILE_IMPERSONATING",
           message: "Not allowed while impersonating a user.",
@@ -107,9 +99,15 @@ export const auth = betterAuth({
       }
     }),
     after: createAuthMiddleware((ctx) => {
-      const { returned, session: previous, newSession: next } = ctx.context;
-      if (previous && next && !isAPIError(returned)) {
-        logImpersonation(ctx.path, previous.user.id, next.user.id);
+      const { returned, session, newSession } = ctx.context;
+      if (isAPIError(returned)) {
+        return Promise.resolve();
+      }
+      if (ctx.path === "/admin/impersonate-user") {
+        logImpersonation("auth.impersonation_started", newSession);
+      }
+      if (pathsEndingImpersonation.has(ctx.path)) {
+        logImpersonation("auth.impersonation_stopped", session);
       }
       return Promise.resolve();
     }),
@@ -127,17 +125,33 @@ export const auth = betterAuth({
 
 export type Session = typeof auth.$Infer.Session;
 
-function logImpersonation(path: string, fromUserId: string, toUserId: string) {
-  if (path === "/admin/impersonate-user") {
-    log.info("auth.impersonation_started", {
-      adminId: fromUserId,
-      userId: toUserId,
-    });
-  }
-  if (path === "/admin/stop-impersonating") {
-    log.info("auth.impersonation_stopped", {
-      adminId: toUserId,
-      userId: fromUserId,
+const pathsForbiddenWhileImpersonating = new Set([
+  "/change-password",
+  "/revoke-session",
+  "/revoke-sessions",
+  "/revoke-other-sessions",
+  "/change-email",
+  "/delete-user",
+]);
+
+const pathsEndingImpersonation = new Set([
+  "/admin/stop-impersonating",
+  "/sign-out",
+]);
+
+function logImpersonation(
+  event: "auth.impersonation_started" | "auth.impersonation_stopped",
+  impersonation: ImpersonationSession | null,
+) {
+  if (impersonation?.session.impersonatedBy) {
+    log.info(event, {
+      adminId: impersonation.session.impersonatedBy,
+      userId: impersonation.user.id,
     });
   }
 }
+
+type ImpersonationSession = {
+  session: Record<string, unknown>;
+  user: { id: string };
+};

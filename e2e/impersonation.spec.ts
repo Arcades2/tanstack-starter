@@ -95,6 +95,19 @@ for (const { who, account } of outOfReach) {
   });
 }
 
+test("signing out ends the impersonation", async ({ page }) => {
+  const admin = await createAccount("Ada Admin", { role: "admin" });
+  const user = await createAccount("Grace Hopper");
+  await impersonate(page, admin.email, user.email);
+
+  await openUserMenu(page, "Grace Hopper");
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+
+  await expect(page).toHaveURL("/");
+  await page.goto("/home");
+  await expect(page).toHaveURL("/sign-in?redirect=%2Fhome");
+});
+
 test("an expired impersonation leads the admin to sign in again", async ({
   page,
 }) => {

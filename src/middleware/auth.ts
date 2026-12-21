@@ -3,7 +3,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { auth } from "@/domain/auth/instance.server";
 import type { Permissions } from "@/domain/auth/permissions";
 import { AppError } from "@/lib/app-error";
-import { setRequestUser } from "@/platform/request-context.server";
+import { identifyRequest } from "./identify-request.server";
 import { userHasPermission } from "./user-has-permission.server";
 
 export const authMiddleware = createMiddleware({ type: "function" }).server(
@@ -14,10 +14,7 @@ export const authMiddleware = createMiddleware({ type: "function" }).server(
     if (!session) {
       throw new AppError("UNAUTHENTICATED");
     }
-    setRequestUser({
-      userId: session.user.id,
-      impersonatorId: session.session.impersonatedBy ?? undefined,
-    });
+    identifyRequest(session);
     return next({ context: { session } });
   },
 );
@@ -29,10 +26,7 @@ export const optionalAuthMiddleware = createMiddleware({
     headers: getRequestHeaders(),
   });
   if (session) {
-    setRequestUser({
-      userId: session.user.id,
-      impersonatorId: session.session.impersonatedBy ?? undefined,
-    });
+    identifyRequest(session);
   }
   return next({ context: { session } });
 });

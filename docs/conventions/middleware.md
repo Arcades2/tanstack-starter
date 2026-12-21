@@ -61,9 +61,9 @@ function is the real gate.
 
 A function reserved to some users lists `requirePermission({...})` right
 after it (`docs/conventions/permissions.md`). The order is fixed:
-`authMiddleware`, `requirePermission`, `transactionMiddleware`. A function an
-impersonating admin must not call lists `forbidImpersonation` right after
-`authMiddleware` (`docs/conventions/permissions.md`).
+`authMiddleware`, `forbidImpersonation`, `requirePermission`,
+`transactionMiddleware`. `forbidImpersonation` is for a function an
+impersonating admin must not call (`docs/conventions/permissions.md`).
 
 ```ts
 export const updateProfileFn = createServerFn({ method: "POST" })

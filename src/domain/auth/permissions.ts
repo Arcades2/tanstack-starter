@@ -38,7 +38,7 @@ export type Permissions = {
 };
 
 export function hasPermission(
-  user: { role?: string | null | undefined },
+  user: RoleHolder,
   permissions: Permissions,
 ): boolean {
   return rolesOf(user).some(
@@ -47,7 +47,7 @@ export function hasPermission(
 }
 
 export function canImpersonate(
-  user: { role?: string | null | undefined },
+  user: RoleHolder,
   target: { role: string | null; banned: boolean | null },
 ): boolean {
   if (target.banned || !hasPermission(user, { user: ["impersonate"] })) {
@@ -66,7 +66,7 @@ export function isRole(value: string | null | undefined): value is Role {
 }
 
 export function requirePagePermission(
-  user: { role?: string | null | undefined },
+  user: RoleHolder,
   permissions: Permissions,
 ): void {
   if (!hasPermission(user, permissions)) {
@@ -74,6 +74,8 @@ export function requirePagePermission(
   }
 }
 
-function rolesOf(user: { role?: string | null | undefined }): Array<Role> {
+function rolesOf(user: RoleHolder): Array<Role> {
   return (user.role ?? defaultRole).split(",").filter(isRole);
 }
+
+type RoleHolder = { role?: string | null | undefined };

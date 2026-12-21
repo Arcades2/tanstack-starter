@@ -103,9 +103,6 @@ export const authMutations = {
     }),
   stopImpersonating: () =>
     mutationOptions({
-      onError: (_error, _variables, _onMutateResult, { client }) => {
-        client.removeQueries({ queryKey: authQueries.session().queryKey });
-      },
       mutationFn: async () => {
         unwrap(await authClient.admin.stopImpersonating());
         window.location.assign(adminHome);

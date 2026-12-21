@@ -17,9 +17,10 @@ export const mockedApis = {
   spamCheck: {
     enabled: true,
     handlers: [
-      http.post(spamCheckUrl, async () => {
-        await delay(800);
-        return HttpResponse.json({ spam: false });
+      http.post<never, { text: string }>(spamCheckUrl, async ({ request }) => {
+        const { text } = await request.json();
+        await delay(spamCheckLatencyMs);
+        return HttpResponse.json({ spam: /casino/i.test(text) });
       }),
     ],
   },
@@ -66,7 +67,7 @@ a real API by accident.
 ```ts
 import { mockServer } from "@/test/mock-server";
 
-test("refuses a spam comment", async ({ tx }) => {
+test("refuses a comment the spam check flags", async () => {
   mockServer.use(
     http.post(spamCheckUrl, () => HttpResponse.json({ spam: true })),
   );

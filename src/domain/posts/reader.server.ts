@@ -57,6 +57,20 @@ export async function getAuthoredPost(
   return found ?? null;
 }
 
+export async function getPostForEmail(executor: Db | Tx, id: string) {
+  const [found] = await executor
+    .select({
+      id: post.id,
+      title: post.title,
+      authorId: post.authorId,
+      authorEmail: user.email,
+    })
+    .from(post)
+    .innerJoin(user, eq(post.authorId, user.id))
+    .where(eq(post.id, id));
+  return found ?? null;
+}
+
 const postWithAuthor = {
   id: post.id,
   authorId: post.authorId,
@@ -66,4 +80,5 @@ const postWithAuthor = {
   createdAt: post.createdAt,
   updatedAt: post.updatedAt,
   publishedAt: post.publishedAt,
+  closedAt: post.closedAt,
 };

@@ -182,7 +182,8 @@ export const getPostFn = createServerFn()
 
 The server function, in `server-fns.ts`, is `method: "POST"`, lists
 `authMiddleware`, `requirePermission({...})` and `transactionMiddleware` in
-that order (`docs/conventions/middleware.md`), validates with a schema of
+that order (`docs/conventions/middleware.md`; acting on one's own data needs no
+permission, `docs/conventions/permissions.md`), validates with a schema of
 `schemas.ts` and hands `tx`, the user's id and `data` to one service or use
 case. Its `<feature>Mutations` entry takes the input of that schema and
 calls the function with `{ data }`.
@@ -202,4 +203,27 @@ export const publishPostFn = createServerFn({ method: "POST" })
   .handler(({ context: { tx, session }, data }) =>
     publishPost(tx, session.user.id, data),
   );
+```
+
+## A write shows at once through the mutation's own state
+
+When the user should see a write before the server answers, the component that
+lists the data reads the pending mutations with `useMutationState` and renders
+their variables after the query's data, marked as pending. The entry of
+`<feature>Mutations` gets an exported key for it. Never write the expected
+result into the query cache (`setQueryData` in `onMutate`).
+
+Why: a refused mutation stops being pending and its item goes away by itself,
+with no snapshot to restore. `onSettled` returns the invalidation, so the
+mutation stays pending until the list has the real row.
+
+```tsx
+// src/domain/comments/mutations.ts
+export const addCommentKey = ["comments", "add"] as const;
+
+// src/components/comment-list.tsx
+const pending = useMutationState({
+  filters: { mutationKey: addCommentKey, status: "pending" },
+  select: ({ state }) => state.variables as AddCommentInput,
+}).filter((comment) => comment.postId === postId);
 ```

@@ -11,6 +11,7 @@ import * as schema from "@/platform/db/schema/auth";
 import { env } from "@/platform/env.server";
 import { log, redactEmails } from "@/platform/logger.server";
 import { sendEmail } from "@/platform/mailer.server";
+import { localSiteUrl } from "@/platform/site-url.server";
 import { passwordMinLength } from "./constants";
 import { ac, defaultRole, roles } from "./permissions";
 
@@ -31,7 +32,7 @@ export const auth = betterAuth({
   baseURL: env.SITE_URL ?? {
     allowedHosts: ["localhost:*"],
     protocol: "http",
-    fallback: "http://localhost:3000",
+    fallback: localSiteUrl,
   },
   emailAndPassword: {
     enabled: true,

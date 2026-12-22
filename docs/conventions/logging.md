@@ -38,6 +38,12 @@ One exception: better-auth's own log sentences go out as a `message` field
 `redactEmails`. Its messages are written by the library, not typed by a user,
 and some carry the user's address.
 
+An error is logged as its type, message, stack, `code` and causes, never its
+other properties (a failed query's `params`, Postgres's `detail`). `scrubText`
+(`src/lib/scrub-text.ts`) blanks the values Drizzle, Postgres and email
+addresses put in a message, and a thrown value that is not an `Error` leaves
+only its type.
+
 Check: none, it is an Invariant held by review. `redact` in the logger blanks
 `password`, `token`, `secret`, `authorization`, `cookie`, `email` and
 `headers.*` as a safety net only.

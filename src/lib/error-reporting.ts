@@ -1,7 +1,7 @@
 import type { ErrorEvent, Exception } from "@sentry/tanstackstart-react";
 import { isNotFound, isRedirect } from "@tanstack/react-router";
 import { AppError } from "./app-error";
-import { redactEmails } from "./redact-emails";
+import { scrubText } from "./scrub-text";
 
 export const errorsOnlyOptions = {
   tracesSampleRate: 0,
@@ -55,14 +55,4 @@ function withoutQuery(url: string | undefined): string | undefined {
   return url?.replace(queryAndHashPattern, "");
 }
 
-function scrubText(text: string): string {
-  return redactEmails(
-    text
-      .replace(queryParamsPattern, "\nparams: [redacted]")
-      .replace(quotedValuePattern, ': "[redacted]"'),
-  );
-}
-
-const queryParamsPattern = /\nparams: [\s\S]*/; // the end of a DrizzleQueryError's message
-const quotedValuePattern = /: "[\s\S]*"$/; // Postgres: invalid input syntax for type uuid: "…"
 const queryAndHashPattern = /[?#].*$/; // from the first ? or # of a URL

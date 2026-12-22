@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { describe, expect, test } from "vitest";
 import { captureLog } from "@/test/capture-log";
 import {
@@ -77,6 +78,41 @@ describe("log", () => {
         stack: expect.stringContaining("TypeError: boom"),
       },
     });
+  });
+
+  test("logs a failed query and its cause without what the user typed", () => {
+    const { log, lines } = captureLog();
+    const cause = Object.assign(
+      new Error('invalid input syntax for type uuid: "My secret"'),
+      { code: "22P02", detail: "Key (title)=(My secret) already exists." },
+    );
+
+    log.error(
+      "http.unexpected_error",
+      new DrizzleQueryError("select $1", ["My secret"], cause),
+    );
+
+    expect(JSON.stringify(lines)).not.toContain("My secret");
+    expect(lines[0]).toMatchObject({
+      err: {
+        type: "DrizzleQueryError",
+        message: "Failed query: select $1\nparams: [redacted]",
+        stack: expect.stringContaining("logger.server.test.ts"),
+        cause: {
+          message: 'invalid input syntax for type uuid: "[redacted]"',
+          code: "22P02",
+        },
+      },
+    });
+  });
+
+  test("logs only the type of a thrown value that is not an error", () => {
+    const { log, lines } = captureLog();
+
+    log.error("http.unexpected_error", { title: "My secret" });
+
+    expect(lines[0]).toMatchObject({ err: { type: "object" } });
+    expect(JSON.stringify(lines)).not.toContain("My secret");
   });
 
   test("reports an error to the error tracker, and nothing below it", () => {

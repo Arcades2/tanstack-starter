@@ -113,10 +113,6 @@ publishing a deploy, and a failed migration blocks the publish. `make reset`
 drops the local database and replays every migration. Never
 `drizzle-kit push`, and never `migrate` against the hosted database.
 
-The Starter keeps two migrations: the Core's, then the Example's, always
-last. To change the Core, delete the Example's migration, generate the
-Core's, then generate the Example's again.
-
 Regenerating a migration replaces a file a deploy preview may already have
 applied: each branch's previews keep their own database, and Netlify refuses
 to deploy once an applied migration is gone (`migration "…_core" has been

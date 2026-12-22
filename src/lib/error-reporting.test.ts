@@ -29,7 +29,7 @@ describe("scrubEvent", () => {
           {
             type: "Error",
             value:
-              'Failed query: insert into "post" ("title") values ($1)\nparams: My secret\ntitle',
+              'Failed query: insert into "invoice" ("title") values ($1)\nparams: My secret\ntitle',
           },
           { type: "Error", value: "No mailbox for ada@example.com" },
         ],
@@ -37,7 +37,7 @@ describe("scrubEvent", () => {
     });
 
     expect(event.exception?.values?.map(({ value }) => value)).toEqual([
-      'Failed query: insert into "post" ("title") values ($1)\nparams: [redacted]',
+      'Failed query: insert into "invoice" ("title") values ($1)\nparams: [redacted]',
       "No mailbox for [redacted]",
     ]);
   });
@@ -88,14 +88,17 @@ describe("scrubEvent", () => {
       exception: {
         values: [
           { value: 'invalid input syntax for type uuid: "My secret"' },
-          { value: 'duplicate key value violates unique constraint "post_pk"' },
+          {
+            value:
+              'duplicate key value violates unique constraint "invoice_pk"',
+          },
         ],
       },
     });
 
     expect(event.exception?.values?.map(({ value }) => value)).toEqual([
       'invalid input syntax for type uuid: "[redacted]"',
-      'duplicate key value violates unique constraint "post_pk"',
+      'duplicate key value violates unique constraint "invoice_pk"',
     ]);
   });
 

@@ -133,9 +133,7 @@ make db-migrate
 
 `make db-seed` creates an admin to sign in with (`admin@example.com`,
 `admin password`) through better-auth's API, which hashes the password,
-made-up users from `drizzle-seed`, and the Example's content: the admin's
-posts (two published, one of them
-closed, and one draft) and three comments, the same on every run. It needs an empty
+and made-up users from `drizzle-seed`, the same on every run. It needs an empty
 database (`make reset` first), and refuses any database outside compose.
 `scripts/db/seed.ts` loads `scripts/db/dev-data.ts` with Vite's module
 runner, so it runs the app's own `auth`. Tests never use it: they write their
@@ -180,7 +178,7 @@ unaware of which one runs.
 ```sh
 # Netlify site settings, production and deploy previews
 RESEND_API_KEY=re_…
-MAIL_FROM="tanstack-starter <noreply@example.com>"
+MAIL_FROM="My app <noreply@example.com>"
 ```
 
 ## Auth needs its secret in every context

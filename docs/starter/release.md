@@ -39,8 +39,9 @@ merging a release, check the labels of the PRs merged since the last one.
 
 1. Cut `release/<version>` from `dev`, and bump `version` there.
 2. Merge it into `main` with a merge commit.
-3. The push to `main` runs `scripts/starter/release.sh`
-   (`.github/workflows/starter.yml`): it creates the tag `v<version>` and its
+3. The push to `main` runs `.github/workflows/starter.yml`. Once an app is
+   derived from that commit and verified (`docs/starter/derivation.md`),
+   `scripts/starter/release.sh` creates the tag `v<version>` and its
    GitHub Release, unless that version is already released.
 4. Merge `main` back into `dev` with a merge commit.
 

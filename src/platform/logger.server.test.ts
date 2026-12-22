@@ -10,14 +10,14 @@ describe("log", () => {
   test("writes one JSON line with the event, its fields and the level name", () => {
     const { log, lines } = captureLog();
 
-    log.info("comments.comment_added", { postId: "p1", commentId: "c1" });
+    log.info("auth.role_changed", { targetId: "u2", role: "admin" });
 
     expect(lines).toEqual([
       expect.objectContaining({
         level: "info",
-        event: "comments.comment_added",
-        postId: "p1",
-        commentId: "c1",
+        event: "auth.role_changed",
+        targetId: "u2",
+        role: "admin",
       }),
     ]);
   });
@@ -28,7 +28,7 @@ describe("log", () => {
     runWithRequestContext({ requestId: "r1" }, () => {
       log.info("http.request");
       setRequestUser({ userId: "u1", impersonatorId: "a1" });
-      log.info("posts.post_published");
+      log.info("auth.profile_updated");
     });
     log.info("app.started");
 
@@ -119,7 +119,7 @@ describe("log", () => {
     const { log, reported } = captureLog();
     const error = new Error("boom");
 
-    log.warn("comments.spam_check_failed");
+    log.warn("auth.sign_in_failed");
     log.error("db.after_commit_failed", error);
 
     expect(reported).toEqual([{ event: "db.after_commit_failed", error }]);

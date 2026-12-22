@@ -46,7 +46,7 @@ const message = {
 };
 
 describe("ResendMailer", () => {
-  test("posts the rendered message to Resend's API with the key", async () => {
+  test("sends the rendered message to Resend's API with the key", async () => {
     const resend = await startResend(200, { id: "e1" });
     const mailer = createResendMailer({
       apiKey: "re_123",

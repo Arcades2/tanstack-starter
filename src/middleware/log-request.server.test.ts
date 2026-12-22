@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { captureLog } from "@/test/capture-log";
 import { logRequest } from "./log-request.server";
 
-const request = new Request("https://example.com/posts?q=secret", {
+const request = new Request("https://example.com/invoices?q=secret", {
   headers: { "x-nf-request-id": "r1" },
 });
 
@@ -22,7 +22,7 @@ describe("logRequest", () => {
         event: "http.request",
         requestId: "r1",
         method: "GET",
-        path: "/posts",
+        path: "/invoices",
         status: 204,
       },
     ]);

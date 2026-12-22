@@ -28,7 +28,6 @@ export async function createErrorReporter({
       sentry.eventFiltersIntegration(),
       sentry.functionToStringIntegration(),
       sentry.linkedErrorsIntegration(),
-      sentry.dedupeIntegration(),
       sentry.contextLinesIntegration(),
       sentry.nodeContextIntegration(),
       sentry.onUncaughtExceptionIntegration(),

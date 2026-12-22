@@ -8,7 +8,9 @@ export const Route = createFileRoute("/api/probe/")({
       GET: ({ request }) => {
         const params = new URL(request.url).searchParams;
         const kind = params.get("kind");
-        const error = new Error(`Sentry test error ${kind} ${params.get("id")}`);
+        const error = new Error(
+          `Sentry test error ${kind} ${params.get("id")}`,
+        );
         if (kind === "throw") {
           throw error;
         }

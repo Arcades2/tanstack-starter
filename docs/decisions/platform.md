@@ -54,7 +54,8 @@ Why the code does what its names cannot say, by file.
 - `src/platform/sentry.server.ts`: the SDK is imported only with a DSN, which
   spares a cold start without one. `defaultIntegrations` is a closed list:
   the SDK's own adds tracing, sessions and breadcrumbs, even at
-  `tracesSampleRate: 0`. `enableRuntimeChannelInjection` is off: it patches
+  `tracesSampleRate: 0`. It leaves out `dedupeIntegration`, which would drop
+  the same error met by the next request. `enableRuntimeChannelInjection` is off: it patches
   modules as they load, for spans the app does not record.
 - `src/server.ts`: imports `sentry.server` first, to start it as early as
   possible. Its init awaits the SDK, so only the modules that depend on it (the

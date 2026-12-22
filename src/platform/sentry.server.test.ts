@@ -74,4 +74,23 @@ describe("createErrorReporter", () => {
       },
     });
   });
+
+  test("sends the same error again for another request", async () => {
+    const tasks: Array<Promise<unknown>> = [];
+    const reportError = await createErrorReporter({
+      dsn: sentryDsn(),
+      environment: "deploy-preview",
+      background: (task) => tasks.push(task),
+    });
+    received.length = 0;
+
+    for (const requestId of ["r1", "r2"]) {
+      runWithRequestContext({ requestId }, () =>
+        reportError("http.unexpected_error", new Error("boom")),
+      );
+    }
+    await Promise.all(tasks);
+
+    expect(received).toHaveLength(2);
+  });
 });

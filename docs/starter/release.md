@@ -18,13 +18,13 @@ Dependency updates alone do not call for a release.
 
 `.github/release.yml` groups the notes by the label of each PR:
 
-| Label          | Category                     |
-| -------------- | ---------------------------- |
-| `breaking`     | Breaking changes             |
-| `capability`   | Capabilities                 |
-| `fix`          | Fixes                        |
-| `dependencies` | Dependencies, folded         |
-| none           | left out of the notes        |
+| Label          | Category              |
+| -------------- | --------------------- |
+| `breaking`     | Breaking changes      |
+| `capability`   | Capabilities          |
+| `fix`          | Fixes                 |
+| `dependencies` | Dependencies, folded  |
+| none           | left out of the notes |
 
 Put one on an Epic's PR into `dev`, on a PR that goes to `dev` alone, and on a
 fix's into `release/*` or `main`. Never put one on a ticket's PR into its

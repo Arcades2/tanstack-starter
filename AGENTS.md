@@ -75,13 +75,13 @@ it with the code.
 - `docs/conventions/tests.md`: when adding or changing a test
 
 Before changing the database schema, or releasing: `docs/starter/` (this repo
-only: its two migrations, its releases and their labels).
+only: its two migrations, its releases and their labels, `setup-derived-app`).
 
 ## Agent skills
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues (Arcades2/tanstack-starter) using the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues are tracked in GitHub Issues using the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

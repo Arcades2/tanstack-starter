@@ -16,7 +16,7 @@ Netlify sets `CONTEXT` only on its own builds.
 test("the home page renders", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "tanstack-starter" }),
+    page.getByRole("heading", { name: siteConfig.name }),
   ).toBeVisible();
 });
 ```

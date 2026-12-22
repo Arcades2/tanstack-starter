@@ -44,9 +44,10 @@ Why the code does what its names cannot say, by file.
   never run in production.
 - `scripts/db/seed.ts`: the seed goes through the app's own better-auth instance, which hashes the
   password as sign-in expects, and which only Vite can load (the `@/`
-  alias, `.tsx` email templates). It writes one transaction per post, in
-  order: `publishPost` dates a post with the transaction's `now()`, so each
-  one is published after the one before.
+  alias, `.tsx` email templates).
+- `scripts/db/example-data.ts`: one transaction per post, in order:
+  `publishPost` dates a post with the transaction's `now()`, so each one is
+  published after the one before.
 - `scripts/db/strip-auth-relations.ts`: better-auth's CLI writes Drizzle 0.x
   relations (`relations()` from `drizzle-orm`), which Drizzle 1.0 no longer
   exports. Its adapter does not need them, so `make db-generate` drops them

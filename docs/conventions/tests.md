@@ -88,7 +88,9 @@ Check: `scripts/checks/versions.ts`, run by `make lint`.
 
 Inject the dependency instead: a fake `Mailer`, MSW `mockServer.use(...)`
 for an HTTP API (`docs/conventions/mocks.md`). The database is never mocked;
-integration tests run on Postgres.
+integration tests run on Postgres. The one exception is
+`src/platform/db/database.server.test.ts`: the compose Postgres does not speak
+Neon's HTTP protocol, so MSW answers for it.
 
 Why: a module mock tests the wiring the test wrote, not the code that ships.
 

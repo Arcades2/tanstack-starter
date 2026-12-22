@@ -4,10 +4,6 @@ export type Theme = "light" | "dark" | "system";
 
 export type ResolvedTheme = Exclude<Theme, "system">;
 
-const storageKey = "theme";
-
-const darkQuery = "(prefers-color-scheme: dark)";
-
 export function parseTheme(value: string | null): Theme {
   return value === "light" || value === "dark" ? value : "system";
 }
@@ -20,6 +16,26 @@ export function resolveTheme(
     return theme;
   }
   return prefersDark ? "dark" : "light";
+}
+
+const storageKey = "theme";
+
+const darkQuery = "(prefers-color-scheme: dark)";
+
+export const themeScript = `(${applyStoredTheme})(${JSON.stringify(storageKey)},${JSON.stringify(darkQuery)},${parseTheme},${resolveTheme},${applyTheme})`;
+
+export function setTheme(theme: Theme) {
+  try {
+    localStorage.setItem(storageKey, theme);
+  } catch {
+    applyTheme(resolveTheme(theme, matchMedia(darkQuery).matches));
+    return;
+  }
+  syncTheme();
+}
+
+export function useTheme(): Theme {
+  return useSyncExternalStore(subscribe, readTheme, () => "system");
 }
 
 function applyTheme(theme: ResolvedTheme) {
@@ -45,10 +61,6 @@ function applyStoredTheme(
   apply(resolve(parse(stored), matchMedia(query).matches));
 }
 
-export const themeScript = `(${applyStoredTheme})(${JSON.stringify(storageKey)},${JSON.stringify(darkQuery)},${parseTheme},${resolveTheme},${applyTheme})`;
-
-const listeners = new Set<() => void>();
-
 function readTheme(): Theme {
   try {
     return parseTheme(localStorage.getItem(storageKey));
@@ -56,21 +68,6 @@ function readTheme(): Theme {
     return "system";
   }
 }
-
-function syncTheme() {
-  applyStoredTheme(storageKey, darkQuery, parseTheme, resolveTheme, applyTheme);
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-function onStorage(event: StorageEvent) {
-  if (event.key === storageKey) {
-    syncTheme();
-  }
-}
-
-const media: { list: MediaQueryList | null } = { list: null };
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -89,16 +86,19 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function setTheme(theme: Theme) {
-  try {
-    localStorage.setItem(storageKey, theme);
-  } catch {
-    applyTheme(resolveTheme(theme, matchMedia(darkQuery).matches));
-    return;
+function onStorage(event: StorageEvent) {
+  if (event.key === storageKey) {
+    syncTheme();
   }
-  syncTheme();
 }
 
-export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, readTheme, () => "system");
+function syncTheme() {
+  applyStoredTheme(storageKey, darkQuery, parseTheme, resolveTheme, applyTheme);
+  for (const listener of listeners) {
+    listener();
+  }
 }
+
+const listeners = new Set<() => void>();
+
+const media: { list: MediaQueryList | null } = { list: null };

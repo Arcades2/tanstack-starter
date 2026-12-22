@@ -47,6 +47,7 @@ export const Route = createRootRouteWithContext<{
   shellComponent: RootDocument,
   notFoundComponent: RootNotFound,
 });
+
 type RootDocumentProps = { children: ReactNode };
 
 function RootDocument({ children }: RootDocumentProps) {

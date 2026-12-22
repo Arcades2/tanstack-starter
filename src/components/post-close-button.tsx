@@ -1,4 +1,4 @@
-import { revalidateLogic } from "@tanstack/react-form";
+import { revalidateLogic, useStore } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as v from "valibot";
@@ -19,24 +19,41 @@ import {
 } from "@/ui/alert-dialog";
 import { Button } from "@/ui/button";
 
-export type PostCloseButtonProps = { post: Pick<ReadablePost, "id" | "title"> };
+export type PostCloseButtonProps = {
+  post: Pick<ReadablePost, "id" | "title">;
+  closed: boolean;
+};
 
-export function PostCloseButton({ post }: PostCloseButtonProps) {
+export function PostCloseButton({ post, closed }: PostCloseButtonProps) {
   const close = useMutation(postMutations.close());
   const form = useAppForm({
     defaultValues: { closingComment: "" },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: postCloseFormSchema },
-    onSubmit: async ({ value }) => {
+    onSubmit: async ({ value, formApi }) => {
       await close.mutateAsync({
         ...v.parse(postCloseFormSchema, value),
         postId: post.id,
       });
+      formApi.reset();
       toast.success(m.posts_closed({ title: post.title }));
     },
   });
+  const closingComment = useStore(
+    form.store,
+    (state) => state.values.closingComment,
+  );
+  if (closed && closingComment === "") {
+    return null;
+  }
   return (
-    <AlertDialog>
+    <AlertDialog
+      onOpenChange={(open) => {
+        if (closed && !open) {
+          form.reset();
+        }
+      }}
+    >
       <AlertDialogTrigger
         render={<Button className="self-start" variant="outline" />}
       >
@@ -58,7 +75,9 @@ export function PostCloseButton({ post }: PostCloseButtonProps) {
             </form.AppField>
             <AlertDialogFooter>
               <AlertDialogCancel>{m.posts_close_cancel()}</AlertDialogCancel>
-              <form.SubmitButton>{m.posts_close_submit()}</form.SubmitButton>
+              {closed ? null : (
+                <form.SubmitButton>{m.posts_close_submit()}</form.SubmitButton>
+              )}
             </AlertDialogFooter>
           </form.Form>
         </form.AppForm>

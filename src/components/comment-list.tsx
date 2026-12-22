@@ -14,7 +14,13 @@ export type CommentListProps = { postId: string };
 export function CommentList({ postId }: CommentListProps) {
   const { data: comments } = useSuspenseQuery(commentQueries.list(postId));
   const { data: session } = useSuspenseQuery(authQueries.session());
-  const pending = usePendingComments(postId);
+  const pending = usePendingComments(postId).filter(
+    ({ body }) =>
+      !comments.some(
+        (comment) =>
+          comment.authorId === session?.user.id && comment.body === body,
+      ),
+  );
   if (comments.length === 0 && pending.length === 0) {
     return <p className="text-muted-foreground">{m.comments_empty()}</p>;
   }

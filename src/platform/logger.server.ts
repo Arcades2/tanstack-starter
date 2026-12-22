@@ -41,36 +41,6 @@ export function createLog(dependencies: {
 
 export type Log = ReturnType<typeof createLog>;
 
-function serializeError(
-  error: unknown,
-  causesLeft = maxLoggedCauses,
-): Record<string, unknown> {
-  if (!(error instanceof Error)) {
-    return { type: typeof error };
-  }
-  const message = scrubText(error.message);
-  return {
-    type: error.constructor.name,
-    message,
-    stack: error.stack?.replace(error.message, () => message),
-    ...("code" in error && { code: error.code }),
-    ...(error.cause !== undefined &&
-      causesLeft > 0 && {
-        cause: serializeError(error.cause, causesLeft - 1),
-      }),
-  };
-}
-
-const maxLoggedCauses = 5; // a chain of causes may loop
-
-async function stdout(): Promise<DestinationStream> {
-  if (import.meta.env.DEV) {
-    const { default: pretty } = await import("pino-pretty");
-    return pretty({ sync: true });
-  }
-  return pino.destination({ sync: true });
-}
-
 const sensitiveKeys = [
   "password",
   "token",
@@ -93,3 +63,33 @@ export const log = createLog({
 
 type LogEvent = `${string}.${string}`;
 type LogFields = Record<string, unknown>;
+
+function serializeError(
+  error: unknown,
+  causesLeft = maxLoggedCauses,
+): Record<string, unknown> {
+  if (!(error instanceof Error)) {
+    return { type: typeof error };
+  }
+  const message = scrubText(error.message);
+  return {
+    type: error.constructor.name,
+    message,
+    stack: error.stack?.replace(error.message, () => message),
+    ...("code" in error && { code: error.code }),
+    ...(error.cause !== undefined &&
+      causesLeft > 0 && {
+        cause: serializeError(error.cause, causesLeft - 1),
+      }),
+  };
+}
+
+async function stdout(): Promise<DestinationStream> {
+  if (import.meta.env.DEV) {
+    const { default: pretty } = await import("pino-pretty");
+    return pretty({ sync: true });
+  }
+  return pino.destination({ sync: true });
+}
+
+const maxLoggedCauses = 5; // a chain of causes may loop

@@ -33,6 +33,11 @@ export function createSendEmail(dependencies: {
   };
 }
 
+export const sendEmail: SendEmail = createSendEmail({
+  mailer: mailerFromEnv(),
+  log,
+});
+
 function mailerFromEnv(): Mailer {
   if (env.RESEND_API_KEY) {
     if (!env.MAIL_FROM) {
@@ -58,8 +63,3 @@ function mailerFromEnv(): Mailer {
       ),
   };
 }
-
-export const sendEmail: SendEmail = createSendEmail({
-  mailer: mailerFromEnv(),
-  log,
-});

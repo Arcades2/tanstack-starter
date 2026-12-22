@@ -60,7 +60,7 @@ function instance.
 ```ts
 import type { Db, Tx } from "@/platform/db/database.server";
 
-export function getPost(executor: Db | Tx, id: string) { … }
+export function listComments(executor: Db | Tx, postId: string) { … }
 ```
 
 ## Tables are snake_case, with ids from `generateId`

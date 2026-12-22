@@ -30,10 +30,14 @@ function checks the session itself (`authMiddleware`,
 ```tsx
 // src/routes/_protected/home.tsx
 function Home() {
-  const { session } = Route.useRouteContext();
-  return <p>{m.ui_home_signed_in_as({ name: session.user.name })}</p>;
+  const { data: session } = useSuspenseQuery(authQueries.session());
+  …
 }
 ```
+
+The `session` of the route context is for a `beforeLoad` under `_protected`
+(`requirePagePermission(context.session.user, {...})`); a component reads the
+query (`docs/conventions/queries.md`).
 
 ## Signed-in pages render in the AppShell; the sidebar lists them
 
@@ -69,6 +73,11 @@ Files in `src/routes/` use the router's file naming (`__root.tsx`, `_public.tsx`
 Why: the router derives the URL tree from file names, so they cannot be
 kebab-case.
 
+```
+src/routes/_protected/my-posts/$postId.tsx   "/my-posts/:postId"
+src/components/post-table.tsx
+```
+
 Check: `useFilenamingConvention` in `biome.jsonc`, turned off for `src/routes/**`.
 
 ## `routeTree.gen.ts` is generated and committed
@@ -77,6 +86,10 @@ The router plugin rewrites `src/routeTree.gen.ts` on `make dev` and
 `make build`. Commit it with the route change, never edit it by hand.
 
 Why: the typecheck reads it, so a fresh clone must typecheck before any build.
+
+```sh
+git add src/routes src/routeTree.gen.ts
+```
 
 ## Each page sets its title with `pageTitle`
 
@@ -92,7 +105,7 @@ Shared links carry the app's name and description, not the page's.
 ```ts
 export const Route = createFileRoute("/_public/posts/")({
   head: () => ({ meta: [{ title: pageTitle(m.posts_list_title()) }] }),
-  component: PostList,
+  component: Posts,
 });
 ```
 
@@ -105,6 +118,11 @@ that matches no route in the public layout. See `errors.md`.
 
 Why: the user keeps the header and its way back, and every error page looks
 the same.
+
+```tsx
+// src/routes/__root.tsx, the one exception
+notFoundComponent: RootNotFound,
+```
 
 ## A Feature reads under `_public` and writes under `_protected`
 

@@ -14,19 +14,15 @@ export function CommentDeleteButton({
   comment,
   own,
 }: CommentDeleteButtonProps) {
-  const deleteComment = useMutation(
-    own ? commentMutations.deleteOwn() : commentMutations.deleteAny(),
-  );
+  const deleteComment = useMutation({
+    ...(own ? commentMutations.deleteOwn() : commentMutations.deleteAny()),
+    onSuccess: () => toast.success(m.comments_deleted()),
+  });
   return (
     <Button
       aria-label={m.comments_delete_label({ author: comment.authorName })}
       disabled={deleteComment.isPending}
-      onClick={() =>
-        deleteComment.mutate(
-          { commentId: comment.id },
-          { onSuccess: () => toast.success(m.comments_deleted()) },
-        )
-      }
+      onClick={() => deleteComment.mutate({ commentId: comment.id })}
       size="sm"
       variant="ghost"
     >

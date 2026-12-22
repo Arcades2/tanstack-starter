@@ -18,5 +18,5 @@ Why the code does what its names cannot say, by file.
   databases live on the compose Postgres: a template migrated with the SQL
   migrations production runs (never `push`), cloned once per worker.
   Cloning is a file copy, far faster than migrating each worker's database.
-- `src/lib/format.test.ts`: dates are at noon UTC, the same calendar day in
+- `src/test/lib/format.test.ts`: dates are at noon UTC, the same calendar day in
   every time zone the tests may run in.

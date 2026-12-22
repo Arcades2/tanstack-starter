@@ -1,6 +1,13 @@
 import { setTimeout } from "node:timers/promises";
 import { expect, type Page } from "@playwright/test";
-import { createAccount, signInAs, useOwnClientAddress } from "./accounts";
+import {
+  accountPassword,
+  createAccount,
+  openUserMenu,
+  signIn,
+  signInAs,
+  useOwnClientAddress,
+} from "./accounts";
 import { test } from "./fixtures";
 import { createPublishedPost } from "./published-post";
 
@@ -87,6 +94,32 @@ test("another author's draft is the 404", async ({ page }) => {
   expect(
     (await page.goto(postUrl.replace("/posts/", "/my-posts/")))?.status(),
   ).toBe(404);
+});
+
+test("signing out forgets the user's posts, for whoever signs in next", async ({
+  page,
+}) => {
+  const first = await createAccount("Ada Admin", { role: "admin" });
+  const next = await createAccount("Grace Admin", { role: "admin" });
+  const post = await createPublishedPost(first.id);
+  await signInAs(page, first.email);
+  await page.getByRole("link", { name: "My posts" }).click();
+  await expect(page.getByText(post.title)).toBeVisible();
+
+  await openUserMenu(page, "Ada Admin");
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/sign-in");
+  await page.route("**/_serverFn/**", async (route) => {
+    await setTimeout(500);
+    await route.continue();
+  });
+  await signIn(page, next.email, accountPassword);
+  await expect(page).toHaveURL("/home");
+  await page.getByRole("link", { name: "My posts" }).click();
+
+  await expect(page.getByRole("heading", { name: "My posts" })).toBeVisible();
+  expect(await page.getByText(post.title).count()).toBe(0);
 });
 
 test("a user has no posts to write, and is refused them with a 403", async ({

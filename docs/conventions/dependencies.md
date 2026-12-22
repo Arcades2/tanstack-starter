@@ -79,7 +79,10 @@ and for Playwright. `@types/node` is not checked.
 ## Setting up a repo
 
 Install the [Renovate app](https://github.com/apps/renovate) on the repo, then
-allow auto-merge, which `platformAutomerge` relies on:
+allow auto-merge, which `platformAutomerge` relies on.
+
+Why: GitHub then merges the PR as soon as `ci` passes, without waiting for
+Renovate's next run.
 
 ```sh
 gh repo edit --enable-auto-merge

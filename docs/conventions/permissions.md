@@ -74,7 +74,9 @@ export const listUsersFn = createServerFn()
   .middleware([authMiddleware, requirePermission({ user: ["list"] })])
   …
 // src/components/app-user-menu.tsx
-{hasPermission(user, { user: ["list"] }) ? <AdminLink /> : null}
+{hasPermission(user, { user: ["list"] }) ? (
+  <DropdownMenuItem render={<Link to="/admin" />}>…</DropdownMenuItem>
+) : null}
 ```
 
 ## A role change reaches the user's devices within 5 minutes
@@ -89,6 +91,12 @@ Why: the cookie cache spares a database read on every request; better-auth
 cannot revoke a cookie it has already signed. Gating every privileged
 server function with `requirePermission` is what makes a removed permission
 immediate.
+
+```ts
+// src/domain/auth/server-fns.ts
+await auth.api.setRole({ headers, body: { userId, role } });
+await auth.api.revokeUserSessions({ headers, body: { userId } });
+```
 
 ## Acting on one's own and on anyone's are two server functions
 
@@ -125,6 +133,7 @@ Why: during an impersonation the session is the user's, so no permission
 tells the admin apart from them.
 
 ```ts
+// a server function a Derived app could add: the Starter has none to forbid
 export const deleteMyDataFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware, forbidImpersonation, transactionMiddleware])
   .handler(({ context: { tx, session } }) => deleteData(tx, session.user.id));

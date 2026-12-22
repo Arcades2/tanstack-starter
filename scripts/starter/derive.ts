@@ -28,7 +28,7 @@ const pathsToRemove = [
   ),
   ...globSync("netlify/database/migrations/*_example"),
   "src/platform/spam-check.server.ts",
-  "src/platform/spam-check.server.test.ts",
+  "src/test/platform/spam-check.server.test.ts",
   "scripts/db/example-data.ts",
   "tooling/biome/core-imports-no-example.grit",
   "docs/starter",
@@ -84,7 +84,7 @@ function detachExampleFromCore() {
   }
   edit("vitest.config.ts", [
     [", the spam check on src/test/mock-server.ts", ""],
-    ['  "src/platform/spam-check.server.test.ts",\n', ""],
+    ['  "src/test/platform/spam-check.server.test.ts",\n', ""],
   ]);
   edit("Makefile", [
     [" rulesets derive\n", " rulesets\n"],

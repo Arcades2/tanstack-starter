@@ -23,7 +23,11 @@ export type UserRoleSelectProps = {
 };
 
 export function UserRoleSelect({ user, disabled }: UserRoleSelectProps) {
-  const setRole = useMutation(authMutations.setRole());
+  const setRole = useMutation({
+    ...authMutations.setRole(),
+    onSuccess: () =>
+      toast.success(m.auth_admin_role_changed({ name: user.name })),
+  });
   const items = roleNames.map((role) => ({
     value: role,
     label: roleLabels[role](),
@@ -36,13 +40,7 @@ export function UserRoleSelect({ user, disabled }: UserRoleSelectProps) {
         if (!isRole(role)) {
           return;
         }
-        setRole.mutate(
-          { userId: user.id, role },
-          {
-            onSuccess: () =>
-              toast.success(m.auth_admin_role_changed({ name: user.name })),
-          },
-        );
+        setRole.mutate({ userId: user.id, role });
       }}
       value={isRole(user.role) ? user.role : defaultRole}
     >

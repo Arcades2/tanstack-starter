@@ -10,19 +10,6 @@ export function formatDate(
   return new Intl.DateTimeFormat(locale, dateStyles[style]).format(date);
 }
 
-const relativeUnits: Array<{
-  unit: Intl.RelativeTimeFormatUnit;
-  seconds: number;
-}> = [
-  { unit: "year", seconds: 31_536_000 },
-  { unit: "month", seconds: 2_592_000 },
-  { unit: "week", seconds: 604_800 },
-  { unit: "day", seconds: 86_400 },
-  { unit: "hour", seconds: 3600 },
-  { unit: "minute", seconds: 60 },
-  { unit: "second", seconds: 1 },
-];
-
 export function formatRelative(
   date: Date,
   {
@@ -39,11 +26,6 @@ export function formatRelative(
     unit,
   );
 }
-
-const numberStyles = {
-  decimal: { style: "decimal" },
-  percent: { style: "percent" },
-} satisfies Record<string, Intl.NumberFormatOptions>;
 
 export type NumberStyle = keyof typeof numberStyles;
 
@@ -65,3 +47,21 @@ const dateStyles = {
   short: { dateStyle: "short" },
   long: { dateStyle: "long" },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
+
+const relativeUnits: Array<{
+  unit: Intl.RelativeTimeFormatUnit;
+  seconds: number;
+}> = [
+  { unit: "year", seconds: 31_536_000 },
+  { unit: "month", seconds: 2_592_000 },
+  { unit: "week", seconds: 604_800 },
+  { unit: "day", seconds: 86_400 },
+  { unit: "hour", seconds: 3600 },
+  { unit: "minute", seconds: 60 },
+  { unit: "second", seconds: 1 },
+];
+
+const numberStyles = {
+  decimal: { style: "decimal" },
+  percent: { style: "percent" },
+} satisfies Record<string, Intl.NumberFormatOptions>;

@@ -44,11 +44,6 @@ export async function useOwnClientAddress(context: BrowserContext) {
 }
 
 export async function openUserMenu(page: Page, name: string) {
-  const menu = page.getByRole("menu");
-  await expect(async () => {
-    if (!(await menu.isVisible())) {
-      await page.getByRole("button", { name: new RegExp(name) }).click();
-    }
-    await expect(menu).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await page.getByRole("button", { name: new RegExp(name) }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
 }

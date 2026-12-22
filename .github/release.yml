@@ -1,0 +1,14 @@
+# Groups the PRs of a release's generated notes by label
+# (docs/starter/release.md). scripts/starter/release.sh folds Dependencies.
+changelog:
+  exclude:
+    labels: [release]
+  categories:
+    - title: Breaking changes
+      labels: [breaking]
+    - title: Capabilities
+      labels: [capability]
+    - title: Fixes
+      labels: [fix]
+    - title: Dependencies
+      labels: [dependencies]

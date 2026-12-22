@@ -24,7 +24,7 @@ command runs in the `app` container through `make`.
   the host, needs `gh` logged in as admin)
 
 CI (`.github/workflows/ci.yml`) runs the same targets; its `ci` job is the
-check every ruleset requires.
+check every protected branch requires.
 
 Add a dependency inside the container (`make shell`, then `pnpm add <pkg>`):
 versions are pinned exactly and must be ~3 days old (`pnpm-workspace.yaml`).
@@ -72,6 +72,9 @@ it with the code.
 - `docs/conventions/queries.md`: when adding a query, a mutation or a server function to a feature
 - `docs/conventions/routes.md`: when adding or moving a file in `src/routes/`
 - `docs/conventions/tests.md`: when adding or changing a test
+
+Before changing the database schema, or releasing: `docs/starter/` (this repo
+only: its two migrations, its releases and their labels).
 
 ## Agent skills
 

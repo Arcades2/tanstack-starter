@@ -1,0 +1,71 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices", "schedule:weekly", ":semanticCommits"],
+  "baseBranchPatterns": ["dev"],
+  "labels": ["dependencies"],
+  "prHourlyLimit": 0,
+  "platformAutomerge": true,
+  "automergeStrategy": "squash",
+  "customManagers": [
+    {
+      "description": "Node's version on Netlify",
+      "customType": "regex",
+      "managerFilePatterns": ["/^netlify\\.toml$/"],
+      "matchStrings": ["NODE_VERSION = \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version",
+      "versioningTemplate": "node"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Automerge development dependencies, except majors",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "Automerge the digests and pins of images and actions",
+      "matchManagers": ["dockerfile", "docker-compose", "github-actions"],
+      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "Automerge Mailpit, which only runs locally and in CI, except majors",
+      "matchPackageNames": ["axllent/mailpit"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "Node: the image, Netlify and the types move together, to LTS majors only",
+      "matchPackageNames": ["node", "@types/node"],
+      "groupName": "node",
+      "versioning": "node",
+      "automerge": false
+    },
+    {
+      "description": "Playwright: the test runner and its browsers move together; the image's registry gives no release date",
+      "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
+      "groupName": "playwright",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Drizzle publishes snapshots, such as 1.0.0-rc.5-ab785fc, under versions that sort above its real releases",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit", "drizzle-seed"],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?$/"
+    },
+    {
+      "description": "A human merges what production's data and sessions depend on",
+      "matchPackageNames": [
+        "postgres",
+        "drizzle-orm",
+        "drizzle-kit",
+        "drizzle-seed",
+        "better-auth",
+        "@better-auth/**",
+        "auth"
+      ],
+      "automerge": false
+    }
+  ]
+}

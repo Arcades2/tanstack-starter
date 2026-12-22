@@ -75,6 +75,6 @@ Done when it prints one line per file of `.github/rulesets/`.
 
 ## 7. Delete this skill and hand over
 
-Delete `.claude/skills/setup-derived-app/`, which the repo no longer tracks, then invite the user to run `/setup-matt-pocock-skills`: it creates the triage labels.
+Delete `.claude/skills/setup-derived-app/`, which the repo no longer tracks, then invite the user to run `/setup-matt-pocock-skills`: it creates the triage labels. Tell them to set up pre-production on Netlify: `docs/conventions/platform.md`, "Pre-production never touches production's database".
 
-Done when `git status` is clean and the user has the invitation.
+Done when `git status` is clean and the user has the invitation and the Netlify setup to do.

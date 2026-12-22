@@ -1,6 +1,6 @@
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { describe, expect, test } from "vitest";
 import { captureLog } from "@/test/capture-log";
-import { redactEmails } from "./logger.server";
 import {
   runWithRequestContext,
   setRequestUser,
@@ -79,18 +79,49 @@ describe("log", () => {
       },
     });
   });
-});
 
-describe("redactEmails", () => {
-  test("blanks every email address in a library's message", () => {
-    expect(
-      redactEmails(
-        "Sign-up attempt for existing email: ada.l+test@example.com, then bob@sub.example.org",
-      ),
-    ).toBe("Sign-up attempt for existing email: [redacted], then [redacted]");
+  test("logs a failed query and its cause without what the user typed", () => {
+    const { log, lines } = captureLog();
+    const cause = Object.assign(
+      new Error('invalid input syntax for type uuid: "My secret"'),
+      { code: "22P02", detail: "Key (title)=(My secret) already exists." },
+    );
+
+    log.error(
+      "http.unexpected_error",
+      new DrizzleQueryError("select $1", ["My secret"], cause),
+    );
+
+    expect(JSON.stringify(lines)).not.toContain("My secret");
+    expect(lines[0]).toMatchObject({
+      err: {
+        type: "DrizzleQueryError",
+        message: "Failed query: select $1\nparams: [redacted]",
+        stack: expect.stringContaining("logger.server.test.ts"),
+        cause: {
+          message: 'invalid input syntax for type uuid: "[redacted]"',
+          code: "22P02",
+        },
+      },
+    });
   });
 
-  test("leaves a message without an address as it is", () => {
-    expect(redactEmails("Failed to create user")).toBe("Failed to create user");
+  test("logs only the type of a thrown value that is not an error", () => {
+    const { log, lines } = captureLog();
+
+    log.error("http.unexpected_error", { title: "My secret" });
+
+    expect(lines[0]).toMatchObject({ err: { type: "object" } });
+    expect(JSON.stringify(lines)).not.toContain("My secret");
+  });
+
+  test("reports an error to the error tracker, and nothing below it", () => {
+    const { log, reported } = captureLog();
+    const error = new Error("boom");
+
+    log.warn("comments.spam_check_failed");
+    log.error("db.after_commit_failed", error);
+
+    expect(reported).toEqual([{ event: "db.after_commit_failed", error }]);
   });
 });

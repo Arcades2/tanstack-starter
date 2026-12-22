@@ -85,11 +85,15 @@ it: let it reach the middleware.
 Why: an error message can carry SQL, a path or user data; the request id
 leads to the full log line instead.
 
-This covers server functions only. A loader or a `beforeLoad` is isomorphic:
-it reaches the server through server functions, never by itself, so keep
-logic that can fail in them. An error thrown by the loader's own code is not
-logged, and during SSR its message goes into the page's payload, as it would
-reach the browser on a client navigation.
+A server route has no such mask: `logRequest`, called by
+`requestLoggingMiddleware`, logs its unexpected error with the same event, and
+the client gets an empty 500.
+
+A loader or a `beforeLoad` is isomorphic: it reaches the server through
+server functions, never by itself, so keep logic that can fail in them. An
+error thrown by the loader's own code is not logged (Sentry gets it from the
+browser, when it is on), and during SSR its message goes into the page's
+payload, as it would reach the browser on a client navigation.
 
 `appErrorAdapter`, registered in `src/start.ts`, carries the code and the
 request id to the browser, so `error instanceof AppError` holds there.

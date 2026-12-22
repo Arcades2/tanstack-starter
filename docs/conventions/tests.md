@@ -51,7 +51,9 @@ test("a user changes their name", async ({ page }) => {
 Its `page.goto` returns once the page is hydrated: the root sets
 `data-hydrated` on `<html>` after hydration, and the fixture waits for it.
 Navigate in a test with `page.goto` or by clicking, never interact with a
-page another way before it hydrates. A test that blocks the app's bundles
+page another way before it hydrates. After a click that changes page, expect
+something only the new page has before filling a field both pages have
+(`Email`): the old page stays until the new one is loaded. A test that blocks the app's bundles
 sets `test.use({ waitForHydration: false })`.
 
 Why: a field filled before hydration is reset by it, and a click on a

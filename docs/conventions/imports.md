@@ -2,19 +2,19 @@
 
 ## Each layer imports only the layers below it
 
-| A file in                     | may import from                                                               |
-| ----------------------------- | ----------------------------------------------------------------------------- |
-| `routes/`                     | `components/`, `hooks/`, `ui/`, `domain/`, `lib/`                             |
-| `components/`                 | `hooks/`, `ui/`, `domain/`, `lib/`                                            |
-| `hooks/`                      | `ui/`, `domain/`, `lib/`                                                      |
-| `domain/`                     | `middleware/`, `emails/`, `platform/`, `lib/`                                 |
-| `middleware/`                 | `domain/auth/instance.server`, `domain/auth/permissions`, `platform/`, `lib/` |
-| `emails/`, `ui/`, `platform/` | `lib/`                                                                        |
-| `lib/`                        | no other layer of `src/`                                                      |
-| `mocks/`                      | `platform/`, `lib/`                                                           |
-| `start.ts`, `router.tsx`      | `middleware/`, `platform/`, `lib/`, `ui/`, the components Start mounts        |
-| `server.ts`                   | the same, plus `mocks/`                                                       |
-| `src/test/`, `*.test.ts`      | anything                                                                      |
+| A file in                              | may import from                                                               |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| `routes/`                              | `components/`, `hooks/`, `ui/`, `domain/`, `lib/`                             |
+| `components/`                          | `hooks/`, `ui/`, `domain/`, `lib/`                                            |
+| `hooks/`                               | `ui/`, `domain/`, `lib/`                                                      |
+| `domain/`                              | `middleware/`, `emails/`, `platform/`, `lib/`                                 |
+| `middleware/`                          | `domain/auth/instance.server`, `domain/auth/permissions`, `platform/`, `lib/` |
+| `emails/`, `ui/`, `platform/`          | `lib/`                                                                        |
+| `lib/`                                 | no other layer of `src/`                                                      |
+| `mocks/`                               | `platform/`, `lib/`                                                           |
+| `start.ts`, `router.tsx`, `client.tsx` | `middleware/`, `platform/`, `lib/`, `ui/`, the components Start mounts        |
+| `server.ts`                            | the same, plus `mocks/`                                                       |
+| `src/test/`, `*.test.ts`               | anything                                                                      |
 
 Only tests import `src/test/`; only `server.ts` and tests import `mocks/`.
 Paraglide's generated modules (`@/paraglide/messages`, `@/paraglide/runtime`)

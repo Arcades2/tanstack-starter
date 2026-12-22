@@ -26,7 +26,8 @@ suffix makes Start refuse the module in a client bundle.
 Netlify sets `CONTEXT`, `URL` and `DEPLOY_PRIME_URL` during the build only,
 and `NODE_ENV` is always `"production"` in a build. `vite.config.ts` freezes
 `CONTEXT` into the bundle as `process.env.NETLIFY_CONTEXT`; read it as
-`env.NETLIFY_CONTEXT`, or `isProduction`. Treat any other value, absent
+`env.NETLIFY_CONTEXT`, or `isProduction` (`src/client.tsx`, which has no `env`,
+reads `import.meta.env.NETLIFY_CONTEXT`). Treat any other value, absent
 included, as not production. It freezes the app's public URL the same way, as
 `env.SITE_URL`: the primary domain in production, the deploy's own URL on a
 preview or a branch deploy, absent locally.
@@ -215,6 +216,44 @@ previews context rather than show a button that fails.
 # Netlify site settings, production context
 GOOGLE_CLIENT_ID=….apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=…
+```
+
+## Sentry turns on with `SENTRY_DSN`
+
+With `SENTRY_DSN` set, errors are sent to Sentry from the server and the
+browser; without it the SDK is not even loaded, and the client bundle has
+none of it. Set it for the builds and the functions scopes: the server reads
+it at runtime, the client gets it frozen at build time. `NETLIFY_CONTEXT` is
+the Sentry environment.
+
+Never call the SDK outside `src/platform/sentry.server.ts` and
+`src/platform/sentry.client.ts`. Server code reports by logging:
+`log.error` sends its error (`docs/conventions/logging.md`). In the browser,
+React's root error handlers and the global handlers do it. An uncaught
+exception or an unhandled rejection of the server process is sent too, with no
+log line. An error the app expects (`AppError`, `redirect`, `notFound`) is not sent from the browser.
+
+An event carries the error, its stack and, from the browser, the page's URL;
+one sent by `log.error` also has the event name, the request id and the user
+ids. `scrubEvent` (`src/lib/error-reporting.ts`) removes query strings, email
+addresses, a failed query's parameters, the value a Postgres error quotes and
+the copy of a thrown object. It cannot know every message: never put what a
+user typed in an error's. No tracing, no replay, no breadcrumbs, no session.
+
+Source maps are uploaded, then deleted from the build, only when
+`SENTRY_AUTH_TOKEN` is set, with `SENTRY_ORG` and `SENTRY_PROJECT`; events then
+carry their release, the commit. A refused upload fails the build.
+
+Why: one place decides what leaves for a third party. The event is sent
+through `runInBackground`, so an error never delays the response; the SDK's
+own `wrapFetchWithSentry` would hold it for up to 2 s on Netlify.
+
+```sh
+# Netlify site settings
+SENTRY_DSN=https://…@….ingest.sentry.io/…   # builds and functions
+SENTRY_AUTH_TOKEN=…                         # builds only, secret
+SENTRY_ORG=…
+SENTRY_PROJECT=…
 ```
 
 ## An external API is one file that only speaks HTTP

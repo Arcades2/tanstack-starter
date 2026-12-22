@@ -44,6 +44,7 @@ export const env = createEnv({
     ),
     GOOGLE_CLIENT_ID: v.optional(v.string()),
     GOOGLE_CLIENT_SECRET: v.optional(v.string()),
+    SENTRY_DSN: v.optional(v.pipe(v.string(), v.url())),
   },
   runtimeEnvStrict: {
     NETLIFY_CONTEXT: process.env.NETLIFY_CONTEXT,
@@ -58,6 +59,7 @@ export const env = createEnv({
     AUTH_SIGN_UP: process.env.AUTH_SIGN_UP,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+    SENTRY_DSN: process.env.SENTRY_DSN,
   },
   emptyStringAsUndefined: true,
 });

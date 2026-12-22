@@ -43,7 +43,7 @@ export function createCdnCacheGuard(dependencies: {
     headers.set("Cache-Control", "public, max-age=0, must-revalidate");
     headers.set(
       "Netlify-CDN-Cache-Control",
-      `public, durable, s-maxage=${maxAge(optIn.lifetime, startedAt)}, stale-while-revalidate=${thirtyDays}`,
+      `public, durable, s-maxage=${maxAge(optIn.lifetime, startedAt)}`,
     );
     headers.set("Netlify-Vary", netlifyVary(optIn, sessionCookie));
     headers.set("Netlify-Cache-Tag", appCacheTag);

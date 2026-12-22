@@ -11,6 +11,7 @@ A public page, and the server functions it reads, opt in to Netlify's CDN cache.
 - **Signed-in users always reach the function.** The session cookie is part of the cache key, and a response to a request that carries it is never stored.
 - **One copy per language.** Paraglide's `Vary: Cookie, Accept-Language`, which Netlify honours, would give nearly every visitor their own copy. The guard replaces it with a `Netlify-Vary` on the locale cookie, the language and the session cookie.
 - **Only the CDN keeps a copy.** Browsers revalidate each time, since a purge does not reach them.
+- **An expired copy is never served.** There is no `stale-while-revalidate`: on a site with few visits, the first visitor after the expiry may be the only one of the day, and would see an event that is over. They wait for the render instead.
 - **One tag for the whole app**, purged in the background by `runInTransaction` after each commit. better-auth writes outside our transactions, so its `databaseHooks` purge after a user is updated or deleted: a cached post shows its author's name, and goes away with its author.
 
 This narrows ADR 0004: purging the cache is no longer an effect that an operation registers through `afterCommit`.

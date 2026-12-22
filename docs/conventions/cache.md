@@ -46,8 +46,8 @@ Check: none, held by review.
   depends on today's date (the upcoming events). The query compares with the
   date on the server; the browser never filters out what is over.
 
-Once it expires, the first visitor still gets the old response while it is
-rebuilt, and the next one gets the new one.
+Once it expires, the next visitor waits for a new response: an old one is never
+served (no `stale-while-revalidate`).
 
 Why: a duration in seconds, chosen page by page, says neither why it is that
 long nor what happens at midnight.

@@ -54,8 +54,7 @@ describe("the CDN cache guard", () => {
     expect(Object.fromEntries(response.headers)).toEqual({
       "content-type": "text/plain;charset=UTF-8",
       "cache-control": "public, max-age=0, must-revalidate",
-      "netlify-cdn-cache-control":
-        "public, durable, s-maxage=2592000, stale-while-revalidate=2592000",
+      "netlify-cdn-cache-control": "public, durable, s-maxage=2592000",
       "netlify-vary":
         "cookie=PARAGLIDE_LOCALE|app.session_token,language=en|fr",
       "netlify-cache-tag": "app",
@@ -102,7 +101,7 @@ describe("the CDN cache guard", () => {
     );
 
     expect(response.headers.get("Netlify-CDN-Cache-Control")).toBe(
-      "public, durable, s-maxage=82800, stale-while-revalidate=2592000",
+      "public, durable, s-maxage=82800",
     );
   });
 
@@ -119,8 +118,8 @@ describe("the CDN cache guard", () => {
       return Promise.resolve(rendered(cachedPage("until-midnight")()));
     });
 
-    expect(response.headers.get("Netlify-CDN-Cache-Control")).toContain(
-      "s-maxage=2,",
+    expect(response.headers.get("Netlify-CDN-Cache-Control")).toBe(
+      "public, durable, s-maxage=2",
     );
   });
 

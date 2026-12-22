@@ -20,6 +20,23 @@ test("the user menu leads to the profile", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
 });
 
+test("signing in opens the app without reloading the page", async ({
+  page,
+}) => {
+  const user = await createAccount("Grace Hopper");
+  const documentRequests: Array<string> = [];
+  page.on("request", (request) => {
+    if (request.isNavigationRequest()) {
+      documentRequests.push(new URL(request.url()).pathname);
+    }
+  });
+  await signInAs(page, user.email);
+
+  await openUserMenu(page, "Grace Hopper");
+
+  expect(documentRequests).toEqual(["/sign-in"]);
+});
+
 test("the sidebar stays collapsed across a reload", async ({ page }) => {
   const user = await createAccount();
   await signInAs(page, user.email);

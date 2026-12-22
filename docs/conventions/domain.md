@@ -34,7 +34,7 @@ sibling (`./`) forms.
 ## Readers and operations receive their executor
 
 Readers take `db` or `tx` as a parameter, operations and middlewares take
-`tx`; none imports the global `db`. `server-fns.ts` passes it in.
+`tx` (save `refuseSpam`, which touches no database); none imports the global `db`. `server-fns.ts` passes it in.
 
 Why: the caller decides whether the query runs in a transaction.
 
@@ -195,10 +195,11 @@ await publishPost(tx, author.id, v.parse(postTargetSchema, { postId }));
 `now()` is the transaction's start: two writes of one transaction get the
 same date.
 
-Two operations leave a parameter out. One whose rule does not depend on who
+Three operations leave a parameter out. One whose rule does not depend on who
 acts takes no user id: `deleteAnyComment`, gated by `comment:delete-any`. One
 that only other operations call takes ids they have already validated, not a
-schema's output: `markPostCommented(tx, postId)`.
+schema's output: `markPostCommented(tx, postId)`. One that asks an outside API
+before the write takes no `tx`: `refuseSpam` (last section).
 
 ## An operation writes only its own Feature's tables
 

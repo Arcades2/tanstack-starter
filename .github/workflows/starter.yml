@@ -1,0 +1,67 @@
+# What only the Starter needs, on top of ci.yml: the check on its migrations,
+# the derivation of an app and its releases. The `starter` ruleset requires
+# the `starter` job.
+name: starter
+
+on:
+  pull_request:
+    branches: [dev, main, "release/**", "epic/**"]
+  push:
+    branches: [dev, main]
+
+concurrency:
+  # Each push has its own group: none cancels another's release.
+  group: starter-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  example-migration:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./scripts/starter/example-migration.sh
+
+  derivation:
+    runs-on: ubuntu-24.04
+    env:
+      # Names the image the setup action builds, which the copy reuses.
+      COMPOSE_PROJECT_NAME: ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: ./scripts/starter/check-derivation.sh
+
+  starter:
+    if: always()
+    needs: [example-migration, derivation]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
+
+  release:
+    # A repo just created from the template must not release the Starter's version.
+    if: github.repository == 'Arcades2/tanstack-starter' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [starter]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./scripts/starter/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

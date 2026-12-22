@@ -1,6 +1,6 @@
 # Layered, flat layout with the feature in file names
 
-Supersedes [ADR 0001](0001-feature-based-architecture.md). Amended by [ADR 0003](0003-domain-layer-auth-and-app-shell.md): `data/` is renamed `domain/`, and auth, middleware, emails and the app shell get their place.
+Supersedes [ADR 0001](0001-feature-based-architecture.md). Amended by [ADR 0003](0003-domain-layer-auth-and-app-shell.md): `data/` is renamed `domain/`, and auth, middleware, emails and the app shell get their place. Amended by [ADR 0005](0005-feature-files-split.md): a Feature's `api.ts` is now `schemas.ts`, `server-fns.ts`, `queries.ts` and `mutations.ts`. Amended by [ADR 0006](0006-one-file-per-operation.md): services and use cases become operations, one file each, which may call each other.
 
 Derived app code is sorted by kind of code first. Inside each kind, files sit flat and the feature only shows in their names (`post-details.tsx`). The data layer is the one exception: it has a folder per feature (`data/posts/`), because a query almost always has an obvious main feature, while a component often has none. ADR 0001 gave each feature a folder with a public interface, so every file needed an owner. Screens routinely mix several features (a post with its comments, a patient with their samples and centre), and those had no right owner. The rules meant to protect the folders cost more thought than they saved. When no folder means ownership, a misplaced file breaks nothing and is fixed by renaming it.
 

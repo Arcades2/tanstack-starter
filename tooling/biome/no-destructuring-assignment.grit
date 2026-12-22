@@ -1,0 +1,9 @@
+// Checks that no destructuring assigns to existing variables
+// (`({ status } = response)`, `[a, b] = pair`): declare a new const, or
+// restructure so the variable is not reassigned.
+or {
+  JsObjectAssignmentPattern(),
+  JsArrayAssignmentPattern()
+} as $pattern where {
+  register_diagnostic(span=$pattern, message="Never destructure into existing variables: declare a new const instead.", severity="error")
+}

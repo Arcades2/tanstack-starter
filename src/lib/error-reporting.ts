@@ -1,0 +1,58 @@
+import type { ErrorEvent, Exception } from "@sentry/tanstackstart-react";
+import { isNotFound, isRedirect } from "@tanstack/react-router";
+import { AppError } from "./app-error";
+import { scrubText } from "./scrub-text";
+
+export const errorsOnlyOptions = {
+  tracesSampleRate: 0,
+  dataCollection: {
+    userInfo: false,
+    cookies: false,
+    httpHeaders: false,
+    httpBodies: [],
+    urlQueryParams: false,
+    databaseQueryData: false,
+    stackFrameVariables: false,
+  },
+};
+
+export function isExpectedError(error: unknown): boolean {
+  return error instanceof AppError || isRedirect(error) || isNotFound(error);
+}
+
+export function scrubEvent({ extra, ...event }: ErrorEvent): ErrorEvent {
+  return {
+    ...event,
+    ...(event.message !== undefined && { message: scrubText(event.message) }),
+    ...(event.exception && {
+      exception: {
+        values: event.exception.values?.map(scrubException),
+      },
+    }),
+    ...(event.request && {
+      request: { url: withoutQuery(event.request.url) },
+    }),
+  };
+}
+
+function scrubException(exception: Exception): Exception {
+  return {
+    ...exception,
+    value: exception.value && scrubText(exception.value),
+    ...(exception.stacktrace && {
+      stacktrace: {
+        ...exception.stacktrace,
+        frames: exception.stacktrace.frames?.map((frame) => ({
+          ...frame,
+          filename: withoutQuery(frame.filename),
+        })),
+      },
+    }),
+  };
+}
+
+function withoutQuery(url: string | undefined): string | undefined {
+  return url?.replace(queryAndHashPattern, "");
+}
+
+const queryAndHashPattern = /[?#].*$/; // from the first ? or # of a URL

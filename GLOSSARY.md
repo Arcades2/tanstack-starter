@@ -31,13 +31,10 @@ _Avoid_: base, foundation
 **Feature**: one business subject of a Derived app (posts, comments, patients). Only the domain layer has a folder per feature (`domain/<feature>/`); elsewhere a feature shows only in names: component file names, query keys, i18n keys.
 _Avoid_: module (used for any unit of code), domain (`domain/` names the layer that holds every feature, not one feature)
 
-**Reader**: a server-only file of read-only database queries for one feature (`domain/<feature>/reader.server.ts`). Any service or use case may call it.
+**Reader**: a server-only file of read-only database queries for one feature (`domain/<feature>/reader.server.ts`). Its reads are not operations.
 
-**Service**: a server-only file of the writes on one feature (`domain/<feature>/service.server.ts`). A service never calls another service.
-_Avoid_: repository
-
-**Use case**: a server-only operation that combines services of several features (`domain/use-cases/<action>.server.ts`).
-_Avoid_: workflow, action, command
+**Operation**: one thing the domain does beyond reading (publish a post, refuse spam), in a server-only file of its own, named after it (`domain/<feature>/operations/<operation>.server.ts`). It may call readers and other operations, of any feature.
+_Avoid_: service, use case, action, command, workflow, repository
 
 **Factory**: a test helper that inserts one record of a feature with valid default values, lets the test override any of them, and returns it. Tests build their data with factories, never with the development seed.
 _Avoid_: fixture (suggests static data), seed (names the fake data for local development)
@@ -51,6 +48,9 @@ _Avoid_: container component
 
 **Role**: a named set of permissions given to a user. The Starter ships two, user and admin; a role's content can change without touching the code that checks permissions.
 _Avoid_: group, profile
+
+**Impersonation**: an admin acting as another user through a temporary session, to see and do what that user does. Whatever is done is attributed to that user.
+_Avoid_: log in as, sudo
 
 ## Blog
 

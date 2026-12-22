@@ -1,0 +1,67 @@
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { authMutations } from "@/domain/auth/mutations";
+import {
+  defaultRole,
+  isRole,
+  type Role,
+  roleNames,
+} from "@/domain/auth/permissions";
+import type { AdminUser } from "@/domain/auth/server-fns";
+import { m } from "@/paraglide/messages";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/select";
+
+export type UserRoleSelectProps = {
+  user: AdminUser;
+  disabled: boolean;
+};
+
+export function UserRoleSelect({ user, disabled }: UserRoleSelectProps) {
+  const setRole = useMutation({
+    ...authMutations.setRole(),
+    onSuccess: () =>
+      toast.success(m.auth_admin_role_changed({ name: user.name })),
+  });
+  const items = roleNames.map((role) => ({
+    value: role,
+    label: roleLabels[role](),
+  }));
+  return (
+    <Select
+      disabled={disabled || setRole.isPending}
+      items={items}
+      onValueChange={(role) => {
+        if (!isRole(role)) {
+          return;
+        }
+        setRole.mutate({ userId: user.id, role });
+      }}
+      value={isRole(user.role) ? user.role : defaultRole}
+    >
+      <SelectTrigger
+        aria-label={m.auth_admin_role_label({ name: user.name })}
+        size="sm"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {items.map(({ value, label }) => (
+          <SelectItem key={value} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+const roleLabels = {
+  user: m.auth_role_user,
+  admin: m.auth_role_admin,
+} satisfies Record<Role, () => string>;

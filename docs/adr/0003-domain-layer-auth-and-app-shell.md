@@ -1,5 +1,7 @@
 # Domain layer, auth, middleware, emails and app shell placement
 
+Amended by [ADR 0005](0005-feature-files-split.md): a Feature's `api.ts` is now `schemas.ts`, `server-fns.ts`, `queries.ts` and `mutations.ts`. Amended by [ADR 0006](0006-one-file-per-operation.md): `service.server.ts` and `use-cases/` become one file per operation.
+
 Amends [ADR 0002](0002-layered-flat-layout.md).
 
 ADR 0002 left auth and the app shell without a place. Settling it also renamed the data layer: `data/` holds the boundary between the UI and the business (`api.ts` ships to the client as RPC stubs) and any business operation, such as a CSV export, so "data" described it badly. It becomes `domain/`.

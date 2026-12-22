@@ -196,7 +196,7 @@ bare floating promise may be cut off when the function returns.
 
 ```ts
 runInBackground(
-  purgeCache(path).catch((error) => log.error("cache.purge_failed", error)),
+  purgeOrRetry().catch((error) => log.error("cache.purge_failed", error)),
 );
 ```
 

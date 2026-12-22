@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PostList } from "@/components/post-list";
 import { postQueries } from "@/domain/posts/queries";
+import { cachedPage } from "@/lib/cdn-cache";
 import { pageTitle } from "@/lib/site-config";
 import { m } from "@/paraglide/messages";
 
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/_public/posts/")({
       ...postQueries.listPublished(),
       staleTime: "static",
     }),
+  headers: cachedPage("until-edited"),
   head: () => ({ meta: [{ title: pageTitle(m.posts_list_title()) }] }),
   component: Posts,
 });

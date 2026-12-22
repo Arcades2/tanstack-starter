@@ -59,6 +59,9 @@ export const env = createEnv({
 
 export const isProduction = env.NETLIFY_CONTEXT === "production";
 
+export const isDeployed =
+  env.NETLIFY_CONTEXT !== undefined && env.NETLIFY_CONTEXT !== "dev";
+
 function defaultLogLevel() {
   if (process.env.VITEST) {
     return "silent";

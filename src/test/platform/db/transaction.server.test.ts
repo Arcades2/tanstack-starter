@@ -9,14 +9,17 @@ import { createUser } from "@/test/user-factory";
 
 function setup(tx: Tx) {
   const tasks: Array<Promise<unknown>> = [];
+  const purges: Array<"purge"> = [];
   const { log, lines } = captureLog();
   const runInTransaction = createTransactionRunner((fn) => tx.transaction(fn), {
     background: (task) => tasks.push(task),
+    purgeCdnCache: () => purges.push("purge"),
     log,
   });
   return {
     runInTransaction,
     lines,
+    purges,
     tasks,
     backgroundDone: () => Promise.all(tasks),
   };
@@ -65,6 +68,28 @@ describe("runInTransaction", () => {
     expect(ids).toHaveLength(1);
     expect(await findUser(tx, ids[0] ?? "")).toEqual([]);
     expect(tasks).toEqual([]);
+  });
+
+  test("purges the CDN cache once the writes are committed", async ({ tx }) => {
+    const { runInTransaction, purges } = setup(tx);
+
+    const purgesWhileOpen = await runInTransaction(async (inner) => {
+      await createUser(inner);
+      return purges.length;
+    });
+
+    expect(purgesWhileOpen).toBe(0);
+    expect(purges).toEqual(["purge"]);
+  });
+
+  test("purges nothing after a rollback", async ({ tx }) => {
+    const { runInTransaction, purges } = setup(tx);
+
+    await expect(
+      runInTransaction(() => Promise.reject(new Error("boom"))),
+    ).rejects.toThrow("boom");
+
+    expect(purges).toEqual([]);
   });
 
   test("logs a failed afterCommit effect as an error and keeps the commit", async ({

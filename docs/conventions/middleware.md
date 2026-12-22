@@ -8,6 +8,10 @@ A middleware that runs on every request (logging, CSRF, headers) lives in
 `functionMiddleware`. Order matters: `requestLoggingMiddleware` comes first,
 so everything after it, a CSRF rejection included, logs with the request id.
 
+One runs outside this list: `guardCdnCache`, around the whole handler in
+`src/server.ts`, because it must see the final response
+(`docs/conventions/cache.md`).
+
 Why: one list shows everything a request goes through.
 
 ```ts

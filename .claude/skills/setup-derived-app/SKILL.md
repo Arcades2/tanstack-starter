@@ -37,7 +37,9 @@ Done when it prints `<app-name> is derived`.
 
 Write `ui_meta_description` in each `messages/<locale>.json`: one sentence on what the app does, shown by search engines and link previews.
 
-Done when no locale's sentence mentions tanstack-starter.
+Set `timeZone` in `src/lib/site-config.ts` to the app's own: what is cached until midnight expires then.
+
+Done when no locale's sentence mentions tanstack-starter, and the time zone is the app's.
 
 ## 4. Verify
 

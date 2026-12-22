@@ -1,5 +1,6 @@
-# What only the Starter needs, on top of ci.yml: the check on its migrations
-# and its releases. The `starter` ruleset requires the `starter` job.
+# What only the Starter needs, on top of ci.yml: the check on its migrations,
+# the derivation of an app and its releases. The `starter` ruleset requires
+# the `starter` job.
 name: starter
 
 on:
@@ -25,9 +26,21 @@ jobs:
           persist-credentials: false
       - run: ./scripts/starter/example-migration.sh
 
+  derivation:
+    runs-on: ubuntu-24.04
+    env:
+      # Names the image the setup action builds, which the copy reuses.
+      COMPOSE_PROJECT_NAME: ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: ./scripts/starter/check-derivation.sh
+
   starter:
     if: always()
-    needs: [example-migration]
+    needs: [example-migration, derivation]
     runs-on: ubuntu-24.04
     steps:
       - name: Every job passed
@@ -39,7 +52,8 @@ jobs:
           done
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # A repo just created from the template must not release the Starter's version.
+    if: github.repository == 'Arcades2/tanstack-starter' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [starter]
     runs-on: ubuntu-24.04
     permissions:

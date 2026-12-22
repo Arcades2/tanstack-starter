@@ -7,3 +7,7 @@ Work in progress: the starter's spec is
 
 Needs Docker, make and git. Run `make dev`, then open http://localhost:3000.
 See `AGENTS.md` for the other commands.
+
+To start an app: "Use this template" on GitHub, clone the new repo, then run
+`/setup-derived-app` in Claude Code, or follow
+`.claude/skills/setup-derived-app/SKILL.md` by hand.

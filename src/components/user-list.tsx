@@ -89,6 +89,7 @@ export function UserList({ search }: UserListProps) {
     </div>
   );
 }
+
 type PageLinkProps = {
   search: UsersSearch;
   label: string;

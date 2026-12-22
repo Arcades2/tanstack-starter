@@ -8,15 +8,10 @@ import { db } from "./client.server";
 import type { Tx } from "./database.server";
 
 export type AfterCommit = (effect: Effect) => void;
-type Effect = () => void | Promise<void>;
 
 export type RunInTransaction = <T>(
   fn: (tx: Tx, afterCommit: AfterCommit) => Promise<T>,
 ) => Promise<T>;
-
-const timeout = "10s";
-
-type OpenTransaction = <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
 
 export function createTransactionRunner(
   openTransaction: OpenTransaction,
@@ -54,3 +49,9 @@ export const runInTransaction = createTransactionRunner(
     log,
   },
 );
+
+type Effect = () => void | Promise<void>;
+
+type OpenTransaction = <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
+
+const timeout = "10s";

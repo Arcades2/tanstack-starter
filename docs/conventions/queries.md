@@ -63,7 +63,9 @@ Each entry of `<feature>Mutations` refreshes the feature's queries in
 shown again (the session, after signing in or out).
 
 A mutation whose use case writes on several features refreshes each of them:
-`postMutations.close()` invalidates the posts and the comments.
+`postMutations.close()` invalidates the posts and the comments. Leave one out
+only when no page shows what was written there, and say why in
+`docs/decisions/queries.md`.
 
 A mutation that changes nothing its feature reads has no `onSettled`:
 signing up (the account waits for its email to be verified), asking for the
@@ -103,6 +105,9 @@ page.
 const { data: posts } = useSuspenseQuery(postQueries.listPublished());
 ```
 
+Check: `tooling/biome/no-deprecated-query-client.grit`, for the deprecated
+methods only.
+
 ## Data is fresh for 30 seconds
 
 `src/router.tsx` gives every query a `staleTime` of 30 seconds. An entry sets
@@ -113,6 +118,16 @@ not wait for it: `invalidateQueries` makes the data stale at once.
 Why: `useSuspenseQuery` alone keeps data fresh for 1 second. A page that takes
 longer to hydrate would read again what the server just sent, and every return
 to the window would read the page's data again.
+
+```ts
+// src/domain/auth/queries.ts
+methods: () =>
+  queryOptions({
+    queryKey: [...authQueries.all(), "methods"],
+    queryFn: () => getAuthMethodsFn(),
+    staleTime: Number.POSITIVE_INFINITY,
+  }),
+```
 
 ## A read the loader does not await sits in a `<QueryBoundary>`
 
@@ -129,11 +144,12 @@ Why: without it, the component suspends the whole page and its error
 replaces the whole page, for a part the page could do without.
 
 ```tsx
-// a route that prefetches the comments without awaiting them
-<PostArticle postId={postId} />
+// src/components/comment-section.tsx: the route starts reading the comments
+// without awaiting them
 <QueryBoundary fallback={<Skeleton className="h-24" />}>
   <CommentList postId={postId} />
-</QueryBoundary>
+  <CommentEntry post={post} />
+</QueryBoundary>;
 ```
 
 ## A mutation of the session's user refreshes the session

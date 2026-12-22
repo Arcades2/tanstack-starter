@@ -23,14 +23,14 @@ Why the code does what its names cannot say, by file.
   function, which `@neondatabase/serverless` 1.x refuses, so every call goes
   to its `query`. Drop it once `database.server.test.ts` passes without it.
 - `src/platform/env.server.ts`, the variables:
-  - `DATABASE_URL`: set by Netlify Database in production; the compose
+  - `NETLIFY_DB_URL`: set by Netlify Database in production; the compose
     Postgres locally.
-  - `DATABASE_DRIVER`: `server` switches the adapter to node-postgres,
+  - `NETLIFY_DB_DRIVER`: `server` switches the adapter to node-postgres,
     required against a plain Postgres. Netlify leaves it unset: Neon's
     serverless driver.
   - `RESEND_API_KEY`: picks the mailer: Resend when set (Netlify), else SMTP
     (Mailpit in the compose).
-  - `EMAIL_FROM`: the sender, `Name <address>`; a domain verified on Resend
+  - `MAIL_FROM`: the sender, `Name <address>`; a domain verified on Resend
     in production. Required with `RESEND_API_KEY`.
   - `SITE_URL`: the app's public URL, frozen into the bundle by
     `vite.config.ts` from Netlify's build variables; the links of auth emails

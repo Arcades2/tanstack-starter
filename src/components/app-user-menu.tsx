@@ -127,6 +127,7 @@ export function AppUserMenu() {
     </SidebarMenu>
   );
 }
+
 type UserAvatarProps = { user: SessionUser };
 
 function UserAvatar({ user: { name, image } }: UserAvatarProps) {
@@ -137,6 +138,7 @@ function UserAvatar({ user: { name, image } }: UserAvatarProps) {
     </Avatar>
   );
 }
+
 type UserIdentityProps = { user: SessionUser };
 
 function UserIdentity({ user: { name, email } }: UserIdentityProps) {

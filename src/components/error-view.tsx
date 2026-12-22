@@ -52,6 +52,7 @@ export function ErrorView({ error }: ErrorViewProps) {
 export function NotFoundView() {
   return <ErrorView error={new AppError("NOT_FOUND")} />;
 }
+
 type ErrorLayoutProps = {
   title: string;
   children: React.ReactNode;

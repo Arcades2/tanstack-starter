@@ -24,7 +24,7 @@ Why: a dependency that points up (a `ui/` primitive reaching the domain) ties
 generic code to one screen and opens import cycles.
 
 ```ts
-// src/components/post-card.tsx
+// src/components/post-list.tsx
 import { postQueries } from "@/domain/posts/queries";
 ```
 
@@ -39,7 +39,7 @@ Import a file of the same folder as `./name`; anything else goes through `@/`.
 Why: the layer rules match `@/` paths, so `../` would walk past them.
 
 ```ts
-import { getPost } from "./reader.server";
+import { listComments } from "./reader.server";
 import { useTheme } from "@/lib/theme";
 ```
 

@@ -26,6 +26,19 @@ export function EmailLayout({
   );
 }
 
+export const emailButton = {
+  backgroundColor: "#171717",
+  borderRadius: "6px",
+  color: "#ffffff",
+  fontSize: "14px",
+  padding: "10px 16px",
+};
+
+export const emailMuted = {
+  color: "#71717a",
+  fontSize: "13px",
+};
+
 const body = {
   backgroundColor: "#f4f4f5",
   fontFamily:
@@ -44,17 +57,4 @@ const footer = {
   color: "#71717a",
   fontSize: "12px",
   marginTop: "32px",
-};
-
-export const emailButton = {
-  backgroundColor: "#171717",
-  borderRadius: "6px",
-  color: "#ffffff",
-  fontSize: "14px",
-  padding: "10px 16px",
-};
-
-export const emailMuted = {
-  color: "#71717a",
-  fontSize: "13px",
 };

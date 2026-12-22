@@ -36,7 +36,7 @@ middlewares; they never import the global `db`. `server-fns.ts` passes it in.
 Why: the caller decides whether the operation runs in a transaction.
 
 ```ts
-export function getPost(executor: Db | Tx, id: string) { … }
+export function listComments(executor: Db | Tx, postId: string) { … }
 ```
 
 Check: the `@/platform/db/client.server` pattern (import name `db`) in the reader,
@@ -55,11 +55,13 @@ are capped at 10 s). A failed effect is logged (`db.after_commit_failed`) and
 does not undo the mutation.
 
 ```ts
-export async function publishPost(tx: Tx, afterCommit: AfterCommit, …) {
-  const post = await updatePost(tx, …);
-  afterCommit(() => notifyFollowers(post.id));
-  return post;
-}
+// src/domain/use-cases/add-comment.server.ts
+const { id: commentId } = await writeComment(tx, commenterId, input);
+…
+afterCommit(async () => {
+  const email = await renderCommentAdded({ …, locale });
+  await sendEmail({ ...email, to: post.authorEmail, userId: post.authorId });
+});
 ```
 
 ## A Feature is a folder of six files
@@ -76,7 +78,7 @@ export async function publishPost(tx: Tx, afterCommit: AfterCommit, …) {
 
 Components import `queries.ts`, `mutations.ts`, and types or constants from
 the others. A query that crosses Features lives with its main entity
-(`getPostWithComments` in `domain/posts/`).
+(`getPostForEmail`, which joins the author, in `domain/posts/`).
 
 Why: each file has one reach (above) and one reason to change, so where a
 line goes follows from what it does.
@@ -122,8 +124,9 @@ a schema of `schemas.ts`, branded (`v.brand`), so only what went through
 `validate` or `v.parse` type-checks. The service does not validate again;
 its input type is `v.InferOutput` of that schema, never written by hand. It
 writes with a condition that holds the rule (`where id = … and author_id =
-…`) and throws `AppError("NOT_FOUND")` when no row matched: the target is
-gone, or is not the user's.
+…`) and returns its row through `orNotFound` (`@/lib/or-not-found`), which
+throws `AppError("NOT_FOUND")` when none matched: the target is gone, or is
+not the user's.
 
 Why: validation happens once, at each way in (a server function, an API
 route, the seed), and the brand makes the compiler check that it happened.
@@ -134,10 +137,14 @@ between a check and the write; and the input object is the server function's
 ```ts
 // src/domain/posts/schemas.ts
 export const postTargetSchema = v.pipe(
-  v.object({ postId: v.pipe(v.string(), v.uuid()) }),
+  v.object(postTargetEntries()),
   v.brand("PostTarget"),
 );
 export type PostTarget = v.InferOutput<typeof postTargetSchema>;
+
+function postTargetEntries() {
+  return { postId: v.pipe(v.string(), v.uuid()) };
+}
 
 // src/domain/posts/service.server.ts
 export async function publishPost(
@@ -148,12 +155,13 @@ export async function publishPost(
   const [published] = await tx
     .update(post)
     .set({ publishedAt: sql`coalesce(${post.publishedAt}, now())` })
-    .where(and(eq(post.id, postId), eq(post.authorId, authorId)))
+    .where(authored(postId, authorId))
     .returning();
-  if (published === undefined) {
-    throw new AppError("NOT_FOUND");
-  }
-  return published;
+  return orNotFound(published);
+}
+
+function authored(postId: string, authorId: string) {
+  return and(eq(post.id, postId), eq(post.authorId, authorId));
 }
 
 // a test, the seed
@@ -167,9 +175,6 @@ Two services leave a parameter out. One whose rule does not depend on who acts
 takes no user id: `deleteAnyComment`, gated by `comment:delete-any`. One that
 only a use case calls takes ids of what the use case has already validated, not
 a schema's output: `markPostCommented(tx, postId)`.
-
-A service turns a row that did not match into the refusal with `orNotFound`
-(`@/lib/or-not-found`).
 
 ## A use case writes on several Features in one transaction
 

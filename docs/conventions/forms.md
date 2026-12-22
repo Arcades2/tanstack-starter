@@ -17,19 +17,32 @@ comes from its table's file (`docs/conventions/platform.md`).
 ```tsx
 // src/components/post-editor/post-form.tsx
 const postFormSchema = v.object({
-  title: v.pipe(v.string(), v.trim(), v.nonEmpty()),
-  readingMinutes: v.pipe(v.string(), v.toNumber(), v.integer()),
+  title: v.pipe(
+    v.string(),
+    v.trim(),
+    v.nonEmpty(() => m.posts_title_required()),
+    …
+  ),
+  …
 });
 
 // src/domain/posts/schemas.ts
-export const publishPostSchema = v.object({
-  title: v.pipe(v.string(), v.nonEmpty()),
-  readingMinutes: v.pipe(v.number(), v.integer()),
-});
+export const postContentSchema = v.pipe(
+  v.object(postContentEntries()),
+  v.brand("PostContent"),
+);
+
+function postContentEntries() {
+  return {
+    title: v.pipe(v.string(), v.nonEmpty(), v.maxLength(postTitleMaxLength)),
+    …
+  };
+}
 
 // src/domain/posts/server-fns.ts
-export const publishPostFn = createServerFn({ method: "POST" })
-  .validator(validate(publishPostSchema))
+export const draftPostFn = createServerFn({ method: "POST" })
+  …
+  .validator(validate(postContentSchema))
   …
 ```
 
@@ -86,6 +99,11 @@ control to a field by hand.
 Why: every field shows its label and errors the same way, and the next form
 that needs the control finds it there.
 
+```tsx
+// src/components/app-form/use-app-form.ts
+fieldComponents: { TextField, TextareaField },
+```
+
 ## Two forms on one page never share a field name
 
 Name a field after what it holds in its form (`closingComment`), not after the
@@ -112,6 +130,13 @@ Why: the form validates before sending what the server function expects,
 so a server `VALIDATION` only comes from a client that bypassed it; putting it back on
 the fields is not worth an `issues` channel in `AppError`. The browser's
 bubbles are in its own language and look different on every browser.
+
+```ts
+// src/components/comment-form.tsx: shown on the field
+v.nonEmpty(() => m.comments_body_required()),
+// src/domain/comments/service.server.ts: shown in a toast
+throw new AppError("comments_error_spam");
+```
 
 ## A form that keeps the user on its page confirms in a toast
 

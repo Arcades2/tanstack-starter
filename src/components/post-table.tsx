@@ -42,6 +42,7 @@ export function PostTable() {
     </Table>
   );
 }
+
 type PostRowProps = { post: AuthoredPost };
 
 function PostRow({ post }: PostRowProps) {

@@ -13,8 +13,6 @@ export function listPublishedPosts(executor: Db | Tx) {
     .orderBy(desc(post.publishedAt));
 }
 
-const postIdSchema = v.pipe(v.string(), v.uuid());
-
 export async function getReadablePost(
   executor: Db | Tx,
   id: string,
@@ -82,3 +80,5 @@ const postWithAuthor = {
   publishedAt: post.publishedAt,
   closedAt: post.closedAt,
 };
+
+const postIdSchema = v.pipe(v.string(), v.uuid());

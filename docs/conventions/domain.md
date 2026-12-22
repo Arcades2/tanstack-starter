@@ -10,7 +10,8 @@
   `./reader.server`, `./service.server`), any reader, use cases and
   `middleware/`, never another feature's service.
 - `schemas.ts` is imported by any file of its feature but the reader, and
-  by use cases; `queries.ts` and `mutations.ts` import `server-fns.ts`.
+  by use cases; `queries.ts` and `mutations.ts` import `server-fns.ts`, and
+  `mutations.ts` any feature's `queries.ts`, to refresh it.
 - Only `domain/auth/mutations.ts` imports `domain/auth/client.ts`, as
   `./client`. Auth's files beyond the fixed names (ADR 0003, ADR 0005) are
   `instance.server.ts`, `errors.ts`, `constants.ts` and `permissions.ts`,
@@ -174,7 +175,7 @@ A service turns a row that did not match into the refusal with `orNotFound`
 
 A write that touches two Features is `domain/use-cases/<action>.server.ts`,
 with a service's parameters: `tx`, `afterCommit`, the acting user's id, the
-branded input. It calls one service per Feature and registers the effects.
+branded input. It calls the services of each Feature and registers the effects.
 The server function of the main Feature calls it.
 
 Why: both writes commit or roll back together, and neither service knows the
@@ -191,6 +192,21 @@ afterCommit(() => log.info("comments.comment_added", { postId, commentId }));
 Write first on the row the others depend on: `markPostCommented` locks the
 post until the commit, so it cannot close between the check in `writeComment`
 and the insert.
+
+A use case never calls another one. When it repeats a write of another
+(`closePost` writes a comment too), it composes the same services, and turns
+its own input into theirs with their schema:
+
+```ts
+// src/domain/use-cases/close-post.server.ts
+await markPostCommented(tx, postId);
+await writeComment(
+  tx,
+  closerId,
+  v.parse(addCommentSchema, { postId, body: closingComment }),
+);
+await markPostClosed(tx, postId);
+```
 
 ## An external call before a write is a service function without `tx`
 

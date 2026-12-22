@@ -4,9 +4,14 @@ import * as v from "valibot";
 import { auth } from "@/domain/auth/instance.server";
 import { addCommentSchema } from "@/domain/comments/schemas";
 import { listPublishedPosts } from "@/domain/posts/reader.server";
-import { postContentSchema, postTargetSchema } from "@/domain/posts/schemas";
+import {
+  closePostSchema,
+  postContentSchema,
+  postTargetSchema,
+} from "@/domain/posts/schemas";
 import { draftPost, publishPost } from "@/domain/posts/service.server";
 import { addComment } from "@/domain/use-cases/add-comment.server";
+import { closePost } from "@/domain/use-cases/close-post.server";
 import { db } from "@/platform/db/client.server";
 import { user } from "@/platform/db/schema/auth";
 
@@ -20,7 +25,7 @@ export async function seedDevData() {
   const { user: admin } = await auth.api.createUser({
     body: { ...devAdmin, role: "admin", data: { emailVerified: true } },
   });
-  for (const { published, ...content } of devPosts) {
+  for (const { published, closingComment, ...content } of devPosts) {
     // biome-ignore lint/performance/noAwaitInLoops: in order, so each post is published after the one before.
     await db.transaction(async (tx) => {
       const post = await draftPost(
@@ -33,6 +38,14 @@ export async function seedDevData() {
           tx,
           admin.id,
           v.parse(postTargetSchema, { postId: post.id }),
+        );
+      }
+      if (closingComment !== undefined) {
+        await closePost(
+          tx,
+          dropEffects,
+          admin.id,
+          v.parse(closePostSchema, { postId: post.id, closingComment }),
         );
       }
     });
@@ -98,11 +111,12 @@ const devAdmin = {
 // the administration has a list to page through. They have no password.
 const userCount = 45;
 
-const devPosts = [
+const devPosts: Array<DevPost> = [
   {
     title: "Notes on the Analytical Engine",
     body: "The engine weaves algebraic patterns as the Jacquard loom weaves flowers and leaves.\n\nNote G describes how it would compute Bernoulli numbers.",
     published: true,
+    closingComment: "All is said here: this post is closed.",
   },
   {
     title: "Welcome to the blog",
@@ -115,3 +129,10 @@ const devPosts = [
     published: false,
   },
 ];
+
+type DevPost = {
+  title: string;
+  body: string;
+  published: boolean;
+  closingComment?: string;
+};

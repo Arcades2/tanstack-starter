@@ -86,6 +86,21 @@ control to a field by hand.
 Why: every field shows its label and errors the same way, and the next form
 that needs the control finds it there.
 
+## Two forms on one page never share a field name
+
+Name a field after what it holds in its form (`closingComment`), not after the
+column it ends in (`body`), when both forms can be on the same page.
+
+Why: a field's name is its input's `id`, so with a shared name a label
+points at the other form's input.
+
+```tsx
+// src/components/post-close-button.tsx, beside CommentForm and its `body`
+<form.AppField name="closingComment">
+```
+
+Check: none, held by review.
+
 ## The form shows its own validation; the server's refusals are toasts
 
 The form shows the errors of its schema on the fields. Every refusal from

@@ -8,7 +8,7 @@ import { pageError } from "@/lib/page-error";
 
 const statement = {
   ...defaultStatements,
-  post: ["create", "update", "publish", "delete"],
+  post: ["create", "update", "publish", "close", "delete"],
   comment: ["create", "delete-any"],
 } as const;
 

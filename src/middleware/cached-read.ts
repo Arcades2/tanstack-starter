@@ -1,7 +1,6 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequest, setResponseHeaders } from "@tanstack/react-start/server";
 import { type CacheLifetime, optInHeaders } from "@/lib/cdn-cache";
-import { optInOnSuccess } from "./opt-in-on-success.server";
 
 export function cachedRead(lifetime: CacheLifetime) {
   return createMiddleware({ type: "function" }).server(
@@ -15,4 +14,13 @@ export function cachedRead(lifetime: CacheLifetime) {
         }
       }),
   );
+}
+
+export async function optInOnSuccess<T>(
+  read: () => Promise<T>,
+  optIn: () => void,
+): Promise<T> {
+  const result = await read();
+  optIn();
+  return result;
 }

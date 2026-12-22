@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { optInOnSuccess } from "@/middleware/opt-in-on-success.server";
+import { optInOnSuccess } from "@/middleware/cached-read";
 
 test("a read opts in once it has succeeded", async () => {
   const events: Array<string> = [];

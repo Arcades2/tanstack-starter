@@ -1,4 +1,4 @@
-import { revalidateLogic } from "@tanstack/react-form";
+import { revalidateLogic, useStore } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as v from "valibot";
@@ -8,9 +8,9 @@ import { commentBodyMaxLength } from "@/domain/comments/schemas";
 import { m } from "@/paraglide/messages";
 import { FieldGroup } from "@/ui/field";
 
-export type CommentFormProps = { postId: string };
+export type CommentFormProps = { postId: string; closed: boolean };
 
-export function CommentForm({ postId }: CommentFormProps) {
+export function CommentForm({ postId, closed }: CommentFormProps) {
   const add = useMutation(commentMutations.add());
   const form = useAppForm({
     defaultValues: emptyComment,
@@ -24,6 +24,10 @@ export function CommentForm({ postId }: CommentFormProps) {
       toast.success(m.comments_added());
     },
   });
+  const body = useStore(form.store, (state) => state.values.body);
+  if (closed && body === "") {
+    return null;
+  }
   return (
     <form.AppForm>
       <form.Form>
@@ -31,9 +35,11 @@ export function CommentForm({ postId }: CommentFormProps) {
           <form.AppField name="body">
             {(field) => <field.TextareaField label={m.comments_body_label()} />}
           </form.AppField>
-          <form.SubmitButton className="self-start">
-            {m.comments_add_submit()}
-          </form.SubmitButton>
+          {closed ? null : (
+            <form.SubmitButton className="self-start">
+              {m.comments_add_submit()}
+            </form.SubmitButton>
+          )}
         </FieldGroup>
       </form.Form>
     </form.AppForm>

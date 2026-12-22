@@ -46,7 +46,10 @@ export function PostTable() {
 type PostRowProps = { post: AuthoredPost };
 
 function PostRow({ post }: PostRowProps) {
-  const publish = useMutation(postMutations.publish());
+  const publish = useMutation({
+    ...postMutations.publish(),
+    onSuccess: () => toast.success(m.posts_published({ title: post.title })),
+  });
   return (
     <TableRow>
       <TableCell className="font-medium">{post.title}</TableCell>
@@ -76,15 +79,7 @@ function PostRow({ post }: PostRowProps) {
           {post.publishedAt === null ? (
             <Button
               disabled={publish.isPending}
-              onClick={() =>
-                publish.mutate(
-                  { postId: post.id },
-                  {
-                    onSuccess: () =>
-                      toast.success(m.posts_published({ title: post.title })),
-                  },
-                )
-              }
+              onClick={() => publish.mutate({ postId: post.id })}
               size="sm"
             >
               {m.posts_publish_button()}

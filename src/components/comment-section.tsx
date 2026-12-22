@@ -41,34 +41,31 @@ type CommentEntryProps = { post: ReadablePost };
 function CommentEntry({ post }: CommentEntryProps) {
   const { data: session } = useSuspenseQuery(authQueries.session());
   const { href } = useLocation();
-  if (post.closedAt !== null) {
-    return (
-      <p className="text-muted-foreground">
-        {m.posts_closed_notice({ date: formatDate(post.closedAt, "long") })}
-      </p>
-    );
-  }
-  if (session === null) {
-    return (
-      <Link
-        className={buttonVariants({
-          variant: "outline",
-          className: "self-start",
-        })}
-        search={{ redirect: href }}
-        to="/sign-in"
-      >
-        {m.comments_sign_in_link()}
-      </Link>
-    );
-  }
+  const closed = post.closedAt !== null;
   return (
     <>
-      {hasPermission(session.user, { comment: ["create"] }) ? (
-        <CommentForm postId={post.id} />
+      {post.closedAt === null ? null : (
+        <p className="text-muted-foreground">
+          {m.posts_closed_notice({ date: formatDate(post.closedAt, "long") })}
+        </p>
+      )}
+      {session === null && !closed ? (
+        <Link
+          className={buttonVariants({
+            variant: "outline",
+            className: "self-start",
+          })}
+          search={{ redirect: href }}
+          to="/sign-in"
+        >
+          {m.comments_sign_in_link()}
+        </Link>
       ) : null}
-      {hasPermission(session.user, { post: ["close"] }) ? (
-        <PostCloseButton post={post} />
+      {session && hasPermission(session.user, { comment: ["create"] }) ? (
+        <CommentForm closed={closed} postId={post.id} />
+      ) : null}
+      {session && hasPermission(session.user, { post: ["close"] }) ? (
+        <PostCloseButton closed={closed} post={post} />
       ) : null}
     </>
   );

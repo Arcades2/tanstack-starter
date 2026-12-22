@@ -10,8 +10,7 @@
   `./reader.server`, `./service.server`), any reader, use cases and
   `middleware/`, never another feature's service.
 - `schemas.ts` is imported by any file of its feature but the reader, and
-  by use cases; `queries.ts` and `mutations.ts` import `server-fns.ts`, and
-  `mutations.ts` any feature's `queries.ts`, to refresh it.
+  by use cases; `queries.ts` and `mutations.ts` import `server-fns.ts`.
 - Only `domain/auth/mutations.ts` imports `domain/auth/client.ts`, as
   `./client`. Auth's files beyond the fixed names (ADR 0003, ADR 0005) are
   `instance.server.ts`, `errors.ts`, `constants.ts` and `permissions.ts`,

@@ -21,7 +21,10 @@ export type PostDeleteButtonProps = {
 };
 
 export function PostDeleteButton({ post }: PostDeleteButtonProps) {
-  const deletePost = useMutation(postMutations.delete());
+  const deletePost = useMutation({
+    ...postMutations.delete(),
+    onSuccess: () => toast.success(m.posts_deleted({ title: post.title })),
+  });
   return (
     <AlertDialog>
       <AlertDialogTrigger render={<Button size="sm" variant="outline" />}>
@@ -38,15 +41,7 @@ export function PostDeleteButton({ post }: PostDeleteButtonProps) {
           <AlertDialogCancel>{m.posts_delete_cancel()}</AlertDialogCancel>
           <AlertDialogAction
             disabled={deletePost.isPending}
-            onClick={() =>
-              deletePost.mutate(
-                { postId: post.id },
-                {
-                  onSuccess: () =>
-                    toast.success(m.posts_deleted({ title: post.title })),
-                },
-              )
-            }
+            onClick={() => deletePost.mutate({ postId: post.id })}
             variant="destructive"
           >
             {m.posts_delete_button()}

@@ -24,5 +24,9 @@ Why the code does what its names cannot say, by file.
 - `src/components/comment-section.tsx`: a draft has no comments section; the
   session and the comments arrive after the post, in one `QueryBoundary`.
 - `src/components/comment-section.tsx`: a closed post shows since when in place
-  of the comment form. A form opened before the closing stays, with its text,
-  when the server refuses the comment.
+  of the comment form. The forms below the notice show only what was being typed.
+- `src/components/comment-form.tsx`, `src/components/post-close-button.tsx`: a
+  form that holds text when someone else closes the post stays, without its
+  submit button, so the text can be copied.
+- `src/components/comment-list.tsx`: a pending comment is left out once the list
+  has one by the same user with the same text: the two carry no common id.

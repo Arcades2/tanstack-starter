@@ -24,7 +24,7 @@ make derive NAME=<app-name> SITE=<netlify-site>
 
 It changes nothing unless every edit applies. It deletes or edits each place the Example or the Starter shows:
 
-- the Example's files: `src/` and `e2e/` paths that name a post or a comment (Features, use cases, components, routes, emails, schema tables, tests and factories), the spam check, and its seed;
+- the Example's files: `src/` and `e2e/` paths that name a post or a comment (Features, components, routes, emails, schema tables, tests and factories), the spam check, and its seed;
 - its migration, the last one;
 - its traces in the Core: sidebar link, permissions, MSW handler and flag, i18n keys, the Biome rule that kept the Core apart from it;
 - its traces in the docs: `docs/decisions/` entries of deleted files, `AGENTS.md` lines, `## Blog` in the glossary. The snippets of `docs/conventions/` stay: they show the form to follow;

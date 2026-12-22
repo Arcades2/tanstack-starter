@@ -94,8 +94,8 @@ Why: a folder of `src/` shows only the app's code, and a test is found from the
 path of what it tests.
 
 ```
-src/domain/posts/service.server.ts
-src/test/domain/posts/service.server.test.ts
+src/domain/posts/operations/publish-post.server.ts
+src/test/domain/posts/operations/publish-post.server.test.ts
 src/test/post-factory.ts
 ```
 
@@ -126,7 +126,7 @@ Tests of `src/domain/` and `src/platform/db/`, the SMTP mailer's test (on
 Mailpit) and the spam check's (on `mockServer`) form the `integration` Vitest project (`vitest.config.ts`);
 every other test is `unit` (no compose service, `make test-unit`). An
 integration test takes `tx` from the `test` of `@/test/database`, passes it to
-the operations it tests, and creates its rows with the factories of
+the readers and operations it tests, and creates its rows with the factories of
 `src/test/` (`createUser(tx)`). Everything is rolled back after the test.
 
 Why: tests stay independent without cleanup, on the real Postgres and the

@@ -101,7 +101,7 @@ await auth.api.revokeUserSessions({ headers, body: { userId } });
 ## Acting on one's own and on anyone's are two server functions
 
 When a user may act on what they own and some roles on anyone's, write two
-server functions and two services: one filters on the owner and needs no
+server functions and two operations: one filters on the owner and needs no
 permission beyond being signed in, the other lists `requirePermission` with a
 `<action>-any` permission. The component picks one.
 

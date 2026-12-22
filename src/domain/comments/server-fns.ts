@@ -1,21 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
-import { addComment } from "@/domain/use-cases/add-comment.server";
 import { validate } from "@/lib/validate";
 import { authMiddleware, requirePermission } from "@/middleware/auth";
 import { transactionMiddleware } from "@/middleware/transaction";
 import { db } from "@/platform/db/client.server";
 import { runInTransaction } from "@/platform/db/transaction.server";
+import { addComment } from "./operations/add-comment.server";
+import { deleteAnyComment } from "./operations/delete-any-comment.server";
+import { deleteOwnComment } from "./operations/delete-own-comment.server";
+import { refuseSpam } from "./operations/refuse-spam.server";
 import { listComments } from "./reader.server";
 import {
   addCommentSchema,
   commentTargetSchema,
   readCommentsSchema,
 } from "./schemas";
-import {
-  deleteAnyComment,
-  deleteOwnComment,
-  refuseSpam,
-} from "./service.server";
 
 export const listCommentsFn = createServerFn()
   .validator(validate(readCommentsSchema))

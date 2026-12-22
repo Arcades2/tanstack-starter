@@ -99,7 +99,7 @@ back on any other error and on a server route response that is neither ok
 nor a redirect. Reads stay outside a transaction and pass `db`.
 
 Why: a mutation writes everything or nothing. Forgetting the middleware
-leaves no `tx` to pass to a service, so it does not compile.
+leaves no `tx` to pass to an operation, so it does not compile.
 
 ```ts
 // src/domain/posts/server-fns.ts
@@ -115,7 +115,7 @@ export const closePostFn = createServerFn({ method: "POST" })
   );
 ```
 
-A mutation that must call an external service before writing skips the
+A mutation that must call an external API before writing skips the
 middleware and calls `runInTransaction` from `@/platform/db/transaction.server`
 after that call:
 

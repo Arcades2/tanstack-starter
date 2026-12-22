@@ -1,8 +1,6 @@
 import { getComment } from "@/domain/comments/reader.server";
 import type { AddComment } from "@/domain/comments/schemas";
-import { writeComment } from "@/domain/comments/service.server";
 import { getPostForEmail } from "@/domain/posts/reader.server";
-import { markPostCommented } from "@/domain/posts/service.server";
 import { renderCommentAdded } from "@/emails/comment-added";
 import { getLocale } from "@/paraglide/runtime";
 import type { Tx } from "@/platform/db/database.server";
@@ -10,6 +8,7 @@ import type { AfterCommit } from "@/platform/db/transaction.server";
 import { log } from "@/platform/logger.server";
 import { sendEmail } from "@/platform/mailer.server";
 import { siteUrl } from "@/platform/site-url.server";
+import { writeComment } from "./write-comment.server";
 
 export async function addComment(
   tx: Tx,
@@ -17,7 +16,6 @@ export async function addComment(
   commenterId: string,
   input: AddComment,
 ) {
-  await markPostCommented(tx, input.postId);
   const { id: commentId } = await writeComment(tx, commenterId, input);
   const comment = await getComment(tx, commentId);
   const post = await getPostForEmail(tx, input.postId);

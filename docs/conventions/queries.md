@@ -226,12 +226,12 @@ The server function, in `server-fns.ts`, is `method: "POST"`, lists
 `authMiddleware`, `requirePermission({...})` and `transactionMiddleware` in
 that order (`docs/conventions/middleware.md`; acting on one's own data needs no
 permission, `docs/conventions/permissions.md`), validates with a schema of
-`schemas.ts` and hands `tx`, the user's id and `data` to one service or use
-case. Its `<feature>Mutations` entry takes the input of that schema and
+`schemas.ts` and hands `tx`, the user's id and `data` to one
+operation. Its `<feature>Mutations` entry takes the input of that schema and
 calls the function with `{ data }`.
 
 Why: each write has the same gate, the same transaction and one place for
-its rule, the service; the component only picks the entry.
+its rule, the operation; the component only picks the entry.
 
 ```ts
 // src/domain/posts/server-fns.ts

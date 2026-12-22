@@ -34,7 +34,7 @@ versions are pinned exactly and must be ~3 days old (`pnpm-workspace.yaml`).
 Each one fails `make lint`, unless marked otherwise.
 
 - Node's version in the `Dockerfile` equals `netlify.toml`'s, and the
-  Playwright image equals `@playwright/test` (`docs/conventions/tests.md`).
+  Playwright image equals `@playwright/test` (`docs/conventions/dependencies.md`).
 - Imports follow the layer direction, relative imports reach siblings only,
   and the Core never imports the Example (`docs/conventions/imports.md`).
 - Each `domain/` file imports only what its kind allows, and operations
@@ -58,6 +58,7 @@ it with the code.
 
 - `docs/conventions/code.md`: when writing TypeScript anywhere
 - `docs/conventions/components.md`: when adding or splitting a file in `src/components/` or `src/ui/`, or styling one
+- `docs/conventions/dependencies.md`: when adding a dependency, an image or an action, or changing `renovate.json`
 - `docs/conventions/domain.md`: when adding or changing a file in `src/domain/`
 - `docs/conventions/emails.md`: when adding or changing a file in `src/emails/`, or sending an email
 - `docs/conventions/errors.md`: when throwing or catching an error, or showing one to the user

@@ -24,17 +24,17 @@ test("signing in opens the app without reloading the page", async ({
   page,
 }) => {
   const user = await createAccount("Grace Hopper");
-  const loadedPages: Array<string> = [];
+  const documentRequests: Array<string> = [];
   page.on("request", (request) => {
     if (request.isNavigationRequest()) {
-      loadedPages.push(new URL(request.url()).pathname);
+      documentRequests.push(new URL(request.url()).pathname);
     }
   });
   await signInAs(page, user.email);
 
   await openUserMenu(page, "Grace Hopper");
 
-  expect(loadedPages).toEqual(["/sign-in"]);
+  expect(documentRequests).toEqual(["/sign-in"]);
 });
 
 test("the sidebar stays collapsed across a reload", async ({ page }) => {

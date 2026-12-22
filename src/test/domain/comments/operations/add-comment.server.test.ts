@@ -1,9 +1,9 @@
 import * as v from "valibot";
 import { describe, expect } from "vitest";
+import { addComment } from "@/domain/comments/operations/add-comment.server";
 import { listComments } from "@/domain/comments/reader.server";
 import { addCommentSchema } from "@/domain/comments/schemas";
 import { getAuthoredPost } from "@/domain/posts/reader.server";
-import { addComment } from "@/domain/use-cases/add-comment.server";
 import { paraglideMiddleware } from "@/paraglide/server";
 import { createTransactionRunner } from "@/platform/db/transaction.server";
 import { log } from "@/platform/logger.server";

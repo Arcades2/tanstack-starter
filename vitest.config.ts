@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 
-// Integration tests run on the compose services: operations of domain/
-// called with a tx and the transaction machinery of platform/db/ on Postgres,
+// Integration tests run on the compose services: readers and operations of
+// domain/ called with a tx and the transaction machinery of platform/db/ on Postgres,
 // the SMTP mailer on Mailpit, the spam check on src/test/mock-server.ts.
 const integration = [
   "src/test/domain/**/*.test.ts",

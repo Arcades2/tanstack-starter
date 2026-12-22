@@ -1,11 +1,11 @@
 import * as v from "valibot";
 import { describe, expect } from "vitest";
+import { addComment } from "@/domain/comments/operations/add-comment.server";
 import { listComments } from "@/domain/comments/reader.server";
 import { addCommentSchema } from "@/domain/comments/schemas";
+import { closePost } from "@/domain/posts/operations/close-post.server";
 import { getAuthoredPost } from "@/domain/posts/reader.server";
 import { closePostSchema } from "@/domain/posts/schemas";
-import { addComment } from "@/domain/use-cases/add-comment.server";
-import { closePost } from "@/domain/use-cases/close-post.server";
 import { collectAfterCommit } from "@/test/after-commit";
 import { test } from "@/test/database";
 import { createPost } from "@/test/post-factory";

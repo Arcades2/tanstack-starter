@@ -37,8 +37,10 @@ Each one fails `make lint`, unless marked otherwise.
   Playwright image equals `@playwright/test` (`docs/conventions/dependencies.md`).
 - Imports follow the layer direction, relative imports reach siblings only,
   and the Core never imports the Example (`docs/conventions/imports.md`).
-- Each `domain/` file imports only what its kind allows, and operations
-  receive their executor (`docs/conventions/domain.md`).
+- Each `domain/` file imports only what its kind allows, and readers and
+  operations receive their executor (`docs/conventions/domain.md`).
+- An operation writes only its own Feature's tables; not tooled
+  (`docs/conventions/domain.md`).
 - Nothing imports zod: use Valibot (`docs/conventions/imports.md`).
 - Message keys are prefixed snake_case and every locale has every key
   (`docs/conventions/i18n.md`).

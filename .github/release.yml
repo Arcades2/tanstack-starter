@@ -1,5 +1,6 @@
 # Groups the PRs of a release's generated notes by label
-# (docs/starter/release.md); a PR with none of them is left out. scripts/starter/release.sh folds Dependencies.
+# (docs/starter/release.md); a PR with none of them is left out.
+# scripts/starter/release.sh folds Dependencies.
 changelog:
   categories:
     - title: Breaking changes

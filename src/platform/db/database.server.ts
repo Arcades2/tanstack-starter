@@ -16,7 +16,7 @@ export function createDatabase(
   return drizzle({
     client: {
       driver,
-      httpClient: neon(connectionString),
+      httpClient: callableNeon(connectionString),
       pool: new Pool({ connectionString }),
       connectionString,
     },
@@ -25,3 +25,10 @@ export function createDatabase(
 
 export type Db = PgAsyncDatabase<PgQueryResultHKT>;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+function callableNeon(connectionString: string) {
+  return new Proxy(neon(connectionString), {
+    apply: (client, _thisArg, [query, params, options]) =>
+      client.query(query, params, options),
+  });
+}

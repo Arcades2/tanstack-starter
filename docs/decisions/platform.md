@@ -19,6 +19,9 @@ Why the code does what its names cannot say, by file.
   HTTP for queries and over WebSocket for transactions in production
   (`serverless`), node-postgres against the compose Postgres locally and in
   tests (`server`).
+  `callableNeon`: `drizzle-orm` 1.0.0-rc.6 calls the Neon client as a plain
+  function, which `@neondatabase/serverless` 1.x refuses, so every call goes
+  to its `query`. Drop it once `database.server.test.ts` passes without it.
 - `src/platform/env.server.ts`, the variables:
   - `DATABASE_URL`: set by Netlify Database in production; the compose
     Postgres locally.

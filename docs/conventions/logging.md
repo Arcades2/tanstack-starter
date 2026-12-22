@@ -61,7 +61,8 @@ setRequestUser({
 
 ## Pick the level by who must act
 
-`error` for a failure someone must fix, `warn` for a degraded but handled
+`error` for a failure someone must fix, which also goes to Sentry when it is
+on (`docs/conventions/platform.md`), `warn` for a degraded but handled
 case, `info` for a business fact, `debug` for detail useful only while
 investigating. `LOG_LEVEL` filters them: `info` by default in production,
 `debug` in development, `silent` under Vitest unless set.

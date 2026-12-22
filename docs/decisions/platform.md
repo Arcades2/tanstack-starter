@@ -36,6 +36,8 @@ Why the code does what its names cannot say, by file.
   - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: both set turn on "Continue
     with Google": an OAuth client of the Google Cloud console, whose
     redirect URI is `<SITE_URL>/api/auth/callback/google`.
+  - `SENTRY_DSN`: turns Sentry on. Public: the browser gets it too, frozen into
+    its bundle by `vite.config.ts`.
 - `scripts/db/reset.ts` drops and recreates the local database, and
   `make reset` replays every migration; `scripts/db/seed.ts` fills it
   (`make db-seed`). Both refuse any database but the compose one, so they
@@ -49,3 +51,19 @@ Why the code does what its names cannot say, by file.
   relations (`relations()` from `drizzle-orm`), which Drizzle 1.0 no longer
   exports. Its adapter does not need them, so `make db-generate` drops them
   from the generated schema.
+- `src/platform/sentry.server.ts`: the SDK is imported only with a DSN, which
+  spares a cold start without one. `defaultIntegrations` is a closed list:
+  the SDK's own adds tracing, sessions and breadcrumbs, even at
+  `tracesSampleRate: 0`. `enableRuntimeChannelInjection` is off: it patches
+  modules as they load, for spans the app does not record.
+- `src/server.ts`: imports `sentry.server` first, to start it as early as
+  possible. Its init awaits the SDK, so only the modules that depend on it (the
+  logger, and whatever logs) are sure to load after.
+- `src/client.tsx`: Start's default client entry, plus React's root error
+  handlers, which only the caller of `hydrateRoot` can set. A component that
+  fails only during SSR reaches Sentry as React's error 419, without its
+  message; the function log has it.
+- `src/lib/error-reporting.ts`: shared by the server and the browser, so both
+  send the same things.
+- `vite.config.ts`: Sentry's plugin comes last and only with
+  `SENTRY_AUTH_TOKEN`; its instrumentation of the app's code is off.

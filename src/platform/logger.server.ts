@@ -1,28 +1,23 @@
 import { type DestinationStream, type LevelWithSilent, pino } from "pino";
 import { env } from "./env.server";
 import { getRequestContext } from "./request-context.server";
+import { type ReportError, reportError } from "./sentry.server";
 
-export function redactEmails(text: string): string {
-  return text.replace(emailPattern, "[redacted]");
-}
-
-export function createLog({
-  destination,
-  level,
-}: {
+export function createLog(dependencies: {
   destination: DestinationStream;
   level: LevelWithSilent;
+  reportError: ReportError;
 }) {
   const logger = pino(
     {
-      level,
+      level: dependencies.level,
       base: null,
       messageKey: "event",
       formatters: { level: (label) => ({ level: label }) },
       redact: { paths: redactPaths, censor: "[redacted]" },
       mixin: () => ({ ...getRequestContext() }),
     },
-    destination,
+    dependencies.destination,
   );
 
   return {
@@ -34,6 +29,7 @@ export function createLog({
     },
     error: (event: LogEvent, error: unknown, fields?: LogFields) => {
       logger.error({ ...fields, err: error }, event);
+      dependencies.reportError(event, error);
     },
     debug: (event: LogEvent, fields?: LogFields) => {
       logger.debug(fields ?? {}, event);
@@ -65,13 +61,10 @@ const redactPaths = [
   "headers.*",
 ];
 
-// For text a library writes, which redact cannot reach: better-auth logs
-// sentences with the user's address in them.
-const emailPattern = /[^\s@,;:<>()"']+@[^\s@,;:<>()"']+\.[^\s@,;:<>()"']+/g;
-
 export const log = createLog({
   destination: await stdout(),
   level: env.LOG_LEVEL,
+  reportError,
 });
 
 type LogEvent = `${string}.${string}`;

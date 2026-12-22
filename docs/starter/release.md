@@ -24,13 +24,15 @@ Dependency updates alone do not call for a release.
 | `capability`   | Capabilities                 |
 | `fix`          | Fixes                        |
 | `dependencies` | Dependencies, folded         |
-| `release`      | left out of the notes        |
-| none           | Other Changes (GitHub's own) |
+| none           | left out of the notes        |
 
 Put one on an Epic's PR into `dev`, on a PR that goes to `dev` alone, and on a
-fix's into `release/*` or `main`. Put `release` on the PRs that only move
-commits: `release/*` into `main`, and `main` back into `dev` or `release/*`.
-Never put one on a ticket's PR into its Epic: the Epic's line stands for it.
+fix's into `release/*` or `main`. Never put one on a ticket's PR into its Epic, whose
+line stands for it, nor on a PR that only moves commits: `release/*` into
+`main`, `main` back into `dev` or `release/*`.
+
+A PR whose label was forgotten is missing from the notes without a word: before
+merging a release, check the labels of the PRs merged since the last one.
 
 ## Steps
 

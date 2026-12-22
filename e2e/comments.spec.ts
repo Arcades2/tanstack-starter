@@ -9,7 +9,7 @@ import {
 } from "./accounts";
 import { test } from "./fixtures";
 import { createPostComment } from "./post-comment";
-import { createPublishedPost } from "./published-post";
+import { closePublishedPost, createPublishedPost } from "./published-post";
 
 test.beforeEach(({ context }) => useOwnClientAddress(context));
 
@@ -119,6 +119,51 @@ test("a user deletes their comment only, an admin anyone's, a visitor none", asy
   await byMary.getByRole("button", { name: /^Delete/ }).click();
   await expect(byMary).toBeHidden();
   await expect(page.getByText("No comment yet.")).toBeVisible();
+});
+
+test("an admin closes a post with a last comment, and nobody comments it anymore", async ({
+  page,
+}) => {
+  const author = await createAccount("Ada Admin", { role: "admin" });
+  const closer = await createAccount("Grace Admin", { role: "admin" });
+  const post = await createPublishedPost(author.id);
+  await signInAs(page, closer.email);
+  await page.goto(`/posts/${post.id}`);
+
+  await page.getByRole("button", { name: "Close to comments" }).click();
+  await page.getByRole("button", { name: "Close the post" }).click();
+  await expect(page.getByText("Say why the post is closed.")).toBeVisible();
+  await page.getByLabel("Closing comment").fill("All is said.");
+  await page.getByRole("button", { name: "Close the post" }).click();
+
+  await expect(page.getByText(`“${post.title}” is closed.`)).toBeVisible();
+  await expect(commentItem(page, "All is said.")).toContainText("Grace Admin");
+  await expect(page.getByText(/^Comments closed on/)).toBeVisible();
+  await expect(page.getByLabel("Your comment")).toHaveCount(0);
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+});
+
+test("a comment on a post closed meanwhile is refused, and keeps its text", async ({
+  page,
+}) => {
+  const author = await createAccount("Ada Admin", { role: "admin" });
+  const post = await createPublishedPost(author.id);
+  const commenter = await createAccount();
+  await signInAs(page, commenter.email);
+  await page.goto(`/posts/${post.id}`);
+  await page.getByLabel("Your comment").fill("One more thing.");
+  await expect(
+    page.getByRole("button", { name: "Close to comments" }),
+  ).toHaveCount(0);
+
+  await closePublishedPost(post.id);
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+
+  await expect(
+    page.getByText("This post is closed to comments."),
+  ).toBeVisible();
+  await expect(commentItem(page, "One more thing.")).toBeHidden();
+  await expect(page.getByLabel("Your comment")).toHaveValue("One more thing.");
 });
 
 function commentItem(page: Page, body: string) {

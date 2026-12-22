@@ -14,7 +14,7 @@ and a permission moves between roles in one file, with no migration.
 ```ts
 const statement = {
   ...defaultStatements,
-  post: ["create", "update", "publish", "delete"],
+  post: ["create", "update", "publish", "close", "delete"],
   comment: ["create", "delete-any"],
 } as const;
 export const roles = {

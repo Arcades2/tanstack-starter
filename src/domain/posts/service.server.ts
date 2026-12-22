@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { orNotFound } from "@/lib/or-not-found";
 import type { Tx } from "@/platform/db/database.server";
 import { post } from "@/platform/db/schema/posts";
@@ -67,6 +67,21 @@ export async function markPostCommented(tx: Tx, postId: string) {
     .where(and(eq(post.id, postId), isNotNull(post.publishedAt)))
     .returning({ id: post.id });
   return orNotFound(commented);
+}
+
+export async function markPostClosed(tx: Tx, postId: string) {
+  const [closed] = await tx
+    .update(post)
+    .set({ closedAt: sql`now()`, updatedAt: sql`${post.updatedAt}` })
+    .where(
+      and(
+        eq(post.id, postId),
+        isNotNull(post.publishedAt),
+        isNull(post.closedAt),
+      ),
+    )
+    .returning({ id: post.id });
+  return orNotFound(closed);
 }
 
 function authored(postId: string, authorId: string) {

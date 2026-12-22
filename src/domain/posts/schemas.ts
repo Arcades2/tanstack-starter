@@ -1,7 +1,8 @@
 import * as v from "valibot";
+import { commentBodyMaxLength as closingCommentMaxLength } from "@/platform/db/schema/comments";
 import { postTitleMaxLength } from "@/platform/db/schema/posts";
 
-export { postTitleMaxLength };
+export { closingCommentMaxLength, postTitleMaxLength };
 
 export const readPostSchema = v.object({ postId: v.string() });
 
@@ -20,13 +21,27 @@ export const editPostSchema = v.pipe(
   v.brand("EditPost"),
 );
 
+export const closePostSchema = v.pipe(
+  v.object({
+    ...postTargetEntries(),
+    closingComment: v.pipe(
+      v.string(),
+      v.nonEmpty(),
+      v.maxLength(closingCommentMaxLength),
+    ),
+  }),
+  v.brand("ClosePost"),
+);
+
 export type PostContent = v.InferOutput<typeof postContentSchema>;
 export type PostTarget = v.InferOutput<typeof postTargetSchema>;
 export type EditPost = v.InferOutput<typeof editPostSchema>;
+export type ClosePost = v.InferOutput<typeof closePostSchema>;
 
 export type PostContentInput = v.InferInput<typeof postContentSchema>;
 export type PostTargetInput = v.InferInput<typeof postTargetSchema>;
 export type EditPostInput = v.InferInput<typeof editPostSchema>;
+export type ClosePostInput = v.InferInput<typeof closePostSchema>;
 
 function postContentEntries() {
   return {

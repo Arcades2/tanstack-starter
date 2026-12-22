@@ -3,11 +3,14 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { hasPermission } from "@/domain/auth/permissions";
 import { authQueries } from "@/domain/auth/queries";
 import { postQueries } from "@/domain/posts/queries";
+import type { ReadablePost } from "@/domain/posts/server-fns";
+import { formatDate } from "@/lib/format";
 import { m } from "@/paraglide/messages";
 import { buttonVariants } from "@/ui/button";
 import { Skeleton } from "@/ui/skeleton";
 import { CommentForm } from "./comment-form";
 import { CommentList } from "./comment-list";
+import { PostCloseButton } from "./post-close-button";
 import { QueryBoundary } from "./query-boundary";
 
 export type CommentSectionProps = { postId: string };
@@ -27,17 +30,24 @@ export function CommentSection({ postId }: CommentSectionProps) {
       </h2>
       <QueryBoundary fallback={<Skeleton className="h-24" />}>
         <CommentList postId={postId} />
-        <CommentEntry postId={postId} />
+        <CommentEntry post={post} />
       </QueryBoundary>
     </section>
   );
 }
 
-type CommentEntryProps = { postId: string };
+type CommentEntryProps = { post: ReadablePost };
 
-function CommentEntry({ postId }: CommentEntryProps) {
+function CommentEntry({ post }: CommentEntryProps) {
   const { data: session } = useSuspenseQuery(authQueries.session());
   const { href } = useLocation();
+  if (post.closedAt !== null) {
+    return (
+      <p className="text-muted-foreground">
+        {m.posts_closed_notice({ date: formatDate(post.closedAt, "long") })}
+      </p>
+    );
+  }
   if (session === null) {
     return (
       <Link
@@ -52,7 +62,14 @@ function CommentEntry({ postId }: CommentEntryProps) {
       </Link>
     );
   }
-  return hasPermission(session.user, { comment: ["create"] }) ? (
-    <CommentForm postId={postId} />
-  ) : null;
+  return (
+    <>
+      {hasPermission(session.user, { comment: ["create"] }) ? (
+        <CommentForm postId={post.id} />
+      ) : null}
+      {hasPermission(session.user, { post: ["close"] }) ? (
+        <PostCloseButton post={post} />
+      ) : null}
+    </>
+  );
 }

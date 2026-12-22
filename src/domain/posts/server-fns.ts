@@ -1,5 +1,6 @@
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { closePost } from "@/domain/use-cases/close-post.server";
 import { validate } from "@/lib/validate";
 import {
   authMiddleware,
@@ -15,6 +16,7 @@ import {
   listPublishedPosts,
 } from "./reader.server";
 import {
+  closePostSchema,
   editPostSchema,
   postContentSchema,
   postTargetSchema,
@@ -89,6 +91,17 @@ export const publishPostFn = createServerFn({ method: "POST" })
   .validator(validate(postTargetSchema))
   .handler(({ context: { tx, session }, data }) =>
     publishPost(tx, session.user.id, data),
+  );
+
+export const closePostFn = createServerFn({ method: "POST" })
+  .middleware([
+    authMiddleware,
+    requirePermission({ post: ["close"] }),
+    transactionMiddleware,
+  ])
+  .validator(validate(closePostSchema))
+  .handler(({ context: { tx, afterCommit, session }, data }) =>
+    closePost(tx, afterCommit, session.user.id, data),
   );
 
 export const deletePostFn = createServerFn({ method: "POST" })

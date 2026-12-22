@@ -38,15 +38,36 @@ merging a release, check the labels of the PRs merged since the last one.
 ## Steps
 
 1. Cut `release/<version>` from `dev`, and bump `version` there.
-2. Merge it into `main` with a merge commit.
-3. The push to `main` runs `.github/workflows/starter.yml`. Once an app is
+2. Try it in pre-production (below). A fix is a PR into `release/<version>`,
+   which deploys again once merged.
+3. Merge it into `main` with a merge commit.
+4. The push to `main` runs `.github/workflows/starter.yml`. Once an app is
    derived from that commit and verified (`docs/starter/derivation.md`),
    `scripts/starter/release.sh` creates the tag `v<version>` and its
    GitHub Release, unless that version is already released.
-4. Merge `main` back into `dev` with a merge commit.
+5. Merge `main` back into `dev` with a merge commit.
+6. Delete the release's database.
 
-A hotfix bumps the patch in its own PR into `main`; steps 3 and 4 are the
+A hotfix bumps the patch in its own PR into `main`; steps 4 and 5 are the
 same, and `main` is also merged back into the open `release/*`.
 
 If the `release` job failed, run it again from the Actions tab. A merge that
 forgot the bump releases nothing: bump in a hotfix.
+
+## Pre-production
+
+Pushing `release/<version>` deploys it on its own database branch, never on
+production's (`docs/conventions/platform.md`, which also says how to delete
+that database). `release/1.2.0` is
+https://release-1-2-0--tanstackstarter.netlify.app.
+
+1. Check that the branch's deploy is published: a failed migration fails it.
+2. Open the URL, and a page that reads the database.
+
+If the deploy fails with `has been removed after being applied`, a migration
+was regenerated: follow "After either change" in `docs/starter/migrations.md`,
+then deploy the branch again.
+
+The branch deploys context has its own `BETTER_AUTH_SECRET` and no
+`RESEND_API_KEY`: no email leaves pre-production, so an account created there
+cannot confirm its address. Only accounts copied from production can sign in.

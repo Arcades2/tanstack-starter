@@ -117,16 +117,52 @@ drops the local database and replays every migration. Never
 Regenerating a migration replaces a file a deploy preview may already have
 applied: each branch's previews keep their own database, and Netlify refuses
 to deploy once an applied migration is gone (`migration "…_core" has been
-removed after being applied`). Reset that branch's database in Netlify, or
-deploy from a new branch. Once `main` has deployed a migration to production,
+removed after being applied`). Delete that branch's database (next section),
+or deploy from a new branch. Once `main` has deployed a migration to production,
 never regenerate it: write a new one.
 
-Why: production and every deploy preview run exactly the SQL that was
+Why: production, pre-production and every deploy preview run exactly the SQL that was
 reviewed, and integration tests migrate with the same files.
 
 ```sh
 make db-generate
 make db-migrate
+```
+
+## Pre-production never touches production's database
+
+A `release/*` branch is deployed as pre-production, a Netlify branch deploy.
+Netlify gives every Git branch it deploys its own database branch, copied from
+production's on its first deploy, and applies the migrations there. All the
+deploys of a Git branch share it: pre-production and the deploy preview of the
+pull request from `release/*` into `main` run on the same one. Only a
+production deploy reaches production's database. Never put a connection string
+in the site's environment variables: it would bypass this.
+
+Why: a release's migrations are tried on a copy before the merge, so one that
+fails or destroys rows does it there.
+
+Check: none in this repo; Netlify holds it.
+
+Set it up once per site:
+
+- add `release/*` to the branch deploys (Project configuration > Developer
+  settings > Continuous deployment > Branches and deploy contexts);
+- set `BETTER_AUTH_SECRET` in the branch deploys context, with its own value.
+  Leave `RESEND_API_KEY` out: the copy holds real users' addresses, and
+  without the key no email leaves.
+
+In the URL, `/` and `.` become `-`: `release/1.2.0` is
+`https://release-1-2-0--<site>.netlify.app`.
+
+Delete the branch's database once the release is on `main`, since the copy
+outlives it. Delete it earlier to start again from production's data: the next
+deploy of the branch makes a new copy and replays the migrations production
+lacks. What was entered there is lost.
+
+```sh
+netlify api deleteSiteDatabaseBranch \
+  --data '{"site_id":"<site id>","branch_id":"release/1.2.0"}'
 ```
 
 ## The dev seed fills an empty local database

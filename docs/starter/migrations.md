@@ -43,6 +43,8 @@ the Example's tables land in the Core's migration. The two other flags repeat
 
 This is the one exception to "never regenerate a migration production has
 applied" (`docs/conventions/platform.md`): the Starter's databases hold only
-made-up data. One that applied the old files refuses the new ones, so reset it
-in Netlify: the preview branch's, and production's when the change reaches
-`main`.
+made-up data. One that applied the old files refuses the new ones. If
+production did, reset its database in Netlify first: a branch's database is a
+copy of it, and would get the old files back. Then delete the database of each
+deployed branch that did, the open Epic's and `release/*`'s included
+(`docs/conventions/platform.md`).

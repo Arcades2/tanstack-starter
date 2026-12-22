@@ -1,11 +1,7 @@
-import {
-  type MutationFunctionContext,
-  mutationOptions,
-} from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import { authClient } from "./client";
 import { adminHome, signedInHome } from "./constants";
 import { type AuthClientError, authAppError } from "./errors";
-import { authQueries } from "./queries";
 import type { SetRoleInput } from "./schemas";
 import { setRoleFn } from "./server-fns";
 
@@ -22,7 +18,7 @@ export const authMutations = {
     }),
   signIn: () =>
     mutationOptions({
-      onSettled: forgetSession,
+      meta: { queries: "remove" },
       mutationFn: async (input: SignInInput) =>
         unwrap(
           await authClient.signIn.email({
@@ -33,6 +29,7 @@ export const authMutations = {
     }),
   signInWithGoogle: () =>
     mutationOptions({
+      meta: { queries: "keep" },
       mutationFn: async ({ callbackURL }: { callbackURL: string }) => {
         const result = unwrap(
           await authClient.signIn.social({
@@ -58,24 +55,22 @@ export const authMutations = {
     }),
   resetPassword: () =>
     mutationOptions({
-      onSettled: forgetSession,
+      meta: { queries: "remove" },
       mutationFn: async (input: ResetPasswordInput) =>
         unwrap(await authClient.resetPassword(input)),
     }),
   signOut: () =>
     mutationOptions({
-      onSettled: forgetSession,
+      meta: { queries: "remove" },
       mutationFn: async () => unwrap(await authClient.signOut()),
     }),
   updateName: () =>
     mutationOptions({
-      onSettled: refreshAuth,
       mutationFn: async (input: UpdateNameInput) =>
         unwrap(await authClient.updateUser(input)),
     }),
   changePassword: () =>
     mutationOptions({
-      onSettled: refreshAuth,
       mutationFn: async (input: ChangePasswordInput) =>
         unwrap(
           await authClient.changePassword({
@@ -86,16 +81,16 @@ export const authMutations = {
     }),
   revokeSessions: () =>
     mutationOptions({
-      onSettled: forgetSession,
+      meta: { queries: "remove" },
       mutationFn: async () => unwrap(await authClient.revokeSessions()),
     }),
   setRole: () =>
     mutationOptions({
-      onSettled: refreshAuth,
       mutationFn: (input: SetRoleInput) => setRoleFn({ data: input }),
     }),
   impersonate: () =>
     mutationOptions({
+      meta: { queries: "keep" },
       mutationFn: async (input: ImpersonateInput) => {
         unwrap(await authClient.admin.impersonateUser(input));
         window.location.assign(signedInHome);
@@ -103,6 +98,7 @@ export const authMutations = {
     }),
   stopImpersonating: () =>
     mutationOptions({
+      meta: { queries: "keep" },
       mutationFn: async () => {
         unwrap(await authClient.admin.stopImpersonating());
         window.location.assign(adminHome);
@@ -119,26 +115,6 @@ type ImpersonateInput = { userId: string };
 type ResetPasswordInput = { token: string; newPassword: string };
 
 const resetPasswordPath = "/reset-password";
-
-function refreshAuth(
-  _data: unknown,
-  _error: unknown,
-  _variables: unknown,
-  _onMutateResult: unknown,
-  { client }: MutationFunctionContext,
-) {
-  return client.invalidateQueries({ queryKey: authQueries.all() });
-}
-
-function forgetSession(
-  _data: unknown,
-  _error: unknown,
-  _variables: unknown,
-  _onMutateResult: unknown,
-  { client }: MutationFunctionContext,
-) {
-  client.removeQueries({ queryKey: authQueries.all() });
-}
 
 function unwrap<T>(
   result: { data: T; error: null } | { data: null; error: AuthClientError },

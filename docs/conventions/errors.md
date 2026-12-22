@@ -49,7 +49,8 @@ Permission refuses.
 Why: telling "forbidden" from "missing" reveals that the resource exists.
 
 ```ts
-const post = await getPost(db, data.postId);
+// src/domain/posts/server-fns.ts
+const post = await getReadablePost(db, postId, session?.user.id ?? null);
 if (post === null) {
   throw notFound();
 }
@@ -84,6 +85,13 @@ it: let it reach the middleware.
 
 Why: an error message can carry SQL, a path or user data; the request id
 leads to the full log line instead.
+
+```ts
+// src/middleware/errors.ts
+export const errorMiddleware = createMiddleware({ type: "function" }).server(
+  ({ next }) => hideUnexpectedErrors(log, next),
+);
+```
 
 A server route has no such mask: `logRequest`, called by
 `requestLoggingMiddleware`, logs its unexpected error with the same event, and
@@ -131,3 +139,9 @@ A failed mutation shows `errorMessage(error)` in a toast, from the
 `MutationCache` of `src/router.tsx`. Never render an error's `message`.
 
 Why: one place decides what each code looks like, in the user's locale.
+
+```tsx
+// src/router.tsx
+defaultNotFoundComponent: NotFoundView,
+defaultErrorComponent: ({ error }) => <ErrorView error={error} />,
+```

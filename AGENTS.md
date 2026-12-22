@@ -8,7 +8,7 @@ command runs in the `app` container through `make`.
 - `make dev`: install dependencies, then start the app on http://localhost:3000 with Postgres, and Mailpit on http://localhost:8025 (every email sent locally)
 - `make down`: stop the containers
 - `make install`: install dependencies from the lockfile
-- `make lint`: Biome (lint and format check) and the versions check, as CI runs them
+- `make lint`: Biome (lint and format check), then the versions, messages and comments checks, as CI runs them
 - `make format`: apply Biome's fixes
 - `make typecheck`: TypeScript
 - `make test`: Vitest, unit and integration (on the compose Postgres and Mailpit)

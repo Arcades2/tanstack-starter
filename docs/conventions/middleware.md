@@ -33,6 +33,13 @@ callback calls.
 Why: a server-only import used outside the callback fails the build (Start's
 import protection).
 
+```ts
+// src/middleware/request-logging.ts
+export const requestLoggingMiddleware = createMiddleware().server(
+  ({ request, next }) => logRequest(log, request, next),
+);
+```
+
 ## Writes are protected against CSRF
 
 `csrfMiddleware` (`src/middleware/csrf.ts`) rejects with 403 a request that
@@ -45,6 +52,13 @@ that writes is therefore `method: "POST"`.
 
 Why: a mutating server function is a plain HTTP endpoint that the browser
 calls with the user's cookies.
+
+```ts
+// src/middleware/csrf.ts
+export const csrfMiddleware = createCsrfMiddleware({
+  filter: ({ request }) => !safeMethods.has(request.method),
+});
+```
 
 ## A server function that needs a user lists `authMiddleware`
 
@@ -66,9 +80,13 @@ after it (`docs/conventions/permissions.md`). The order is fixed:
 impersonating admin must not call (`docs/conventions/permissions.md`).
 
 ```ts
-export const updateProfileFn = createServerFn({ method: "POST" })
+// src/domain/comments/server-fns.ts
+export const deleteOwnCommentFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware, transactionMiddleware])
-  .handler(({ context: { tx, session }, data }) => …);
+  .validator(validate(commentTargetSchema))
+  .handler(({ context: { tx, session }, data }) =>
+    deleteOwnComment(tx, session.user.id, data),
+  );
 ```
 
 ## A mutation lists `transactionMiddleware`
@@ -84,10 +102,16 @@ Why: a mutation writes everything or nothing. Forgetting the middleware
 leaves no `tx` to pass to a service, so it does not compile.
 
 ```ts
-export const publishPostFn = createServerFn({ method: "POST" })
-  .middleware([authMiddleware, transactionMiddleware])
+// src/domain/posts/server-fns.ts
+export const closePostFn = createServerFn({ method: "POST" })
+  .middleware([
+    authMiddleware,
+    requirePermission({ post: ["close"] }),
+    transactionMiddleware,
+  ])
+  .validator(validate(closePostSchema))
   .handler(({ context: { tx, afterCommit, session }, data }) =>
-    publishPost(tx, afterCommit, session.user.id, data),
+    closePost(tx, afterCommit, session.user.id, data),
   );
 ```
 

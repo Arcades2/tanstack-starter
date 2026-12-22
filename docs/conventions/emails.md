@@ -31,7 +31,10 @@ export function renderAuthVerifyEmail({
         preview={m.auth_verify_email_preview({}, { locale })}
       >
         <Text>{m.auth_verify_email_intro({}, { locale })}</Text>
-        <Button href={url}>{m.auth_verify_email_button({}, { locale })}</Button>
+        <Button href={url} style={emailButton}>
+          {m.auth_verify_email_button({}, { locale })}
+        </Button>
+        …
       </EmailLayout>
     ),
   });

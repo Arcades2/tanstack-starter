@@ -4,10 +4,10 @@ import { defineConfig } from "vitest/config";
 // called with a tx and the transaction machinery of platform/db/ on Postgres,
 // the SMTP mailer on Mailpit, the spam check on src/test/mock-server.ts.
 const integration = [
-  "src/domain/**/*.test.ts",
-  "src/platform/db/**/*.test.ts",
-  "src/platform/smtp-mailer.server.test.ts",
-  "src/platform/spam-check.server.test.ts",
+  "src/test/domain/**/*.test.ts",
+  "src/test/platform/db/**/*.test.ts",
+  "src/test/platform/smtp-mailer.server.test.ts",
+  "src/test/platform/spam-check.server.test.ts",
 ];
 
 export default defineConfig({

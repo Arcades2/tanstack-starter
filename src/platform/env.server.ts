@@ -12,13 +12,6 @@ const logLevels = [
   "silent",
 ] as const satisfies ReadonlyArray<LevelWithSilent>;
 
-function defaultLogLevel() {
-  if (process.env.VITEST) {
-    return "silent";
-  }
-  return import.meta.env.DEV ? "debug" : "info";
-}
-
 export const env = createEnv({
   server: {
     NETLIFY_CONTEXT: v.optional(v.string()),
@@ -65,3 +58,10 @@ export const env = createEnv({
 });
 
 export const isProduction = env.NETLIFY_CONTEXT === "production";
+
+function defaultLogLevel() {
+  if (process.env.VITEST) {
+    return "silent";
+  }
+  return import.meta.env.DEV ? "debug" : "info";
+}

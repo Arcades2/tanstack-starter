@@ -4,10 +4,6 @@ import type { Locale } from "@/paraglide/runtime";
 
 export type AppErrorCode = GenericCode | BusinessCode;
 
-// A business rule refused the action: the request was valid, the state of
-// the data does not allow it.
-const businessStatus = 409;
-
 export class AppError extends Error {
   readonly code: AppErrorCode;
   readonly requestId: string | undefined;
@@ -36,10 +32,6 @@ export const appErrorAdapter = createSerializationAdapter({
   fromSerializable: ({ code, requestId }) => new AppError(code, { requestId }),
 });
 
-function isGenericCode(code: AppErrorCode): code is GenericCode {
-  return Object.hasOwn(genericStatuses, code);
-}
-
 export function errorCode(error: unknown): AppErrorCode {
   return error instanceof AppError ? error.code : "INTERNAL";
 }
@@ -50,6 +42,14 @@ export function errorMessage(error: unknown, locale?: Locale): string {
     ? (`ui_error_${code.toLowerCase()}` as `ui_error_${Lowercase<GenericCode>}`)
     : code;
   return m[key]({}, { locale });
+}
+
+// A business rule refused the action: the request was valid, the state of
+// the data does not allow it.
+const businessStatus = 409;
+
+function isGenericCode(code: AppErrorCode): code is GenericCode {
+  return Object.hasOwn(genericStatuses, code);
 }
 
 const genericStatuses = {

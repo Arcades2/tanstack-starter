@@ -163,7 +163,35 @@ test("a comment on a post closed meanwhile is refused, and keeps its text", asyn
     page.getByText("This post is closed to comments."),
   ).toBeVisible();
   await expect(commentItem(page, "One more thing.")).toBeHidden();
+  await expect(page.getByText(/^Comments closed on/)).toBeVisible();
   await expect(page.getByLabel("Your comment")).toHaveValue("One more thing.");
+  await expect(
+    page.getByRole("button", { name: "Comment", exact: true }),
+  ).toHaveCount(0);
+});
+
+test("a closing comment typed while someone else closes the post keeps its text", async ({
+  page,
+}) => {
+  const author = await createAccount("Ada Admin", { role: "admin" });
+  const post = await createPublishedPost(author.id);
+  await signInAs(page, author.email);
+  await page.goto(`/posts/${post.id}`);
+  await page.getByRole("button", { name: "Close to comments" }).click();
+  await page.getByLabel("Closing comment").fill("All is said.");
+
+  await closePublishedPost(post.id);
+  await page.getByRole("button", { name: "Close the post" }).click();
+
+  await expect(
+    page.getByText("This post is closed to comments."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Close the post" }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel("Closing comment")).toHaveValue("All is said.");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
 });
 
 function commentItem(page: Page, body: string) {

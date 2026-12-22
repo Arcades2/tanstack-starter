@@ -8,8 +8,7 @@ returns a `queryOptions` whose key starts with `all()`. An entry is a
 function even without a parameter (`postQueries.listMine()`); a parameter
 goes in the key. Pages use these entries, never a key of their own.
 
-Why: a mutation refreshes everything its feature shows with one prefix, no
-page keeps a stale copy under a key nobody invalidates, two posts never share
+Why: the prefix names a Feature's queries as one group, two posts never share
 a cache entry, and adding a parameter later changes no call site's shape.
 
 ```ts
@@ -46,7 +45,6 @@ queries' prefix mixes two namespaces.
 export const postMutations = {
   publish: () =>
     mutationOptions({
-      onSettled: refreshPosts, // invalidateQueries({ queryKey: postQueries.all() })
       mutationFn: (input: PostTargetInput) => publishPostFn({ data: input }),
     }),
 };
@@ -55,28 +53,50 @@ export const postMutations = {
 const publish = useMutation(postMutations.publish());
 ```
 
-## A mutation refreshes its feature in `onSettled`
+## Every mutation refreshes everything
 
-Each entry of `<feature>Mutations` refreshes the feature's queries in
-`onSettled`, through the `client` of the mutation's context:
-`invalidateQueries` for data, `removeQueries` when the data must not be
-shown again (the session, after signing in or out).
+The `MutationCache` of `src/router.tsx` invalidates every query once a mutation
+settles, whether it succeeded or failed. An entry of `<feature>Mutations` names
+no query to refresh.
 
-A mutation whose use case writes on several features refreshes each of them:
-`postMutations.close()` invalidates the posts and the comments.
+An entry that needs something else once it succeeds says so in its `meta`:
+`queries: "remove"` empties the cache (the next section), `queries: "keep"`
+leaves it alone, for a mutation that leaves the app for another document.
 
-A mutation that changes nothing its feature reads has no `onSettled`:
-signing up (the account waits for its email to be verified), asking for the
-reset password email, leaving for Google.
-
-Why: success or failure, the server may have changed; the page that called
-the mutation does not have to know which queries to refresh.
+Why: a list of queries to refresh, kept by hand, misses one sooner or later,
+and the page then shows old data without an error. It costs little: only the
+queries on screen are read again at once, the others when a page next shows
+them.
 
 ```ts
-onSettled: (_data, _error, _variables, _result, { client }) => {
-  client.removeQueries({ queryKey: authQueries.all() });
-},
+// src/domain/posts/mutations.ts: nothing about queries
+publish: () =>
+  mutationOptions({
+    mutationFn: (input: PostTargetInput) => publishPostFn({ data: input }),
+  }),
 ```
+
+The refresh is awaited: a mutation stays pending until the queries on screen
+are up to date, and the component that ran it may be gone by then (the button
+of a deleted row). Outside a form, which confirms after `mutateAsync`
+(`docs/conventions/forms.md`), confirm in `onSuccess` of the options of
+`useMutation`, not of `mutate`, whose callbacks an unmounted component never gets. Only what must
+come after the cache has changed, like leaving the page after signing out, goes
+in `mutate`.
+
+```tsx
+// src/components/post-delete-button.tsx
+const deletePost = useMutation({
+  ...postMutations.delete(),
+  onSuccess: () => toast.success(m.posts_deleted({ title: post.title })),
+});
+```
+
+What a user is typing must survive a refresh: a component that changes with
+the data keeps an open form that holds text (`src/components/comment-form.tsx`).
+
+A failing read would hold the mutation too, so a query is tried again once
+only, and never when the server answered with an error the app expects.
 
 ## A component reads with `useSuspenseQuery`
 
@@ -103,6 +123,9 @@ page.
 const { data: posts } = useSuspenseQuery(postQueries.listPublished());
 ```
 
+Check: `tooling/biome/no-deprecated-query-client.grit`, for the deprecated
+methods only.
+
 ## Data is fresh for 30 seconds
 
 `src/router.tsx` gives every query a `staleTime` of 30 seconds. An entry sets
@@ -113,6 +136,16 @@ not wait for it: `invalidateQueries` makes the data stale at once.
 Why: `useSuspenseQuery` alone keeps data fresh for 1 second. A page that takes
 longer to hydrate would read again what the server just sent, and every return
 to the window would read the page's data again.
+
+```ts
+// src/domain/auth/queries.ts
+methods: () =>
+  queryOptions({
+    queryKey: [...authQueries.all(), "methods"],
+    queryFn: () => getAuthMethodsFn(),
+    staleTime: Number.POSITIVE_INFINITY,
+  }),
+```
 
 ## A read the loader does not await sits in a `<QueryBoundary>`
 
@@ -129,34 +162,36 @@ Why: without it, the component suspends the whole page and its error
 replaces the whole page, for a part the page could do without.
 
 ```tsx
-// a route that prefetches the comments without awaiting them
-<PostArticle postId={postId} />
+// src/components/comment-section.tsx: the route starts reading the comments
+// without awaiting them
 <QueryBoundary fallback={<Skeleton className="h-24" />}>
   <CommentList postId={postId} />
-</QueryBoundary>
+  <CommentEntry post={post} />
+</QueryBoundary>;
 ```
 
-## A mutation of the session's user refreshes the session
+## A mutation that changes who is signed in empties the cache
 
-A mutation that changes what the session carries (the user's name) uses
-`invalidateQueries` on `authQueries.all()`: better-auth has already
-rewritten the session cookie, and the session is read again. A mutation that
-ends the session (sign out, sign out everywhere) uses `removeQueries`, so
-nothing shows the old user.
+A mutation that starts or ends a session (sign in, sign out, sign out
+everywhere, reset the password) has `meta: { queries: "remove" }`: every query
+goes once it succeeds. One that
+only changes the user (their name) has none: better-auth has already rewritten
+the session cookie, and the session is read again with the rest.
 
 A mutation that swaps the session for another user's (starting and stopping an
-impersonation) loads the next page with `window.location.assign` instead:
+impersonation) loads the next page with `window.location.assign` instead, with
+`meta: { queries: "keep" }` so the page being left is not read as the new user:
 every query in the cache was read as the previous user.
 
-Why: an invalidated query keeps showing its data while it reloads; a removed
-one is gone at once.
+Why: an invalidated query keeps showing its data while it reloads, so the next
+user would see the previous one's; a removed one is gone at once.
 
 ```ts
-updateName: () =>
+// src/domain/auth/mutations.ts
+signOut: () =>
   mutationOptions({
-    onSettled: refreshAuth, // invalidateQueries({ queryKey: authQueries.all() })
-    mutationFn: async (input: UpdateNameInput) =>
-      unwrap(await authClient.updateUser(input)),
+    meta: { queries: "remove" },
+    mutationFn: async () => unwrap(await authClient.signOut()),
   }),
 ```
 
@@ -221,8 +256,10 @@ their variables after the query's data, marked as pending. The entry of
 result into the query cache (`setQueryData` in `onMutate`).
 
 Why: a refused mutation stops being pending and its item goes away by itself,
-with no snapshot to restore. `onSettled` returns the invalidation, so the
-mutation stays pending until the list has the real row.
+with no snapshot to restore. The refresh is awaited, so the
+mutation stays pending until the list has the real row. It may stay pending a
+little longer, while other queries reload, so the list leaves out a pending
+item it already shows.
 
 ```tsx
 // src/domain/comments/mutations.ts
@@ -231,6 +268,9 @@ export const addCommentKey = ["comments", "add"] as const;
 // src/components/comment-list.tsx
 const pending = useMutationState({
   filters: { mutationKey: addCommentKey, status: "pending" },
-  select: ({ state }) => state.variables as AddCommentInput,
+  select: ({ state }) => ({
+    ...(state.variables as AddCommentInput),
+    submittedAt: state.submittedAt,
+  }),
 }).filter((comment) => comment.postId === postId);
 ```

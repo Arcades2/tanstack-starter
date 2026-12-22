@@ -14,7 +14,7 @@
 | `mocks/`                               | `platform/`, `lib/`                                                           |
 | `start.ts`, `router.tsx`, `client.tsx` | `middleware/`, `platform/`, `lib/`, `ui/`, the components Start mounts        |
 | `server.ts`                            | the same, plus `mocks/`                                                       |
-| `src/test/`, `*.test.ts`               | anything                                                                      |
+| `src/test/`                            | anything                                                                      |
 
 Only tests import `src/test/`; only `server.ts` and tests import `mocks/`.
 Paraglide's generated modules (`@/paraglide/messages`, `@/paraglide/runtime`)

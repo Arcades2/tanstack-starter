@@ -49,7 +49,7 @@ if (context === undefined || !mockedContexts.includes(context)) {
 }
 ```
 
-Check: `src/mocks/start.server.test.ts`.
+Check: `src/test/mocks/start.server.test.ts`.
 
 ## Integration tests mock with `mockServer.use(...)`
 

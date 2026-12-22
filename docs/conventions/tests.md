@@ -84,12 +84,30 @@ image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:…
 
 Check: `scripts/checks/versions.ts`, run by `make lint`.
 
+## Vitest tests live in `src/test/`, which mirrors `src/`
+
+The test of `src/<path>/<file>.ts` is `src/test/<path>/<file>.test.ts`, and it
+imports the code through `@/`. The files at the root of `src/test/` are the
+tools the tests share: factories, database, fake mailer.
+
+Why: a folder of `src/` shows only the app's code, and a test is found from the
+path of what it tests.
+
+```
+src/domain/posts/service.server.ts
+src/test/domain/posts/service.server.test.ts
+src/test/post-factory.ts
+```
+
+Check: outside `src/test/`, `noRestrictedImports` (`biome.jsonc`) refuses the
+imports of `@/test/`.
+
 ## Never mock a module
 
 Inject the dependency instead: a fake `Mailer`, MSW `mockServer.use(...)`
 for an HTTP API (`docs/conventions/mocks.md`). The database is never mocked;
 integration tests run on Postgres. The one exception is
-`src/platform/db/database.server.test.ts`: the compose Postgres does not speak
+`src/test/platform/db/database.server.test.ts`: the compose Postgres does not speak
 Neon's HTTP protocol, so MSW answers for it.
 
 Why: a module mock tests the wiring the test wrote, not the code that ships.

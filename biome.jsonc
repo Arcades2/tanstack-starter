@@ -814,9 +814,9 @@
         }
       }
     },
-    // Tests and src/test/ may import any layer; only they import src/test/ and mocks/.
+    // src/test/ may import any layer; only its files import src/test/.
     {
-      "includes": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test/**"],
+      "includes": ["src/test/**"],
       "linter": {
         "rules": {
           "style": {

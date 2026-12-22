@@ -12,12 +12,12 @@ export function cachedPage(
 }
 
 export function optInHeaders(optIn: CacheOptIn): Record<string, string> {
-  return { [optInHeader]: JSON.stringify(optIn) };
+  return { [optInHeaderName]: JSON.stringify(optIn) };
 }
 
-export function readOptIn(headers: Headers): CacheOptIn | null {
-  const value = headers.get(optInHeader);
+export function parseOptIn(headers: Headers): CacheOptIn | null {
+  const value = headers.get(optInHeaderName);
   return value === null ? null : (JSON.parse(value) as CacheOptIn);
 }
 
-export const optInHeader = "X-Cdn-Cache-Opt-In";
+export const optInHeaderName = "X-Cdn-Cache-Opt-In";

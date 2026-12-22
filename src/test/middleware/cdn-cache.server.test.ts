@@ -2,11 +2,16 @@ import { describe, expect, test } from "vitest";
 import { cachedPage, optInHeaders } from "@/lib/cdn-cache";
 import { createCdnCacheGuard } from "@/middleware/cdn-cache.server";
 
-const guard = createCdnCacheGuard({
-  sessionCookieName: () => Promise.resolve("app.session_token"),
-  timeZone: "Europe/Paris",
-  now: () => new Date("2026-03-28T23:00:00Z"),
-});
+const midnightInParis = new Date("2026-03-28T23:00:00Z");
+
+function guard(request: Request, response: Response) {
+  const guardCdnCache = createCdnCacheGuard({
+    sessionCookieName: () => Promise.resolve("app.session_token"),
+    timeZone: "Europe/Paris",
+    now: () => midnightInParis,
+  });
+  return guardCdnCache(request, () => Promise.resolve(response));
+}
 
 const pageOptIn = cachedPage("until-edited")();
 const readOptIn = optInHeaders({ kind: "read", lifetime: "until-edited" });
@@ -98,6 +103,24 @@ describe("the CDN cache guard", () => {
 
     expect(response.headers.get("Netlify-CDN-Cache-Control")).toBe(
       "public, durable, s-maxage=82800, stale-while-revalidate=2592000",
+    );
+  });
+
+  test("counts until-midnight from the start of the request, before its data was read", async () => {
+    const clock = { now: new Date("2026-03-28T22:59:58Z") };
+    const guardCdnCache = createCdnCacheGuard({
+      sessionCookieName: () => Promise.resolve("app.session_token"),
+      timeZone: "Europe/Paris",
+      now: () => clock.now,
+    });
+
+    const response = await guardCdnCache(pageRequest(), () => {
+      clock.now = midnightInParis;
+      return Promise.resolve(rendered(cachedPage("until-midnight")()));
+    });
+
+    expect(response.headers.get("Netlify-CDN-Cache-Control")).toContain(
+      "s-maxage=2,",
     );
   });
 

@@ -3,8 +3,8 @@ import { auth } from "@/domain/auth/instance.server";
 import {
   type CacheLifetime,
   type CacheOptIn,
-  optInHeader,
-  readOptIn,
+  optInHeaderName,
+  parseOptIn,
 } from "@/lib/cdn-cache";
 import { secondsUntilMidnight } from "@/lib/seconds-until-midnight";
 import { siteConfig } from "@/lib/site-config";
@@ -16,20 +16,25 @@ export function createCdnCacheGuard(dependencies: {
   timeZone: string;
   now: () => Date;
 }) {
-  const maxAge = (lifetime: CacheLifetime) =>
+  const maxAge = (lifetime: CacheLifetime, startedAt: Date) =>
     lifetime === "until-midnight"
-      ? secondsUntilMidnight(dependencies.now(), dependencies.timeZone)
+      ? secondsUntilMidnight(startedAt, dependencies.timeZone)
       : thirtyDays;
 
-  return async (request: Request, response: Response): Promise<Response> => {
-    const optIn = readOptIn(response.headers);
+  return async (
+    request: Request,
+    respond: () => Promise<Response>,
+  ): Promise<Response> => {
+    const startedAt = dependencies.now();
+    const response = await respond();
+    const optIn = parseOptIn(response.headers);
     if (optIn === null) {
       return response;
     }
     const sessionCookie = await dependencies.sessionCookieName();
     const guarded = new Response(response.body, response);
     const { headers } = guarded;
-    headers.delete(optInHeader);
+    headers.delete(optInHeaderName);
 
     if (!isCacheable(request, response, optIn, sessionCookie)) {
       headers.set("Cache-Control", "no-store");
@@ -38,7 +43,7 @@ export function createCdnCacheGuard(dependencies: {
     headers.set("Cache-Control", "public, max-age=0, must-revalidate");
     headers.set(
       "Netlify-CDN-Cache-Control",
-      `public, durable, s-maxage=${maxAge(optIn.lifetime)}, stale-while-revalidate=${thirtyDays}`,
+      `public, durable, s-maxage=${maxAge(optIn.lifetime, startedAt)}, stale-while-revalidate=${thirtyDays}`,
     );
     headers.set("Netlify-Vary", netlifyVary(optIn, sessionCookie));
     headers.set("Netlify-Cache-Tag", appCacheTag);

@@ -31,7 +31,8 @@ export const listPublishedPostsFn = createServerFn()
 
 `guardCdnCache` (`src/middleware/cdn-cache.server.ts`) turns the opt-in into
 headers. It caches only a 200 that sets no cookie, to a `GET` without a session
-cookie; any other response that opted in is `no-store`. So a signed-in user
+cookie and, for a server function, with the `x-tsr-serverFn` header the client
+sends; any other response that opted in is `no-store`. So a signed-in user
 always reaches the function, and sees their own writes at once. Never write
 `Netlify-CDN-Cache-Control` by hand: it would skip the guard.
 

@@ -8,10 +8,9 @@ import { paraglideMiddleware } from "@/paraglide/server";
 startMocks();
 
 export default createServerEntry({
-  async fetch(request) {
-    const response = await paraglideMiddleware(request, () =>
-      handler.fetch(request),
+  fetch(request) {
+    return guardCdnCache(request, () =>
+      paraglideMiddleware(request, () => handler.fetch(request)),
     );
-    return guardCdnCache(request, response);
   },
 });

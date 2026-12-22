@@ -9,7 +9,10 @@ const sentry = createServer((request, response) => {
   const chunks: Array<Buffer> = [];
   request.on("data", (chunk: Buffer) => chunks.push(chunk));
   request.on("end", () => {
-    received.push(Buffer.concat(chunks).toString());
+    const envelope = Buffer.concat(chunks).toString();
+    if (envelope.includes('"type":"event"')) {
+      received.push(envelope);
+    }
     response.end("{}");
   });
 });

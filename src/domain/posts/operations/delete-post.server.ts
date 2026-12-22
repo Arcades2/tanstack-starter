@@ -1,18 +1,17 @@
 import { and, eq } from "drizzle-orm";
+import type { PostTarget } from "@/domain/posts/schemas";
 import { orNotFound } from "@/lib/or-not-found";
 import type { Tx } from "@/platform/db/database.server";
 import { post } from "@/platform/db/schema/posts";
-import type { EditPost } from "./schemas";
 
-export async function editPost(
+export async function deletePost(
   tx: Tx,
   authorId: string,
-  { postId, ...content }: EditPost,
+  { postId }: PostTarget,
 ) {
-  const [edited] = await tx
-    .update(post)
-    .set(content)
+  const [deleted] = await tx
+    .delete(post)
     .where(and(eq(post.id, postId), eq(post.authorId, authorId)))
-    .returning();
-  return orNotFound(edited);
+    .returning({ id: post.id });
+  return orNotFound(deleted);
 }

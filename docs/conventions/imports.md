@@ -35,6 +35,9 @@ every pattern its files need.
 ## Relative imports reach siblings only
 
 Import a file of the same folder as `./name`; anything else goes through `@/`.
+One exception: `server-fns.ts` imports its own Feature's operations as
+`./operations/<operation>.server`, so that `@/domain/*/operations/` can be
+refused there (`docs/conventions/domain.md`).
 
 Why: the layer rules match `@/` paths, so `../` would walk past them.
 

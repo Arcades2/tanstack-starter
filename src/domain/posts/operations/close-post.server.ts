@@ -1,13 +1,13 @@
 import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import * as v from "valibot";
+import { writeComment } from "@/domain/comments/operations/write-comment.server";
 import { addCommentSchema } from "@/domain/comments/schemas";
-import { writeComment } from "@/domain/comments/write-comment.server";
+import type { ClosePost } from "@/domain/posts/schemas";
 import { orNotFound } from "@/lib/or-not-found";
 import type { Tx } from "@/platform/db/database.server";
 import { post } from "@/platform/db/schema/posts";
 import type { AfterCommit } from "@/platform/db/transaction.server";
 import { log } from "@/platform/logger.server";
-import type { ClosePost } from "./schemas";
 
 export async function closePost(
   tx: Tx,

@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { describe, expect } from "vitest";
-import { deletePost } from "@/domain/posts/delete-post.server";
+import { deletePost } from "@/domain/posts/operations/delete-post.server";
 import { getReadablePost } from "@/domain/posts/reader.server";
 import { postTargetSchema } from "@/domain/posts/schemas";
 import { test } from "@/test/database";

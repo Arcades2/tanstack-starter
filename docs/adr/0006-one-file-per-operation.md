@@ -8,7 +8,8 @@ ADR 0002 grouped a Feature's writes in `service.server.ts`, refused services cal
 src/domain/<feature>/
   schemas.ts  server-fns.ts  queries.ts  mutations.ts
   reader.server.ts
-  <operation>.server.ts
+  operations/
+    <operation>.server.ts
 ```
 
 ## Rules
@@ -26,6 +27,7 @@ The signatures of ADR 0004 do not change.
 ## Considered Options
 
 - **Keeping services and use cases.** Rejected: whether a write is a service or a use case depends on how many Features it touches, not on what it does, so it moves folder when that changes; and a use case could not call another, so `addComment` and `closePost` each had to know that `markPostCommented` comes before `writeComment`.
+- **Operations at the root of the Feature.** Rejected: they drown the five fixed files, more so as the Feature grows.
 - **Grouped services that may call each other.** Rejected: they import each other in a cycle, as ADR 0002 said.
 
 ## Consequences
@@ -33,5 +35,5 @@ The signatures of ADR 0004 do not change.
 - No folder lists the writes that span Features any more.
 - A Feature with 20 writes has 20 files.
 - `noImportCycles` catches a real cycle between operations.
-- In `biome.jsonc`, one override covers `src/domain/*/*.server.ts` except the readers and `auth/instance.server.ts`: an operation imports no `server-fns`, `queries`, `mutations`, nor the global `db`. `server-fns.ts` imports only its own Feature's operations, and any reader.
+- In `biome.jsonc`, one override covers `src/domain/*/operations/`: an operation imports no `server-fns`, `queries`, `mutations`, nor the global `db`. `server-fns.ts` imports only its own Feature's operations, as `./operations/<operation>.server`, and any reader.
 - Not tooled: one export named after the file (Style), and writing only its own Feature's tables (Invariant).

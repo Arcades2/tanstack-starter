@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { describe, expect } from "vitest";
-import { draftPost } from "@/domain/posts/draft-post.server";
+import { draftPost } from "@/domain/posts/operations/draft-post.server";
 import {
   getAuthoredPost,
   listPublishedPosts,

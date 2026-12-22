@@ -1,5 +1,5 @@
 import { describe, expect } from "vitest";
-import { markPostCommented } from "@/domain/posts/mark-post-commented.server";
+import { markPostCommented } from "@/domain/posts/operations/mark-post-commented.server";
 import { getAuthoredPost } from "@/domain/posts/reader.server";
 import { test } from "@/test/database";
 import { createPost } from "@/test/post-factory";

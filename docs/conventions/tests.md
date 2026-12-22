@@ -94,8 +94,8 @@ Why: a folder of `src/` shows only the app's code, and a test is found from the
 path of what it tests.
 
 ```
-src/domain/posts/publish-post.server.ts
-src/test/domain/posts/publish-post.server.test.ts
+src/domain/posts/operations/publish-post.server.ts
+src/test/domain/posts/operations/publish-post.server.test.ts
 src/test/post-factory.ts
 ```
 

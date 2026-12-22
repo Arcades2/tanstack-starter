@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { describe, expect } from "vitest";
-import { deleteOwnComment } from "@/domain/comments/delete-own-comment.server";
+import { deleteOwnComment } from "@/domain/comments/operations/delete-own-comment.server";
 import { listComments } from "@/domain/comments/reader.server";
 import { commentTargetSchema } from "@/domain/comments/schemas";
 import { createComment } from "@/test/comment-factory";

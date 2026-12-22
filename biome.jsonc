@@ -404,7 +404,7 @@
                     "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
                   },
                   {
-                    "group": ["@/domain/**", "./*"],
+                    "group": ["@/domain/**", "./*", "./operations/**"],
                     "message": "A reader imports no domain/ file."
                   },
                   {
@@ -422,11 +422,7 @@
     // An operation imports readers, other operations and schemas from domain/,
     // and receives its tx.
     {
-      "includes": [
-        "src/domain/*/*.server.ts",
-        "!src/domain/*/reader.server.ts",
-        "!src/domain/auth/instance.server.ts"
-      ],
+      "includes": ["src/domain/*/operations/**"],
       "linter": {
         "rules": {
           "style": {
@@ -453,10 +449,7 @@
                     "group": [
                       "@/domain/*/server-fns",
                       "@/domain/*/queries",
-                      "@/domain/*/mutations",
-                      "./server-fns",
-                      "./queries",
-                      "./mutations"
+                      "@/domain/*/mutations"
                     ],
                     "message": "An operation imports only readers, operations and schemas from domain/."
                   },
@@ -499,10 +492,11 @@
                   },
                   {
                     "group": [
+                      "@/domain/*/operations/**",
                       "@/domain/*/*.server",
                       "!@/domain/*/reader.server"
                     ],
-                    "message": "server-fns.ts imports only its own feature's operations, as ./<operation>.server, and any reader."
+                    "message": "server-fns.ts imports only its own feature's operations, as ./operations/<operation>.server, and any reader."
                   }
                 ]
               }

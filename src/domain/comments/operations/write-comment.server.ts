@@ -1,9 +1,9 @@
-import { markPostCommented } from "@/domain/posts/mark-post-commented.server";
+import type { AddComment } from "@/domain/comments/schemas";
+import { markPostCommented } from "@/domain/posts/operations/mark-post-commented.server";
 import { getReadablePost } from "@/domain/posts/reader.server";
 import { AppError } from "@/lib/app-error";
 import type { Tx } from "@/platform/db/database.server";
 import { comment } from "@/platform/db/schema/comments";
-import type { AddComment } from "./schemas";
 
 export async function writeComment(
   tx: Tx,

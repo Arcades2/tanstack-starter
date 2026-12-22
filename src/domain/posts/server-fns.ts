@@ -8,11 +8,11 @@ import {
 } from "@/middleware/auth";
 import { transactionMiddleware } from "@/middleware/transaction";
 import { db } from "@/platform/db/client.server";
-import { closePost } from "./close-post.server";
-import { deletePost } from "./delete-post.server";
-import { draftPost } from "./draft-post.server";
-import { editPost } from "./edit-post.server";
-import { publishPost } from "./publish-post.server";
+import { closePost } from "./operations/close-post.server";
+import { deletePost } from "./operations/delete-post.server";
+import { draftPost } from "./operations/draft-post.server";
+import { editPost } from "./operations/edit-post.server";
+import { publishPost } from "./operations/publish-post.server";
 import {
   getAuthoredPost,
   getReadablePost,

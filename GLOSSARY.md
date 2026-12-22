@@ -33,7 +33,7 @@ _Avoid_: module (used for any unit of code), domain (`domain/` names the layer t
 
 **Reader**: a server-only file of read-only database queries for one feature (`domain/<feature>/reader.server.ts`). Its reads are not operations.
 
-**Operation**: one thing the domain does beyond reading (publish a post, refuse spam), in a server-only file of its own, named after it (`domain/<feature>/<operation>.server.ts`). It may call readers and other operations, of any feature.
+**Operation**: one thing the domain does beyond reading (publish a post, refuse spam), in a server-only file of its own, named after it (`domain/<feature>/operations/<operation>.server.ts`). It may call readers and other operations, of any feature.
 _Avoid_: service, use case, action, command, workflow, repository
 
 **Factory**: a test helper that inserts one record of a feature with valid default values, lets the test override any of them, and returns it. Tests build their data with factories, never with the development seed.

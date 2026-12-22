@@ -1,17 +1,13 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import type { CommentTarget } from "@/domain/comments/schemas";
 import { orNotFound } from "@/lib/or-not-found";
 import type { Tx } from "@/platform/db/database.server";
 import { comment } from "@/platform/db/schema/comments";
-import type { CommentTarget } from "./schemas";
 
-export async function deleteOwnComment(
-  tx: Tx,
-  authorId: string,
-  { commentId }: CommentTarget,
-) {
+export async function deleteAnyComment(tx: Tx, { commentId }: CommentTarget) {
   const [deleted] = await tx
     .delete(comment)
-    .where(and(eq(comment.id, commentId), eq(comment.authorId, authorId)))
+    .where(eq(comment.id, commentId))
     .returning({ id: comment.id });
   return orNotFound(deleted);
 }

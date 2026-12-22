@@ -1,3 +1,5 @@
+import { getComment } from "@/domain/comments/reader.server";
+import type { AddComment } from "@/domain/comments/schemas";
 import { getPostForEmail } from "@/domain/posts/reader.server";
 import { renderCommentAdded } from "@/emails/comment-added";
 import { getLocale } from "@/paraglide/runtime";
@@ -6,8 +8,6 @@ import type { AfterCommit } from "@/platform/db/transaction.server";
 import { log } from "@/platform/logger.server";
 import { sendEmail } from "@/platform/mailer.server";
 import { siteUrl } from "@/platform/site-url.server";
-import { getComment } from "./reader.server";
-import type { AddComment } from "./schemas";
 import { writeComment } from "./write-comment.server";
 
 export async function addComment(

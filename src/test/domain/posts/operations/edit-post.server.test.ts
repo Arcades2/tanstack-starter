@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { describe, expect } from "vitest";
-import { editPost } from "@/domain/posts/edit-post.server";
+import { editPost } from "@/domain/posts/operations/edit-post.server";
 import { getAuthoredPost } from "@/domain/posts/reader.server";
 import { editPostSchema } from "@/domain/posts/schemas";
 import { test } from "@/test/database";

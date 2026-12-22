@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
-import { addComment } from "@/domain/comments/add-comment.server";
+import { addComment } from "@/domain/comments/operations/add-comment.server";
 import { addCommentSchema } from "@/domain/comments/schemas";
-import { closePost } from "@/domain/posts/close-post.server";
-import { draftPost } from "@/domain/posts/draft-post.server";
-import { publishPost } from "@/domain/posts/publish-post.server";
+import { closePost } from "@/domain/posts/operations/close-post.server";
+import { draftPost } from "@/domain/posts/operations/draft-post.server";
+import { publishPost } from "@/domain/posts/operations/publish-post.server";
 import { listPublishedPosts } from "@/domain/posts/reader.server";
 import {
   closePostSchema,

@@ -1,6 +1,6 @@
+import type { PostContent } from "@/domain/posts/schemas";
 import type { Tx } from "@/platform/db/database.server";
 import { post } from "@/platform/db/schema/posts";
-import type { PostContent } from "./schemas";
 
 export async function draftPost(
   tx: Tx,

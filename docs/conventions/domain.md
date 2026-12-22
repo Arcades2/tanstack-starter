@@ -3,11 +3,11 @@
 ## Each file of `domain/` has a fixed reach
 
 - A reader (`reader.server.ts`) imports no `domain/` file.
-- An operation (`<operation>.server.ts`) imports readers, other operations and
+- An operation (`operations/<operation>.server.ts`) imports readers, other operations and
   schemas, of any Feature; never `server-fns.ts`, `queries.ts` or
   `mutations.ts`.
 - `server-fns.ts` imports its own Feature's operations (as
-  `./<operation>.server`), any reader and `middleware/`, never another
+  `./operations/<operation>.server`), any reader and `middleware/`, never another
   Feature's operation.
 - `schemas.ts` is imported by any file of its feature but the reader, and
   by operations of other Features; `queries.ts` and `mutations.ts` import
@@ -23,13 +23,12 @@ Why: files of one write can call each other without a cycle (`closePost` →
 operation of its own Feature that composes it.
 
 ```ts
-// src/domain/comments/write-comment.server.ts
-import { markPostCommented } from "@/domain/posts/mark-post-commented.server";
+// src/domain/comments/operations/write-comment.server.ts
+import { markPostCommented } from "@/domain/posts/operations/mark-post-commented.server";
 import { getReadablePost } from "@/domain/posts/reader.server";
 ```
 
-Check: the `src/domain/*` overrides in `biome.jsonc`, which also forbid the
-sibling (`./`) forms.
+Check: the `src/domain/*` overrides in `biome.jsonc`.
 
 ## Readers and operations receive their executor
 
@@ -58,7 +57,7 @@ are capped at 10 s). A failed effect is logged (`db.after_commit_failed`) and
 does not undo the mutation.
 
 ```ts
-// src/domain/comments/add-comment.server.ts
+// src/domain/comments/operations/add-comment.server.ts
 const { id: commentId } = await writeComment(tx, commenterId, input);
 …
 afterCommit(async () => {
@@ -67,12 +66,12 @@ afterCommit(async () => {
 });
 ```
 
-## A Feature is five files, and one per operation
+## A Feature is five files, and a folder of operations
 
 `domain/<feature>/` holds:
 
 - `reader.server.ts`: the reads;
-- `<operation>.server.ts`: one operation, one thing the domain does beyond
+- `operations/<operation>.server.ts`: one operation, one thing the domain does beyond
   reading (publish a post, refuse spam);
 - `schemas.ts`: the Valibot schemas of what the server functions take, and
   the constants they share with the forms;
@@ -88,13 +87,13 @@ Why: each file has one reach (above) and one reason to change, so where a
 line goes follows from what it does.
 
 ```
-src/domain/posts/close-post.server.ts
-src/domain/posts/delete-post.server.ts
-src/domain/posts/draft-post.server.ts
-src/domain/posts/edit-post.server.ts
-src/domain/posts/mark-post-commented.server.ts
 src/domain/posts/mutations.ts
-src/domain/posts/publish-post.server.ts
+src/domain/posts/operations/close-post.server.ts
+src/domain/posts/operations/delete-post.server.ts
+src/domain/posts/operations/draft-post.server.ts
+src/domain/posts/operations/edit-post.server.ts
+src/domain/posts/operations/mark-post-commented.server.ts
+src/domain/posts/operations/publish-post.server.ts
 src/domain/posts/queries.ts
 src/domain/posts/reader.server.ts
 src/domain/posts/schemas.ts
@@ -127,7 +126,7 @@ export async function getReadablePost(
 
 ## An operation is one file, exporting one function named after it
 
-`publish-post.server.ts` exports `publishPost` and nothing else.
+`operations/publish-post.server.ts` exports `publishPost` and nothing else.
 
 A piece two operations of a Feature share is extracted at its second use, not
 before. A single plain expression is repeated inline (the `author_id`
@@ -138,7 +137,7 @@ Why: the folder lists what the Feature does, and an operation is found from its
 name.
 
 ```ts
-// src/domain/posts/publish-post.server.ts
+// src/domain/posts/operations/publish-post.server.ts
 export async function publishPost(…) { … }
 ```
 
@@ -174,7 +173,7 @@ function postTargetEntries() {
   return { postId: v.pipe(v.string(), v.uuid()) };
 }
 
-// src/domain/posts/publish-post.server.ts
+// src/domain/posts/operations/publish-post.server.ts
 export async function publishPost(
   tx: Tx,
   authorId: string,
@@ -215,7 +214,7 @@ Why: every write on a table is in one folder, so its rules (`markPostCommented`
 keeps `updatedAt`) hold whoever calls.
 
 ```ts
-// src/domain/comments/write-comment.server.ts
+// src/domain/comments/operations/write-comment.server.ts
 await markPostCommented(tx, postId);
 ```
 
@@ -231,7 +230,7 @@ check and the insert. `addComment` and `closePost` just call `writeComment`.
 Why: a caller cannot forget a step it does not have to know.
 
 ```ts
-// src/domain/posts/close-post.server.ts
+// src/domain/posts/operations/close-post.server.ts
 const comment = await writeComment(
   tx,
   closerId,
@@ -257,7 +256,7 @@ transaction by habit, and the integration tests reach its rule with
 `mockServer.use(...)`.
 
 ```ts
-// src/domain/comments/refuse-spam.server.ts
+// src/domain/comments/operations/refuse-spam.server.ts
 export async function refuseSpam({ postId, body }: AddComment) {
   const spam = await isSpam(body).catch(() => {
     log.warn("comments.spam_check_failed", { postId });

@@ -4,11 +4,11 @@ import { authMiddleware, requirePermission } from "@/middleware/auth";
 import { transactionMiddleware } from "@/middleware/transaction";
 import { db } from "@/platform/db/client.server";
 import { runInTransaction } from "@/platform/db/transaction.server";
-import { addComment } from "./add-comment.server";
-import { deleteAnyComment } from "./delete-any-comment.server";
-import { deleteOwnComment } from "./delete-own-comment.server";
+import { addComment } from "./operations/add-comment.server";
+import { deleteAnyComment } from "./operations/delete-any-comment.server";
+import { deleteOwnComment } from "./operations/delete-own-comment.server";
+import { refuseSpam } from "./operations/refuse-spam.server";
 import { listComments } from "./reader.server";
-import { refuseSpam } from "./refuse-spam.server";
 import {
   addCommentSchema,
   commentTargetSchema,

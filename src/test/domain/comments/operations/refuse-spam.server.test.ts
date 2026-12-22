@@ -1,7 +1,7 @@
 import { HttpResponse, http } from "msw";
 import * as v from "valibot";
 import { describe, expect } from "vitest";
-import { refuseSpam } from "@/domain/comments/refuse-spam.server";
+import { refuseSpam } from "@/domain/comments/operations/refuse-spam.server";
 import { addCommentSchema } from "@/domain/comments/schemas";
 import { spamCheckUrl } from "@/platform/spam-check.server";
 import { test } from "@/test/database";

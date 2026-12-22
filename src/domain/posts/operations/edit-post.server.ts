@@ -1,18 +1,18 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import type { EditPost } from "@/domain/posts/schemas";
 import { orNotFound } from "@/lib/or-not-found";
 import type { Tx } from "@/platform/db/database.server";
 import { post } from "@/platform/db/schema/posts";
-import type { PostTarget } from "./schemas";
 
-export async function publishPost(
+export async function editPost(
   tx: Tx,
   authorId: string,
-  { postId }: PostTarget,
+  { postId, ...content }: EditPost,
 ) {
-  const [published] = await tx
+  const [edited] = await tx
     .update(post)
-    .set({ publishedAt: sql`coalesce(${post.publishedAt}, now())` })
+    .set(content)
     .where(and(eq(post.id, postId), eq(post.authorId, authorId)))
     .returning();
-  return orNotFound(published);
+  return orNotFound(edited);
 }

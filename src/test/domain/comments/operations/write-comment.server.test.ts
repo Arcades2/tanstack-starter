@@ -1,8 +1,8 @@
 import * as v from "valibot";
 import { describe, expect } from "vitest";
+import { writeComment } from "@/domain/comments/operations/write-comment.server";
 import { listComments } from "@/domain/comments/reader.server";
 import { addCommentSchema } from "@/domain/comments/schemas";
-import { writeComment } from "@/domain/comments/write-comment.server";
 import { getAuthoredPost } from "@/domain/posts/reader.server";
 import { test } from "@/test/database";
 import { createPost } from "@/test/post-factory";

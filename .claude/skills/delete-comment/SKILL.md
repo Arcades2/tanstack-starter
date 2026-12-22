@@ -1,7 +1,7 @@
 ---
 
 name: delete-comment
-description: Sweep the code's comments: classify each, delete it, move its decision to docs/conventions/, file an issue for each excuse, then lower the ratchet.
+description: "Sweep the code's comments: classify each, delete it, move its decision to docs/conventions/, file an issue for each excuse, then lower the ratchet."
 disable-model-invocation: true
 ---
 

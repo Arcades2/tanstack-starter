@@ -8,7 +8,7 @@ RUN = $(COMPOSE) run --rm --no-deps -e CI app
 # The same, with the db service started and healthy first.
 RUN_DB = $(COMPOSE) run --rm -e CI app
 
-.PHONY: install dev down shell build lint format typecheck test test-unit test-e2e db-generate db-migrate db-seed reset rulesets
+.PHONY: install dev down shell build lint format typecheck test test-unit test-e2e db-generate db-migrate db-seed reset rulesets derive
 
 install:
 	$(RUN) pnpm install --frozen-lockfile
@@ -66,3 +66,7 @@ reset:
 
 rulesets:
 	./scripts/rulesets.sh
+
+# Turns the template into an app: run it from the skill setup-derived-app.
+derive:
+	$(RUN) node scripts/starter/derive.ts "$(NAME)" "$(SITE)"

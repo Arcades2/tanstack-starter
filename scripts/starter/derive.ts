@@ -7,22 +7,22 @@ import {
   writeFileSync,
 } from "node:fs";
 
-const [, , name = "", netlifySite = ""] = process.argv;
+const [, , appName = "", netlifySite = ""] = process.argv;
 
 if (!(existsSync("docs/starter") && existsSync("src/domain/posts"))) {
   fail(
     "The Example is already gone: this repo is an app, nothing was changed.",
   );
 }
-if (!(slugPattern().test(name) && slugPattern().test(netlifySite))) {
+if (!(slugPattern().test(appName) && slugPattern().test(netlifySite))) {
   fail(
-    "Usage: node scripts/starter/derive.ts <app-name> <netlify-site-name>, both in kebab-case.",
+    "Usage: make derive NAME=<app-name> SITE=<netlify-site>, both in kebab-case.",
   );
 }
 
 const edits = new Map<string, string>();
 
-const removed = [
+const pathsToRemove = [
   ...globSync(["src/**/*.*", "e2e/**/*.*"]).filter((path) =>
     examplePathPattern().test(path),
   ),
@@ -42,7 +42,7 @@ detachExampleFromCore();
 detachExampleFromDocs();
 nameTheApp();
 
-for (const path of removed) {
+for (const path of pathsToRemove) {
   rmSync(path, { recursive: true });
 }
 for (const [path, text] of edits) {
@@ -50,7 +50,7 @@ for (const [path, text] of edits) {
 }
 removeEmptyFolders();
 execFileSync("pnpm", ["format"], { stdio: "inherit" });
-process.stdout.write(`${name} is derived. Next: verify.sh.\n`);
+process.stdout.write(`${appName} is derived. Next: verify.sh.\n`);
 
 function detachExampleFromCore() {
   edit("src/components/app-nav.tsx", [
@@ -86,6 +86,10 @@ function detachExampleFromCore() {
     [", the spam check on src/test/mock-server.ts", ""],
     ['  "src/platform/spam-check.server.test.ts",\n', ""],
   ]);
+  edit("Makefile", [
+    [" rulesets derive\n", " rulesets\n"],
+    [/\n# Turns the template into an app:[\s\S]*$/, ""],
+  ]);
   edit("biome.jsonc", [
     [
       / {4}\/\/ The Core never imports the Example[\s\S]*?core-imports-no-example\.grit"\]\n {4}\},\n/,
@@ -106,6 +110,12 @@ function detachExampleFromDocs() {
     ],
     [/Before changing the database schema, or releasing:[\s\S]*?\n\n/, ""],
   ]);
+  edit("docs/conventions/platform.md", [
+    [
+      /,\nmade-up users from `drizzle-seed`, and the Example's content: [\s\S]*?three comments,\s+the same/,
+      "\nand made-up users from `drizzle-seed`, the same",
+    ],
+  ]);
   edit("docs/conventions/imports.md", [
     [/## The Core never imports the Example\n[\s\S]*?(?=\n## )\n/, ""],
   ]);
@@ -116,7 +126,10 @@ function detachExampleFromDocs() {
     ],
   ]);
   edit("GLOSSARY.md", [
-    [/^# .*\n\n.*\n/, `# ${name}\n\nThe words this app's code and docs use.\n`],
+    [
+      /^# .*\n\n.*\n/,
+      `# ${appName}\n\nThe words this app's code and docs use.\n`,
+    ],
     [/\n## Blog\n[\s\S]*?(?=\n## |$)/, ""],
   ]);
   for (const path of globSync("docs/decisions/*.md")) {
@@ -133,11 +146,11 @@ function nameTheApp() {
     version: string;
   };
   edit("package.json", [
-    [/"name": ".*"/, `"name": "${name}"`],
+    [/"name": ".*"/, `"name": "${appName}"`],
     [/"version": ".*"/, '"version": "0.1.0"'],
   ]);
-  edit("AGENTS.md", [[/^# .*/, `# ${name}`]]);
-  edit("src/lib/site-config.ts", [[/name: ".*"/, `name: "${name}"`]]);
+  edit("AGENTS.md", [[/^# .*/, `# ${appName}`]]);
+  edit("src/lib/site-config.ts", [[/name: ".*"/, `name: "${appName}"`]]);
   edit(".github/rulesets/main.json", [
     [
       /"netlify\/.*\/deploy-preview"/,
@@ -148,7 +161,7 @@ function nameTheApp() {
 }
 
 function readme(starterVersion: string): string {
-  return `# ${name}
+  return `# ${appName}
 
 Needs Docker, make and git. Run \`make dev\`, then open http://localhost:3000.
 See \`AGENTS.md\` for the other commands and the conventions.
@@ -173,7 +186,7 @@ function edit(path: string, changes: Array<[string | RegExp, string]>) {
 
 function isAboutRemovedFile(entry: string): boolean {
   const path = /^- `([^`]+)`/.exec(entry)?.[1];
-  return path !== undefined && removed.includes(path);
+  return path !== undefined && pathsToRemove.includes(path);
 }
 
 function removeEmptyFolders() {

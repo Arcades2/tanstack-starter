@@ -1,8 +1,7 @@
 ---
 
 name: setup-derived-app
-description: Turn a repo just created from the tanstack-starter template into an app: delete the Example, name the app, verify it, protect its branches.
-disable-model-invocation: true
+description: "Turn a repo just created from the tanstack-starter template into an app: delete the Example, name the app, verify it, protect its branches."
 ---
 
 This repo was created from the **Starter**. It still holds the **Example** (the blog: posts and comments) and what only the Starter needs. These steps leave the **Core**, under the app's own name. Without an agent, follow them by hand: every command runs from the root of the repo, on `main`.
@@ -20,7 +19,7 @@ Done when both are known.
 
 ```sh
 make install
-docker compose run --rm --no-deps app node scripts/starter/derive.ts <app-name> <netlify-site>
+make derive NAME=<app-name> SITE=<netlify-site>
 ```
 
 It changes nothing unless every edit applies. It deletes or edits each place the Example or the Starter shows:
@@ -29,7 +28,7 @@ It changes nothing unless every edit applies. It deletes or edits each place the
 - its migration, the last one;
 - its traces in the Core: sidebar link, permissions, MSW handler and flag, i18n keys, the Biome rule that kept the Core apart from it;
 - its traces in the docs: `docs/decisions/` entries of deleted files, `AGENTS.md` lines, `## Blog` in the glossary. The snippets of `docs/conventions/` stay: they show the form to follow;
-- what only the Starter needs: `docs/starter/`, `scripts/starter/`, `starter.yml`, `starter.json`, `.github/release.yml`;
+- what only the Starter needs: `docs/starter/`, `scripts/starter/`, `make derive`, `starter.yml`, `starter.json`, `.github/release.yml`;
 - the names: `package.json` (version `0.1.0`), `README.md` (with the Starter's version), `AGENTS.md`, `GLOSSARY.md`, `src/lib/site-config.ts`, the Netlify check of `.github/rulesets/main.json`.
 
 Done when it prints `<app-name> is derived`.
@@ -50,11 +49,14 @@ It builds the app, runs every test, lints, typechecks, and looks for what is lef
 
 Done when it prints `Verified`.
 
-## 5. Delete this skill, commit and push
+## 5. Commit and push
 
-Delete `.claude/skills/setup-derived-app/`. Commit everything on `main` and push it, then create `dev` from it:
+Commit everything on `main` without this skill, whose files stay on disk until the last step. Push, then create `dev`:
 
 ```sh
+git add --all
+git rm -r --cached --quiet .claude/skills/setup-derived-app
+git commit -m "feat: derive the app from tanstack-starter"
 git push origin main
 git push origin main:dev
 ```
@@ -71,6 +73,8 @@ make rulesets
 
 Done when it prints one line per file of `.github/rulesets/`.
 
-## 7. Hand over
+## 7. Delete this skill and hand over
 
-Tell the user to run `/setup-matt-pocock-skills`, which creates the triage labels.
+Delete `.claude/skills/setup-derived-app/`, which the repo no longer tracks, then invite the user to run `/setup-matt-pocock-skills`: it creates the triage labels.
+
+Done when `git status` is clean and the user has the invitation.

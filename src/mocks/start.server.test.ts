@@ -10,11 +10,11 @@ const apis = {
     enabled: true,
     handlers: [http.get(pingUrl, () => HttpResponse.json({ mocked: true }))],
   },
-  spamCheck: {
+  geocoding: {
     enabled: false,
     handlers: [
-      http.post("https://spam.example.test/check", () =>
-        HttpResponse.json({ spam: false }),
+      http.post("https://geocoding.example.test/search", () =>
+        HttpResponse.json({ places: [] }),
       ),
     ],
   },

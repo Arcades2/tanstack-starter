@@ -52,7 +52,8 @@ jobs:
           done
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # A repo just created from the template must not release the Starter's version.
+    if: github.repository == 'Arcades2/tanstack-starter' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [starter]
     runs-on: ubuntu-24.04
     permissions:

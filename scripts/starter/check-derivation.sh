@@ -7,8 +7,7 @@ set -euo pipefail
 starter=$(cd "$(dirname "$0")/../.." && pwd)
 # The copy reuses the Starter's image and services instead of building its own.
 export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-$(basename "$starter")}
-derive=(docker compose run --rm --no-deps app
-  node scripts/starter/derive.ts derived-app derived-site)
+derive=(make derive NAME=derived-app SITE=derived-site)
 
 copy=$(mktemp -d)
 trap 'rm -rf "$copy" || true' EXIT
@@ -28,11 +27,13 @@ chmod -R a+rwX "$copy"
 cd "$copy"
 git init --quiet
 make install
-cp scripts/starter/derive.ts "$copy/.git/derive.ts"
+cp scripts/starter/derive.ts Makefile .git/
 "${derive[@]}"
 
 mkdir -p scripts/starter
 cp .git/derive.ts scripts/starter/
+cp Makefile .git/Makefile.derived
+cp .git/Makefile .
 before=$(git add --all && git write-tree)
 if "${derive[@]}"; then
   echo "derive.ts ran on an app that is already derived." >&2
@@ -43,5 +44,6 @@ if [ "$(git add --all && git write-tree)" != "$before" ]; then
   exit 1
 fi
 rm -r scripts/starter
+cp .git/Makefile.derived Makefile
 
 .claude/skills/setup-derived-app/verify.sh

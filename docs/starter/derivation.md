@@ -3,7 +3,7 @@
 The skill `setup-derived-app` turns a repo created from the template into an
 app. Two scripts do its work, so an agent, a human and CI all run the same:
 
-- `scripts/starter/derive.ts <app-name> <netlify-site>` deletes the Example
+- `scripts/starter/derive.ts` (`make derive NAME=… SITE=…`) deletes the Example
   and what only the Starter needs, and names the app. It stops before writing
   anything if one of its edits no longer matches.
 - `.claude/skills/setup-derived-app/verify.sh` builds the app, runs its CI's

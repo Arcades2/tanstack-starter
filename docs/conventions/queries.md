@@ -198,7 +198,8 @@ signOut: () =>
 ## A read is a server function and a `<feature>Queries` entry
 
 A read server function, in `server-fns.ts`, lists its middlewares (none for
-a public read, `optionalAuthMiddleware` when the answer depends on who asks,
+a public read, `cachedRead` when the CDN may keep it (`docs/conventions/cache.md`),
+`optionalAuthMiddleware` when the answer depends on who asks,
 `authMiddleware` and `requirePermission` otherwise), validates its input with
 a schema of `schemas.ts`, passes `db` to one reader and turns `null` into
 `notFound()`.

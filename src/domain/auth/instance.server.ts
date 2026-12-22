@@ -13,7 +13,9 @@ import { renderAuthVerifyEmail } from "@/emails/auth-verify-email";
 import { redactEmails } from "@/lib/redact-emails";
 import { getLocale } from "@/paraglide/runtime";
 import { runInBackground } from "@/platform/background.server";
+import { type PurgeCdnCache, purgeCdnCache } from "@/platform/cdn-cache.server";
 import { db } from "@/platform/db/client.server";
+import type { Db, Tx } from "@/platform/db/database.server";
 import * as schema from "@/platform/db/schema/auth";
 import { env } from "@/platform/env.server";
 import { log } from "@/platform/logger.server";
@@ -33,96 +35,114 @@ const googleProvider =
 
 export const authMethods = { google: googleProvider !== undefined };
 
-export const auth = betterAuth({
-  database: drizzleAdapter(db, { provider: "pg", schema }),
-  secret: env.BETTER_AUTH_SECRET,
-  baseURL: env.SITE_URL ?? {
-    allowedHosts: ["localhost:*"],
-    protocol: "http",
-    fallback: localSiteUrl,
-  },
-  emailAndPassword: {
-    enabled: true,
-    disableSignUp: !env.AUTH_SIGN_UP,
-    requireEmailVerification: true,
-    minPasswordLength: passwordMinLength,
-    revokeSessionsOnPasswordReset: true,
-    sendResetPassword: async ({ user, url }) => {
-      const locale = getLocale();
-      const email = await renderAuthResetPassword({ url, locale });
-      await sendEmail({ ...email, to: user.email, userId: user.id });
+export function createAuth(dependencies: {
+  db: Db | Tx;
+  purgeCdnCache: PurgeCdnCache;
+}) {
+  const purgeAfterWrite = () => {
+    dependencies.purgeCdnCache();
+    return Promise.resolve();
+  };
+
+  return betterAuth({
+    database: drizzleAdapter(dependencies.db, { provider: "pg", schema }),
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: env.SITE_URL ?? {
+      allowedHosts: ["localhost:*"],
+      protocol: "http",
+      fallback: localSiteUrl,
     },
-  },
-  socialProviders: googleProvider ? { google: googleProvider } : {},
-  emailVerification: {
-    sendOnSignUp: true,
-    sendOnSignIn: true,
-    autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url }) => {
-      const locale = getLocale();
-      const email = await renderAuthVerifyEmail({ url, locale });
-      await sendEmail({ ...email, to: user.email, userId: user.id });
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: !env.AUTH_SIGN_UP,
+      requireEmailVerification: true,
+      minPasswordLength: passwordMinLength,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) => {
+        const locale = getLocale();
+        const email = await renderAuthResetPassword({ url, locale });
+        await sendEmail({ ...email, to: user.email, userId: user.id });
+      },
     },
-  },
-  session: {
-    // The session is read from a signed cookie for 5 minutes before the
-    // database is asked again: a revoked session lives that long at most.
-    cookieCache: { enabled: true, maxAge: 5 * 60 },
-  },
-  rateLimit: { enabled: true, storage: "database" },
-  logger: {
-    level: "debug",
-    log: (level, message, ...args) => {
-      const fields = { message: redactEmails(message) };
-      if (level === "error") {
-        log.error(
-          "auth.library_error_reported",
-          args.find((arg) => arg instanceof Error),
-          fields,
-        );
-        return;
-      }
-      log[level]("auth.library_reported", fields);
+    socialProviders: googleProvider ? { google: googleProvider } : {},
+    emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: async ({ user, url }) => {
+        const locale = getLocale();
+        const email = await renderAuthVerifyEmail({ url, locale });
+        await sendEmail({ ...email, to: user.email, userId: user.id });
+      },
     },
-  },
-  hooks: {
-    before: createAuthMiddleware(async (ctx) => {
-      const forbidden = pathsForbiddenWhileImpersonating.has(ctx.path);
-      if (!forbidden && ctx.path !== "/sign-out") {
-        return;
-      }
-      const current = await getSessionFromCtx(ctx);
-      if (forbidden && current?.session.impersonatedBy) {
-        throw new APIError("FORBIDDEN", {
-          code: "FORBIDDEN_WHILE_IMPERSONATING",
-          message: "Not allowed while impersonating a user.",
-        });
-      }
-    }),
-    after: createAuthMiddleware((ctx) => {
-      const { returned, session, newSession } = ctx.context;
-      if (isAPIError(returned)) {
+    session: {
+      // The session is read from a signed cookie for 5 minutes before the
+      // database is asked again: a revoked session lives that long at most.
+      cookieCache: { enabled: true, maxAge: 5 * 60 },
+    },
+    rateLimit: { enabled: true, storage: "database" },
+    logger: {
+      level: "debug",
+      log: (level, message, ...args) => {
+        const fields = { message: redactEmails(message) };
+        if (level === "error") {
+          log.error(
+            "auth.library_error_reported",
+            args.find((arg) => arg instanceof Error),
+            fields,
+          );
+          return;
+        }
+        log[level]("auth.library_reported", fields);
+      },
+    },
+    databaseHooks: {
+      user: {
+        update: { after: purgeAfterWrite },
+        delete: { after: purgeAfterWrite },
+      },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        const forbidden = pathsForbiddenWhileImpersonating.has(ctx.path);
+        if (!forbidden && ctx.path !== "/sign-out") {
+          return;
+        }
+        const current = await getSessionFromCtx(ctx);
+        if (forbidden && current?.session.impersonatedBy) {
+          throw new APIError("FORBIDDEN", {
+            code: "FORBIDDEN_WHILE_IMPERSONATING",
+            message: "Not allowed while impersonating a user.",
+          });
+        }
+      }),
+      after: createAuthMiddleware((ctx) => {
+        const { returned, session, newSession } = ctx.context;
+        if (isAPIError(returned)) {
+          return Promise.resolve();
+        }
+        if (ctx.path === "/admin/impersonate-user") {
+          logImpersonation("auth.impersonation_started", newSession);
+        }
+        if (pathsEndingImpersonation.has(ctx.path)) {
+          logImpersonation("auth.impersonation_stopped", session);
+        }
         return Promise.resolve();
-      }
-      if (ctx.path === "/admin/impersonate-user") {
-        logImpersonation("auth.impersonation_started", newSession);
-      }
-      if (pathsEndingImpersonation.has(ctx.path)) {
-        logImpersonation("auth.impersonation_stopped", session);
-      }
-      return Promise.resolve();
-    }),
-  },
-  advanced: {
-    database: { generateId: "uuid" },
-    ipAddress: { ipAddressHeaders: ["x-nf-client-connection-ip"] },
-    backgroundTasks: { handler: runInBackground },
-  },
-  plugins: [
-    admin({ ac, roles, defaultRole, adminRoles }),
-    tanstackStartCookies(),
-  ],
-});
+      }),
+    },
+    advanced: {
+      database: { generateId: "uuid" },
+      ipAddress: { ipAddressHeaders: ["x-nf-client-connection-ip"] },
+      backgroundTasks: { handler: runInBackground },
+    },
+    plugins: [
+      admin({ ac, roles, defaultRole, adminRoles }),
+      tanstackStartCookies(),
+    ],
+  });
+}
+
+export const auth = createAuth({ db, purgeCdnCache });
 
 export type Session = typeof auth.$Infer.Session;
 

@@ -6,6 +6,7 @@ import {
   optionalAuthMiddleware,
   requirePermission,
 } from "@/middleware/auth";
+import { cachedRead } from "@/middleware/cached-read";
 import { transactionMiddleware } from "@/middleware/transaction";
 import { db } from "@/platform/db/client.server";
 import { closePost } from "./operations/close-post.server";
@@ -27,9 +28,9 @@ import {
   readPostSchema,
 } from "./schemas";
 
-export const listPublishedPostsFn = createServerFn().handler(() =>
-  listPublishedPosts(db),
-);
+export const listPublishedPostsFn = createServerFn()
+  .middleware([cachedRead("until-edited")])
+  .handler(() => listPublishedPosts(db));
 
 export const getPostFn = createServerFn()
   .middleware([optionalAuthMiddleware])

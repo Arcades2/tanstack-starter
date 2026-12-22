@@ -194,6 +194,9 @@ importers:
       '@neondatabase/serverless':
         specifier: 1.2.1
         version: 1.2.1
+      '@netlify/cache':
+        specifier: 4.2.5
+        version: 4.2.5
       '@netlify/database':
         specifier: 2.0.4
         version: 2.0.4
@@ -1436,6 +1439,10 @@ packages:
     resolution: {integrity: sha512-465pszTiI4m5b+K92Akg3F2Bh59FQWWV5jPEOwDdwcWdsCRwWkYlzhFD5kJc9mFGj8snaQ0SShFEK+BVJxM3bw==}
     engines: {node: '>=22.12.0'}
 
+  '@netlify/cache@4.2.5':
+    resolution: {integrity: sha512-ArO1cjRaPe5yJCRc4jXI57EonTYjsTXJyAUzqAmH5zDQIN3veDN28qsIFwleHGXI1teyS5qa8gjPb3igUyOjHw==}
+    engines: {node: '>=22.12.0'}
+
   '@netlify/config@25.7.0':
     resolution: {integrity: sha512-I37jzaTzqo+9pL9ys97q2m8B5icPodipPYrlBm7Maa1mlMZsmgYE3gkbCqI3yunJEhtj6n4EdluSGFWlMWXUvQ==}
     engines: {node: '>=22.12.0'}
@@ -1514,6 +1521,10 @@ packages:
 
   '@netlify/runtime-utils@3.1.0':
     resolution: {integrity: sha512-mzlRsXQCo9a9Y4W/jiKvPrDOgmoVu+QIsQ2Lehi7hFJD7KlvEsCucJ2i1DOgN3LpYVbo8gyrxmGZFT2Jlf6SHA==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/runtime-utils@3.2.1':
+    resolution: {integrity: sha512-T1wWlCeWKm9BtOeEzX6NIo6E3k2EP6cDuJKSSW9fXtfVh9WRif7BDeSz5Ie521Y6VW7541uyXpULkZCuTGrKGQ==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/runtime@5.0.17':
@@ -7244,6 +7255,10 @@ snapshots:
     dependencies:
       '@netlify/runtime-utils': 3.1.0
 
+  '@netlify/cache@4.2.5':
+    dependencies:
+      '@netlify/runtime-utils': 3.2.1
+
   '@netlify/config@25.7.0':
     dependencies:
       '@netlify/api': 15.1.6
@@ -7448,6 +7463,8 @@ snapshots:
       jsonwebtoken: 9.0.3
 
   '@netlify/runtime-utils@3.1.0': {}
+
+  '@netlify/runtime-utils@3.2.1': {}
 
   '@netlify/runtime@5.0.17(supports-color@7.2.0)':
     dependencies:

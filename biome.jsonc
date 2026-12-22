@@ -410,7 +410,7 @@
                   {
                     "group": ["@/platform/db/client.server"],
                     "importNamePattern": "db",
-                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
+                    "message": "Readers, operations and middleware receive their executor (db or tx): never import the global db."
                   }
                 ]
               }
@@ -419,9 +419,14 @@
         }
       }
     },
-    // A service imports readers only, never another service, and receives its tx.
+    // An operation imports readers, other operations and schemas from domain/,
+    // and receives its tx.
     {
-      "includes": ["src/domain/*/service.server.ts"],
+      "includes": [
+        "src/domain/*/*.server.ts",
+        "!src/domain/*/reader.server.ts",
+        "!src/domain/auth/instance.server.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -445,12 +450,7 @@
                     "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
-                    "group": ["@/domain/*/service.server"],
-                    "message": "A service never imports another service: compose them in a use case."
-                  },
-                  {
                     "group": [
-                      "@/domain/use-cases/**",
                       "@/domain/*/server-fns",
                       "@/domain/*/queries",
                       "@/domain/*/mutations",
@@ -458,12 +458,12 @@
                       "./queries",
                       "./mutations"
                     ],
-                    "message": "A service imports only readers and schemas from domain/."
+                    "message": "An operation imports only readers, operations and schemas from domain/."
                   },
                   {
                     "group": ["@/platform/db/client.server"],
                     "importNamePattern": "db",
-                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
+                    "message": "Readers, operations and middleware receive their executor (db or tx): never import the global db."
                   }
                 ]
               }
@@ -472,7 +472,7 @@
         }
       }
     },
-    // server-fns.ts imports its own feature's service, never another feature's.
+    // server-fns.ts imports its own feature's operations, and any reader.
     {
       "includes": ["src/domain/*/server-fns.ts"],
       "linter": {
@@ -498,8 +498,11 @@
                     "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
                   },
                   {
-                    "group": ["@/domain/*/service.server"],
-                    "message": "server-fns.ts imports only its own feature's service, as ./service.server; another feature's writes go through a use case."
+                    "group": [
+                      "@/domain/*/*.server",
+                      "!@/domain/*/reader.server"
+                    ],
+                    "message": "server-fns.ts imports only its own feature's operations, as ./<operation>.server, and any reader."
                   }
                 ]
               }
@@ -525,55 +528,6 @@
                   {
                     "group": ["@/domain/auth/client"],
                     "message": "Import the better-auth client as ./client."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    // A use case imports services and readers, never another use case, and receives its tx.
-    {
-      "includes": ["src/domain/use-cases/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "@/routes/**",
-                      "@/components/**",
-                      "@/hooks/**",
-                      "@/ui/**",
-                      "@/mocks/**",
-                      "@/test/**"
-                    ],
-                    "message": "domain/ imports only middleware/, emails/, platform/ and lib/."
-                  },
-                  {
-                    "group": ["@/domain/auth/client", "./client"],
-                    "message": "Only domain/auth/mutations.ts imports the better-auth client; use authMutations."
-                  },
-                  {
-                    "group": ["@/domain/use-cases/**", "./*"],
-                    "message": "A use case never imports another use case."
-                  },
-                  {
-                    "group": [
-                      "@/domain/*/server-fns",
-                      "@/domain/*/queries",
-                      "@/domain/*/mutations"
-                    ],
-                    "message": "A use case imports only services, readers and schemas from domain/."
-                  },
-                  {
-                    "group": ["@/platform/db/client.server"],
-                    "importNamePattern": "db",
-                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
                   }
                 ]
               }
@@ -615,7 +569,7 @@
                   {
                     "group": ["@/platform/db/client.server"],
                     "importNamePattern": "db",
-                    "message": "Readers, services, use cases and middleware receive their executor (db or tx): never import the global db."
+                    "message": "Readers, operations and middleware receive their executor (db or tx): never import the global db."
                   }
                 ]
               }

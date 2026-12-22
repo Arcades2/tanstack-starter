@@ -134,7 +134,7 @@ bubbles are in its own language and look different on every browser.
 ```ts
 // src/components/comment-form.tsx: shown on the field
 v.nonEmpty(() => m.comments_body_required()),
-// src/domain/comments/service.server.ts: shown in a toast
+// src/domain/comments/refuse-spam.server.ts: shown in a toast
 throw new AppError("comments_error_spam");
 ```
 

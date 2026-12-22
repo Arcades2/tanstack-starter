@@ -1,6 +1,5 @@
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { closePost } from "@/domain/use-cases/close-post.server";
 import { validate } from "@/lib/validate";
 import {
   authMiddleware,
@@ -9,6 +8,11 @@ import {
 } from "@/middleware/auth";
 import { transactionMiddleware } from "@/middleware/transaction";
 import { db } from "@/platform/db/client.server";
+import { closePost } from "./close-post.server";
+import { deletePost } from "./delete-post.server";
+import { draftPost } from "./draft-post.server";
+import { editPost } from "./edit-post.server";
+import { publishPost } from "./publish-post.server";
 import {
   getAuthoredPost,
   getReadablePost,
@@ -22,7 +26,6 @@ import {
   postTargetSchema,
   readPostSchema,
 } from "./schemas";
-import { deletePost, draftPost, editPost, publishPost } from "./service.server";
 
 export const listPublishedPostsFn = createServerFn().handler(() =>
   listPublishedPosts(db),

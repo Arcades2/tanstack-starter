@@ -1,5 +1,7 @@
 # One transaction per mutation request
 
+Amended by [ADR 0006](0006-one-file-per-operation.md): what it says of services and use cases holds for operations.
+
 A mutation either writes everything or nothing. Each request that writes runs inside one database transaction, opened by a middleware around its handler, and every write in the domain layer goes through the transaction it is given. The data layer decision ("Couche données : accès, server functions, erreurs") let each composition open its own transaction; that made forgetting one, or reading outside it, easy and silent.
 
 ## The middleware

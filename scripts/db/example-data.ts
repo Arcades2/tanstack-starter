@@ -1,15 +1,16 @@
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
+import { addComment } from "@/domain/comments/add-comment.server";
 import { addCommentSchema } from "@/domain/comments/schemas";
+import { closePost } from "@/domain/posts/close-post.server";
+import { draftPost } from "@/domain/posts/draft-post.server";
+import { publishPost } from "@/domain/posts/publish-post.server";
 import { listPublishedPosts } from "@/domain/posts/reader.server";
 import {
   closePostSchema,
   postContentSchema,
   postTargetSchema,
 } from "@/domain/posts/schemas";
-import { draftPost, publishPost } from "@/domain/posts/service.server";
-import { addComment } from "@/domain/use-cases/add-comment.server";
-import { closePost } from "@/domain/use-cases/close-post.server";
 import { db } from "@/platform/db/client.server";
 import { user } from "@/platform/db/schema/auth";
 

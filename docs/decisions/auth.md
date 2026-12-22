@@ -79,6 +79,11 @@ Why the code does what its names cannot say, by file.
   Signing out ends an impersonation too: `/sign-out` does not read the
   session, so `hooks.before` reads it while it still exists. An impersonation
   that expires logs no stop: nothing runs at that moment.
+- `databaseHooks` purges the CDN cache after a user is updated or deleted:
+  better-auth writes outside `runInTransaction`, and a cached page may show the
+  user's name.
+- `createAuth` exists for its test, which gives it a transaction and a fake
+  purge; the app uses `auth`.
 - An impersonation lasts one hour (better-auth's default) and is never
   extended. Then the admin signs in again.
 - The rate limit is stored in the database, so every function instance

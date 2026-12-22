@@ -3,6 +3,7 @@ import {
   type RunInBackground,
   runInBackground,
 } from "@/platform/background.server";
+import { type PurgeCdnCache, purgeCdnCache } from "@/platform/cdn-cache.server";
 import { type Log, log } from "@/platform/logger.server";
 import { db } from "./client.server";
 import type { Tx } from "./database.server";
@@ -15,7 +16,11 @@ export type RunInTransaction = <T>(
 
 export function createTransactionRunner(
   openTransaction: OpenTransaction,
-  dependencies: { background: RunInBackground; log: Log },
+  dependencies: {
+    background: RunInBackground;
+    purgeCdnCache: PurgeCdnCache;
+    log: Log;
+  },
 ): RunInTransaction {
   const runEffect = async (effect: Effect) => {
     try {
@@ -35,6 +40,7 @@ export function createTransactionRunner(
         effects.push(effect);
       });
     });
+    dependencies.purgeCdnCache();
     for (const effect of effects) {
       dependencies.background(runEffect(effect));
     }
@@ -46,6 +52,7 @@ export const runInTransaction = createTransactionRunner(
   (fn) => db.transaction(fn),
   {
     background: runInBackground,
+    purgeCdnCache,
     log,
   },
 );

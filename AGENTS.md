@@ -60,6 +60,7 @@ Before changing a file, `grep -rn <its path> docs/decisions/`: each entry is
 a decision the code holds that its names cannot say. Keep it true, or change
 it with the code.
 
+- `docs/conventions/cache.md`: when adding a public page or read, or changing what one shows
 - `docs/conventions/code.md`: when writing TypeScript anywhere
 - `docs/conventions/components.md`: when adding or splitting a file in `src/components/` or `src/ui/`, or styling one
 - `docs/conventions/dependencies.md`: when adding a dependency, an image or an action, or changing `renovate.json`

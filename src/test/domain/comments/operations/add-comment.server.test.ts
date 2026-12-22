@@ -86,7 +86,11 @@ describe("addComment", () => {
     const background: Array<Promise<unknown>> = [];
     const runInTransaction = createTransactionRunner(
       (fn) => tx.transaction(fn),
-      { background: (task) => background.push(task), log },
+      {
+        background: (task) => background.push(task),
+        purgeCdnCache: () => {},
+        log,
+      },
     );
 
     await expect(

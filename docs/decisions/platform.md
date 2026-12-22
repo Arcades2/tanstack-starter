@@ -4,7 +4,8 @@ Why the code does what its names cannot say, by file.
 
 - `src/lib/site-config.ts`: the site name is what a Derived app renames
   first: it shows in the header, the footer and the page title, and is not
-  translated.
+  translated. `timeZone` is where the app's day ends, for what is cached
+  until midnight.
 - `src/middleware/noindex.ts`: everything but production stays out of search
   engines (deploy previews, branch deploys, local builds). Fail-safe: an
   unknown context is not production.
@@ -12,6 +13,11 @@ Why the code does what its names cannot say, by file.
   Netlify keeps the function alive until it settles (within the function's
   60 s). Outside a Netlify request (vite dev, tests) there is no context to
   wait on, so the task just runs. The task handles its own errors.
+- `src/platform/cdn-cache.server.ts`: one tag for everything cached, so a
+  mutation never has to know which pages show what it changed. `purgeCache`
+  comes from `@netlify/cache`: the one of `@netlify/functions` is deprecated.
+  The purge does nothing outside a Netlify deploy, where it would throw for
+  want of a site and a token.
 - `src/platform/db/client.server.ts`: the pool lives as long as the function
   instance and is never closed: a warm instance reuses its connections. A
   script that loads it (the seed) ends with `process.exit`.
